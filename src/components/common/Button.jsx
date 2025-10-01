@@ -1,0 +1,44 @@
+import { Loader2 } from "lucide-react";
+
+const Button = ({
+  children,
+  className = "",
+  type = "button",
+  loading = false,
+  disabled = false,
+  loadingText,
+  leftIcon,
+  rightIcon,
+  fullWidth = false,
+  ...rest
+}) => {
+  return (
+    <button
+      type={type}
+      disabled={loading || disabled}
+      className={`
+        px-4 py-2 rounded font-medium transition
+        inline-flex items-center justify-center gap-2
+        ${loading || disabled ? "opacity-50 cursor-not-allowed" : ""}
+        ${fullWidth ? "w-full" : ""}
+        ${className}
+      `}
+      {...rest}
+    >
+      {loading ? (
+        <>
+          <Loader2 className="animate-spin" size={16} />
+          {loadingText || children}
+        </>
+      ) : (
+        <>
+          {leftIcon}
+          {children}
+          {rightIcon}
+        </>
+      )}
+    </button>
+  );
+};
+
+export default Button;

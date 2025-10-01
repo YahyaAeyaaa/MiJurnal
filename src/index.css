@@ -1,1 +1,14 @@
 @import "tailwindcss";
+
+body {
+    font-family: "Nunito" , "Sans-serif";
+}
+
+@theme {
+  --color-primary-red: #CA2323;
+  --color-primary-orange: #E45E14;
+}
+
+.inter {
+  font-family: 'Inter', sans-serif;
+}
