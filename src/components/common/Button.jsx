@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 
 const Button = ({
@@ -10,11 +11,15 @@ const Button = ({
   leftIcon,
   rightIcon,
   fullWidth = false,
+  to, 
   ...rest
 }) => {
+  const Comp = to ? Link : "button";
+
   return (
-    <button
-      type={type}
+    <Comp
+      type={to ? undefined : type}
+      to={to}
       disabled={loading || disabled}
       className={`
         px-4 py-2 rounded font-medium transition
@@ -37,7 +42,7 @@ const Button = ({
           {rightIcon}
         </>
       )}
-    </button>
+    </Comp>
   );
 };
 
