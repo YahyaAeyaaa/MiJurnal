@@ -16,7 +16,7 @@ const Navbar = () => {
   }, [location]);
 
   return (
-    <nav className="w-full bg-white sticky top-0 z-[1000] relative">
+    <nav className="w-full bg-white/70 sticky top-5 z-[1000] relative">
       <div className="flex items-center justify-between w-full p-4">
         <div className="flex items-center">
           <img src="/images/logo.png" alt="Mi Jurnal" className="h-8 w-auto" />
@@ -31,7 +31,7 @@ const Navbar = () => {
 
         <div className="flex items-center">
           <div className="hidden md:block">
-            <Button
+          <Button
             className="px-7 py-1.5 border text-[15px] font-semibold border-primary-red text-primary-red rounded-lg hover:bg-primary-red hover:text-white"
           >
             Masuk
@@ -52,7 +52,7 @@ const Navbar = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="fixed left-0 right-0 bottom-0 top-20 bg-black/30 z-40"
+              className="fixed left-0 right-0 bottom-0 top-30 bg-black/30 z-40"
               onClick={() => setOpenDropdown(false)}
             />
 
