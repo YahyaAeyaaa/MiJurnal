@@ -7,6 +7,7 @@ import News from "../features/news/pages/News";
 import About from "../features/about/pages/About";
 import Contact from "../features/contact/pages/Contact";
 import ListAplikasi from "../features/applications/pages/ListAplikasi";
+import NewsDetail from "../features/news/pages/NewsDetail";
 
 export const router = createBrowserRouter([
   {
@@ -41,6 +42,10 @@ export const router = createBrowserRouter([
       {
         path: "berita",
         element: <News />
+      },
+      {
+        path: "/berita/:slug",
+        element: <NewsDetail />
       },
       {
         path: "tentang-kami",
