@@ -5,7 +5,8 @@ import JurnalMengajar from "../features/applications/pages/JurnalMengajar";
 import JurnalSiswa from "../features/applications/pages/JurnalSiswa";
 import News from "../features/news/pages/News";
 import About from "../features/about/pages/About";
-import Contact from "../features/contact/pages/ContactPage";
+import NewsDetail from "../features/news/pages/NewsDetail";
+import ContactPage from "../features/contact/pages/ContactPage";
 
 export const router = createBrowserRouter([
   {
@@ -42,12 +43,16 @@ export const router = createBrowserRouter([
         element: <News />
       },
       {
+        path: "/berita/:slug",
+        element: <NewsDetail />
+      },
+      {
         path: "tentang-kami",
         element: <About />
       },
       {
         path: "kontak",
-        element: <Contact />
+        element: <ContactPage />
       }
     ]
   }
