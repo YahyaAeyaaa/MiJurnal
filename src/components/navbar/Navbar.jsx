@@ -16,7 +16,7 @@ const Navbar = () => {
   }, [location]);
 
   return (
-    <nav className="w-full bg-white/70 sticky top-5 z-[1000] relative">
+    <nav className="w-full bg-white sticky top-0 z-[1000] relative">
       <div className="flex items-center justify-between w-full p-4">
         <div className="flex items-center">
           <img src="/images/logo.png" alt="Mi Jurnal" className="h-8 w-auto" />

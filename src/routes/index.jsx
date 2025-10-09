@@ -6,6 +6,7 @@ import JurnalSiswa from "../features/applications/pages/JurnalSiswa";
 import News from "../features/news/pages/News";
 import About from "../features/about/pages/About";
 import Contact from "../features/contact/pages/Contact";
+import ListAplikasi from "../features/applications/pages/ListAplikasi";
 
 export const router = createBrowserRouter([
   {
@@ -21,7 +22,7 @@ export const router = createBrowserRouter([
         children: [
           {
             index: true, 
-            element: <Home />
+            element: <ListAplikasi />
           },
           {
             path: "jurnal-mengajar",
