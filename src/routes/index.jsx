@@ -5,9 +5,10 @@ import JurnalMengajar from "../features/applications/pages/JurnalMengajar";
 import JurnalSiswa from "../features/applications/pages/JurnalSiswa";
 import News from "../features/news/pages/News";
 import About from "../features/about/pages/About";
-import Contact from "../features/contact/pages/Contact";
+// import Contact from "../features/contact/pages/Contact";
 import ListAplikasi from "../features/applications/pages/ListAplikasi";
 import NewsDetail from "../features/news/pages/NewsDetail";
+import ContactPage from "../features/contact/pages/ContactPage";
 
 export const router = createBrowserRouter([
   {
@@ -53,7 +54,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "kontak",
-        element: <Contact />
+        element: <ContactPage />
       }
     ]
   }
