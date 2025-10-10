@@ -11,7 +11,7 @@ const News = () => {
     newsRef.current?.scrollIntoView({ behavior: "smooth" });
   };
   return (
-    <div>
+    <div className='mt-5'>
       <BannerLanding
         title="Selamat Datang di Ruang Berita Mijurnal"
         description="Jelajahi berbagai artikel dan berita yang menarik untuk dibaca!"
