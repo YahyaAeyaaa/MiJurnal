@@ -32,6 +32,7 @@ const Navbar = () => {
         <div className="flex items-center">
           <div className="hidden md:block">
           <Button
+            to="/login"
             className="px-7 py-1.5 border text-[15px] font-semibold border-primary-red text-primary-red rounded-lg hover:bg-primary-red hover:text-white"
           >
             Masuk

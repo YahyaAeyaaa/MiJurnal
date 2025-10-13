@@ -7,6 +7,7 @@ import News from "../features/news/pages/News";
 import About from "../features/about/pages/About";
 import Contact from "../features/contact/pages/Contact";
 import NewsDetail from "../features/news/pages/NewsDetail";
+import LoginPage from "../features/auth/pages/Login";
 
 export const router = createBrowserRouter([
   {
@@ -55,5 +56,9 @@ export const router = createBrowserRouter([
         element: <Contact />
       }
     ]
+  },
+  {
+    path: "/login",
+    element: <LoginPage />
   }
 ]);
