@@ -8,6 +8,7 @@ import About from "../features/about/pages/About";
 // import Contact from "../features/contact/pages/Contact";
 import ListAplikasi from "../features/applications/pages/ListAplikasi";
 import NewsDetail from "../features/news/pages/NewsDetail";
+import LoginPage from "../features/auth/pages/Login";
 import ContactPage from "../features/contact/pages/ContactPage";
 
 export const router = createBrowserRouter([
@@ -57,5 +58,9 @@ export const router = createBrowserRouter([
         element: <ContactPage />
       }
     ]
+  },
+  {
+    path: "/login",
+    element: <LoginPage />
   }
 ]);

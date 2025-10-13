@@ -10,6 +10,9 @@ const InputField = ({
   name,
   placeholder,
   error,
+  styleInput,
+  styleLabel,
+  styleButton,
   readonly = false,
 }) => {
   const [showPassword, setShowPassword] = useState(false);
@@ -20,7 +23,7 @@ const InputField = ({
       {label && (
         <label
           htmlFor={name}
-          className="block text-sm font-semibold text-[#1F1C14] mb-1"
+          className={`block text-sm font-semibold text-[#1F1C14] mb-1 ${styleLabel}`}
         >
           {label} {required && <span className="text-primary-orange">*</span>}
         </label>
@@ -35,7 +38,7 @@ const InputField = ({
           onChange={onChange}
           placeholder={placeholder}
           readOnly={readonly}
-          className={`w-full rounded-[10px] border border-[#CFCFCF] px-3 py-2 text-sm placeholder:text-[#1F1C14]/80 placeholder:font-light focus:outline-none focus:ring-2 focus:ring-primary-orange/10 focus:border-primary-orange ${
+          className={`w-full rounded-[10px] border border-[#CFCFCF] px-3 py-2 text-sm placeholder:text-[#1F1C14]/80 placeholder:font-light focus:outline-none focus:ring-2 focus:ring-primary-orange/10 focus:border-primary-orange  ${styleInput} ${
             error ? "border-red-500" : ""
           }`}
         />
@@ -43,7 +46,7 @@ const InputField = ({
         {type === "password" && (
           <button
             type="button"
-            className="absolute right-3 top-2.5 text-gray-500"
+            className={`absolute right-3 top-2.5 text-gray-500 ${styleButton}`}
             onClick={() => setShowPassword(!showPassword)}
           >
             {showPassword ? <IoEye /> : <IoEyeOff />}
