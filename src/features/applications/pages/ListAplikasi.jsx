@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import Button from "../../../components/common/Button";
-import Vector2Img from "../../../../public/svg/Vector2.png";
-import KomputersImg from "../../../../public/images/komputers.png";
+// import Vector2Img from "../../../../public/svg/Vector2.png";
+// import KomputersImg from "../../../../public/images/komputers.png";
 import ApplicationSection from "../../home/sections/ApplicationSection";
 import TestimonialSection from "../../home/sections/TestimonialSection";
 import FAQSection from "../../home/sections/FAQSection";
@@ -23,7 +23,7 @@ export default function ListAplikasi() {
       {/* Background Image */}
       <div className="absolute inset-0 z-10 mt-4">
         <img 
-          src={Vector2Img}
+          src='svg/Vector2.png'
           alt="Background" 
           className="w-full"
         />
@@ -65,7 +65,7 @@ export default function ListAplikasi() {
             >
               <div className="relative">
                 <img 
-                  src={KomputersImg} 
+                  src='images/komputers.png'
                   alt="MiJurnal Applications" 
                   className="h-auto max-w-lg lg:max-w-3xl mx-auto lg:mx-0"
                 />
