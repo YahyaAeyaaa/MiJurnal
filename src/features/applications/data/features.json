@@ -1,0 +1,22 @@
+[
+  {
+    "title": "Daftar Kelas",
+    "description": "Fitur Daftar Kelas pada Jurnal Mengajar memudahkan guru dalam menambahkan kelas baru, mengelola mata pelajaran, dan memantau aktivitas serta tugas siswa. Semua tersaji dalam satu tampilan yang rapi, sehingga proses mengajar menjadi lebih terstruktur, efisien, dan mudah diatur.",
+    "icon": "+",
+    "buttonText": "Lihat Detail",
+    "buttonColor": "#CA2323",
+    "linkRoute": "/aplikasi/jurnal-mengajar",
+    "phoneImage1": "/images/phone/iPhone15Pro.svg",
+    "phoneImage2": "/images/phone/iPhone16.png"
+  },
+  {
+    "title": "Daftar Mapel",
+    "description": "Fitur Daftar Mapel pada Jurnal Mengajar membantu guru mengelola mata pelajaran dalam satu halaman yang rapi dan jelas. Guru dapat menambahkan, memantau, serta memastikan setiap mapel terorganisir dengan baik, sehingga proses pembelajaran lebih mudah dikendalikan dan terstruktur.",
+    "icon": "📚",
+    "buttonText": "Lihat Detail",
+    "buttonColor": "#E45E14",
+    "linkRoute": "/aplikasi/jurnal-mengajar",
+    "phoneImage1": "/images/phone/iPhone16.png",
+    "phoneImage2": "/images/phone/iPhone15Pro.svg"
+  }
+]
