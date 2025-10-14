@@ -6,6 +6,9 @@ import JurnalSiswa from "../features/applications/pages/JurnalSiswa";
 import News from "../features/news/pages/News";
 import About from "../features/about/pages/About";
 import Contact from "../features/contact/pages/Contact";
+import ProtectedLayout from "../layout/ProtectedLayout";
+import DashboardPage from "../features/admin/dashboard/DashboardPage";
+import NewsPage from "../features/admin/news/NewsPage";
 
 export const router = createBrowserRouter([
   {
@@ -49,6 +52,20 @@ export const router = createBrowserRouter([
         path: "kontak",
         element: <Contact />
       }
+    ]
+  },
+  {
+    path: "/admin",
+    element: <ProtectedLayout />,
+    children: [
+      {
+        path: 'dashboard',
+        element: <DashboardPage />
+      },
+      {
+        path: "berita",
+        element: <NewsPage />
+      },
     ]
   }
 ]);
