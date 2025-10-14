@@ -1,10 +1,14 @@
 import React from 'react'
+import ApplicationLayout from '../components/ApplicationLayout'
+import featuresData from '../data/features.json'
+import heroData from '../data/heroData.json'
 
 const JurnalSiswa = () => {
   return (
-    <div>
-      <h1 className='text-[#cf571b] flex justify-center items-center min-h-screen'>ini halaman Jurnal Siswa</h1>
-    </div>
+    <ApplicationLayout 
+      heroData={heroData.jurnalSiswa}
+      featuresData={featuresData}
+    />
   )
 }
 

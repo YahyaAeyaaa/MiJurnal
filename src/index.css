@@ -7,6 +7,7 @@ body {
 @theme {
   --color-primary-red: #CA2323;
   --color-primary-orange: #E45E14;
+  --gradient-primary: linear-gradient(to bottom, var(--color-primary-orange), var(--color-primary-red));
 }
 
 .inter {

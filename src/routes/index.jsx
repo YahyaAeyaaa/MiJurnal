@@ -5,10 +5,13 @@ import JurnalMengajar from "../features/applications/pages/JurnalMengajar";
 import JurnalSiswa from "../features/applications/pages/JurnalSiswa";
 import News from "../features/news/pages/News";
 import About from "../features/about/pages/About";
-import Contact from "../features/contact/pages/Contact";
 import ProtectedLayout from "../layout/ProtectedLayout";
 import DashboardPage from "../features/admin/dashboard/DashboardPage";
 import NewsPage from "../features/admin/news/NewsPage";
+import ListAplikasi from "../features/applications/pages/ListAplikasi";
+import NewsDetail from "../features/news/pages/NewsDetail";
+import LoginPage from "../features/auth/pages/Login";
+import ContactPage from "../features/contact/pages/ContactPage";
 
 export const router = createBrowserRouter([
   {
@@ -24,7 +27,7 @@ export const router = createBrowserRouter([
         children: [
           {
             index: true, 
-            element: <Home />
+            element: <ListAplikasi />
           },
           {
             path: "jurnal-mengajar",
@@ -45,12 +48,16 @@ export const router = createBrowserRouter([
         element: <News />
       },
       {
+        path: "/berita/:slug",
+        element: <NewsDetail />
+      },
+      {
         path: "tentang-kami",
         element: <About />
       },
       {
         path: "kontak",
-        element: <Contact />
+        element: <ContactPage />
       }
     ]
   },
@@ -67,5 +74,9 @@ export const router = createBrowserRouter([
         element: <NewsPage />
       },
     ]
+  },
+  {
+    path: "/login",
+    element: <LoginPage />
   }
 ]);
