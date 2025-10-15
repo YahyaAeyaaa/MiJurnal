@@ -18,11 +18,11 @@ export const NAV_ITEMS = [
     {
       section: "Pengaturan Landing Page",
       items: [
-        { label: "Beranda", icon: FaMap, to: "/beranda" },
-        { label: "Daftar Aplikasi", icon: FaMap, to: "/aplikasi" },
-        { label: "Ruang Berita", icon: FaMap, to: "/landing-berita" },
-        { label: "Tentang Kami", icon: FaMap, to: "/tentang" },
-        { label: "Kontak", icon: FaMap, to: "/kontak" },
+        { label: "Beranda", icon: FaMap, to: "/admin/beranda" },
+        { label: "Daftar Aplikasi", icon: FaMap, to: "/admin/aplikasi" },
+        { label: "Ruang Berita", icon: FaMap, to: "/admin/landing-berita" },
+        { label: "Tentang Kami", icon: FaMap, to: "/admin/tentang" },
+        { label: "Kontak", icon: FaMap, to: "/admin/kontak" },
       ],
     },
   ];

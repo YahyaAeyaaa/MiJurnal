@@ -44,7 +44,10 @@ export default function ProtectedLayout({ children }) {
           isMobile ? "ml-0" : isSidebarOpen ? "ml-[275px]" : "ml-[64px]"
         }`}
       >
-        <Outlet />
+        
+        <div className="p-8 bg-[#F6F6F6]">
+          <Outlet />
+        </div>
       </main>
     </>
   );

@@ -37,18 +37,18 @@ export default function NewsDetail() {
           {news.title}
         </h1>
 
-        <HtmlText
-          html={news.description}
-          className="text-black text-base md:text-lg leading-normal space-y-4"
-        />
-
-        <div className="flex gap-2 flex-wrap mt-2">
+        <div className="flex gap-2 flex-wrap my-2 mb-4">
           {news.tags.map((tag, i) => (
-            <span key={i} className="text-sm md:text-base text-black/50">
+            <span key={i} className="text-sm md:text-lg text-primary-red">
               #{tag}
             </span>
           ))}
         </div>
+
+        <HtmlText
+          html={news.description}
+          className="text-black text-base md:text-lg leading-normal space-y-4"
+        />
 
         <div className="flex justify-between items-center mt-6 md:mt-10 gap-3">
           <Button
@@ -60,7 +60,7 @@ export default function NewsDetail() {
           </Button>
 
           <Button
-            to="/berita/next"
+            to="#"
             className="bg-gradient-to-r from-primary-orange to-primary-red text-white text-[12px] md:text-[13px] font-bold py-2.5 px-4 md:py-3 md:px-5 rounded-lg md:rounded-xl hover:opacity-90 flex items-center gap-1 text-right"
             rightIcon={<FaArrowRight />}
           >

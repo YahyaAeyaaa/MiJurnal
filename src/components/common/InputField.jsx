@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { IoEyeOff, IoEye, IoAlertCircleOutline } from "react-icons/io5";
+import clsx from "clsx";
 
 const InputField = ({
   label,
@@ -13,17 +14,18 @@ const InputField = ({
   styleInput,
   styleLabel,
   styleButton,
+  inputStyle,
   readonly = false,
 }) => {
   const [showPassword, setShowPassword] = useState(false);
   const inputType = type === "password" && showPassword ? "text" : type;
 
   return (
-    <div className="mb-4">
+    <div className={clsx("mb-4", inputStyle)}>
       {label && (
         <label
           htmlFor={name}
-          className={`block text-sm font-semibold text-[#1F1C14] mb-1 ${styleLabel}`}
+          className={`block inter text-[13px] font-regular text-black mb-1 ${styleLabel}`}
         >
           {label} {required && <span className="text-primary-orange">*</span>}
         </label>
