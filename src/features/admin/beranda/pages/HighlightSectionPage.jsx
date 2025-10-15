@@ -1,0 +1,81 @@
+import React, { useState } from 'react'
+import FormSectionWrapper from '../../../../components/FormSectionWrapper'
+import InputField from '../../../../components/common/InputField'
+import TextareaField from '../../../../components/common/TextareaField'
+import BreadCrumbs from '../../../../components/common/BreadCrumbs'
+import HighlightTable from '../components/HighlightTable'
+import Button from '../../../../components/common/Button'
+
+const HighlightSectionPage = () => {
+  const [formData, setFormData] = useState({
+    judul_section: "",
+    deskripsi: "",
+  });
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  return (
+    <div className='flex flex-col gap-6'>
+        <BreadCrumbs manual={[{ label: "Highlight Section" }]} />
+
+        <FormSectionWrapper
+            title="Highlight"
+            description="Jelaskan apa yang menjadi highlight / sorotan aplikasi-aplikasi yang ada di MiJurnal."
+        >
+            <InputField
+                label="Masukkan Judul Section"
+                name="judul_section"
+                placeholder="Masukkan judul section landing page"
+                value={formData.judul_section}
+                onChange={handleChange}
+                required
+            />
+
+            <TextareaField
+                label="Masukkan Deskripsi"
+                name="deskripsi"
+                placeholder="Masukkan deskripsi sebagai pendukung judul yang Anda buat"
+                value={formData.deskripsi}
+                onChange={handleChange}
+                inputStyle='!mb-0'
+                required
+            />
+        </FormSectionWrapper>
+
+        <FormSectionWrapper
+            title="List Point Highlight Section"
+            description="Kustomisasi point yang menjadi highlight untuk aplikasi-aplikasi yang ada di MiJurnal."
+        >
+            <HighlightTable/>
+        </FormSectionWrapper>
+
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center p-5 bg-white rounded-[10px] gap-3">
+            <p className="text-[13px] font-medium inter text-[#8B8B8B] text-left">
+            Maksimal Point Highlight: 4 Point
+            </p>
+
+            <div className="flex gap-3 self-end sm:self-auto">
+                <Button
+                    onClick={() => navigate(-1)}
+                    className="bg-[#8B8B8B] rounded-lg hover:bg-gray-500 text-white"
+                >
+                    Kembali
+                </Button>
+                <Button
+                    className="bg-[#AA494E] rounded-lg hover:bg-[#B21E1E] text-white"
+                >
+                    Simpan
+                </Button>
+            </div>
+        </div>
+    </div>
+  )
+}
+
+export default HighlightSectionPage

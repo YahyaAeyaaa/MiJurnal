@@ -13,6 +13,7 @@ const FileInput = ({
   error,
   value,
   showPreview = true, 
+  note
 }) => {
   const [preview, setPreview] = useState(value || null);
 
@@ -93,6 +94,9 @@ const FileInput = ({
       )}
 
       {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
+      {note && (
+        <p className="inter text-[10px] text-[#8B8B8B]/50 mt-1">{note}</p>
+      )}
     </div>
   );
 };

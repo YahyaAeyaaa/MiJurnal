@@ -1,0 +1,135 @@
+import React, { useState } from "react";
+import { Trash2 } from "lucide-react";
+import InputField from "../../../../components/common/InputField";
+import { Icon } from "@iconify/react";
+
+export default function HighlightTable() {
+  const [rows, setRows] = useState([
+    { image: null, text: "" },
+    { image: null, text: "" },
+    { image: null, text: "" },
+    { image: null, text: "" },
+  ]);
+
+  const handleImageChange = (index, file) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const newRows = [...rows];
+      newRows[index].image = reader.result;
+      setRows(newRows);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleClear = (index) => {
+    const newRows = [...rows];
+    newRows[index] = { image: null, text: "" };
+    setRows(newRows);
+  };
+
+  const handleTextChange = (index, value) => {
+    const newRows = [...rows];
+    newRows[index].text = value;
+    setRows(newRows);
+  };
+
+  return (
+   <div className="w-full overflow-x-auto border border-gray-200 rounded-lg">
+        <table className="w-full min-w-[700px] border-collapse">
+            <colgroup>
+            <col className="w-[20%]" /> 
+            <col className="w-[60%]" />
+            <col className="w-[20%]" /> 
+            </colgroup>
+
+            <thead>
+            <tr className="bg-[#AA494E] text-white text-[13px] font-semibold inter">
+                <th className="p-2 text-center ">Icon</th>
+                <th className="p-2 text-left ">Keterangan</th>
+                <th className="p-2 text-center">Aksi</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            {rows.map((row, index) => (
+                <tr key={index} className="border-t border-gray-200">
+                    <td className="py-5 px-3 text-center align-top ">
+                        <div className="relative w-20 h-20 rounded-lg flex items-center justify-center bg-white cursor-pointer hover:bg-gray-100 mx-auto">
+                        <svg 
+                            className="absolute inset-0 w-full h-full pointer-events-none rounded-lg" 
+                            xmlns="http://www.w3.org/2000/svg"
+                        >
+                            <rect 
+                            x="0.5" 
+                            y="0.5" 
+                            width="calc(100% - 1px)" 
+                            height="calc(100% - 1px)"
+                            rx="5"
+                            ry="5"
+                            fill="none" 
+                            stroke="rgba(139, 139, 139, 0.7)" 
+                            strokeWidth="1"
+                            strokeDasharray="5 5"
+                            />
+                        </svg>
+
+                        {row.image ? (
+                            <>
+                            <img
+                                src={row.image}
+                                alt="icon"
+                                className="w-full h-full object-cover rounded-lg"
+                            />
+                            <button
+                                onClick={() => handleClear(index)}
+                                className="absolute -top-2 -right-2 bg-[#DE1B1B] text-white rounded-full p-1.5 z-10 transform transition-transform hover:scale-105"
+                            >
+                                <Icon icon="streamline:delete-1-solid" width="10" height="10" />
+                            </button>
+                            </>
+                        ) : (
+                            <label className="flex flex-col items-center text-[#8B8B8B] text-sm cursor-pointer z-10">
+                            <span className="text-xl"><img
+                            src="/images/photo.png"
+                            alt="Tambah Gambar"
+                            className="w-[50px] h-[50px] mb-1"
+                        /></span>
+                            <span className="text-[7px] font-medium inter">Tambah Gambar</span>
+                            <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={(e) =>
+                                handleImageChange(index, e.target.files[0])
+                                }
+                            />
+                            </label>
+                        )}
+                        </div>
+                    </td>
+
+                    <td className="py-5 px-3 align-middle ">
+                        <InputField
+                        inputStyle='!mb-0'
+                        name="judul_section"
+                        placeholder="Masukkan keterangan"
+                        value={row.text}
+                        onChange={(e) => handleTextChange(index, e.target.value)}
+                        />
+                    </td>
+
+                    <td className="py-5 px-3 text-center align-middle">
+                        <button
+                            onClick={() => handleClear(index)}
+                            className="border border-primary-red text-primary-red bg-white hover:bg-red-50 rounded-[7px] p-1 transition"
+                            >
+                            <Trash2 size={17} />
+                        </button>
+                    </td>
+                </tr>
+            ))}
+            </tbody>
+        </table>
+    </div>
+  );
+}

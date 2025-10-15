@@ -15,6 +15,7 @@ import ContactPage from "../features/contact/pages/ContactPage";
 import BerandaPage from "../features/admin/beranda/pages/BerandaPage";
 import ApplicationPage from "../features/admin/application/pages/ApplicationPage";
 import HeroSectionPage from "../features/admin/beranda/pages/HeroSectionPage";
+import HighlightSectionPage from "../features/admin/beranda/pages/HighlightSectionPage";
 
 export const router = createBrowserRouter([
   {
@@ -83,6 +84,10 @@ export const router = createBrowserRouter([
       {
         path: "beranda/hero-section",
         element: <HeroSectionPage />,
+      },
+      {
+        path: "beranda/highlight-section",
+        element: <HighlightSectionPage />,
       },
       {
         path: "aplikasi",
