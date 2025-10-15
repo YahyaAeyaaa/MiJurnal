@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
-import { NAV_ITEMS } from "../sidebar/helper/MenuItems";
+import { NAV_ITEMS } from "../sidebar/helper/menuItems";
 import { IoMdHome } from "react-icons/io";
 import { FaAngleRight } from "react-icons/fa6";
 

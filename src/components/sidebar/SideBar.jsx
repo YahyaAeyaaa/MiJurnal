@@ -1,6 +1,6 @@
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa6";
 import SideBarItem from "./SideBarItem";
-import { NAV_ITEMS } from "./helper/MenuItems";
+import { NAV_ITEMS } from "./helper/menuItems";
 
 export default function Sidebar({ isSidebarOpen, toggleSidebar, isMobile }) {
   return (
