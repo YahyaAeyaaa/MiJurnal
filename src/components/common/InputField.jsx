@@ -40,7 +40,7 @@ const InputField = ({
           onChange={onChange}
           placeholder={placeholder}
           readOnly={readonly}
-          className={`w-full rounded-[10px] border border-[#CFCFCF] px-3 py-2 text-sm placeholder:text-[#1F1C14]/80 placeholder:font-light focus:outline-none focus:ring-2 focus:ring-primary-orange/10 focus:border-primary-orange  ${styleInput} ${
+          className={`w-full rounded-[10px] border border-[#EBF1F6] px-3 py-2 text-sm placeholder:text-[#8B8B8B]/70 placeholder:font-light focus:outline-none focus:ring-2 focus:ring-primary-orange/10 focus:border-primary-orange  ${styleInput} ${
             error ? "border-red-500" : ""
           }`}
         />

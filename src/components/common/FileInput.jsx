@@ -61,7 +61,7 @@ const FileInput = ({
         accept={accept}
         onChange={handleFileChange}
         className={clsx(
-          "block w-full text-sm text-gray-700 border border-gray-300 rounded-lg cursor-pointer bg-white",
+          "block w-full text-sm text-gray-700 border border-[#EBF1F6] rounded-lg cursor-pointer bg-white",
           "focus:outline-none focus:ring-2 focus:ring-primary-orange/10 focus:border-primary-orange",
           "file:mr-3 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-light file:bg-[#EBF1F6] file:text-[#8B8B8B] hover:file:opacity-90"
         )}
