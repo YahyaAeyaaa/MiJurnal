@@ -5,11 +5,16 @@ import JurnalMengajar from "../features/applications/pages/JurnalMengajar";
 import JurnalSiswa from "../features/applications/pages/JurnalSiswa";
 import News from "../features/news/pages/News";
 import About from "../features/about/pages/About";
-// import Contact from "../features/contact/pages/Contact";
+import ProtectedLayout from "../layout/ProtectedLayout";
+import DashboardPage from "../features/admin/dashboard/DashboardPage";
+import NewsPage from "../features/admin/news/NewsPage";
 import ListAplikasi from "../features/applications/pages/ListAplikasi";
 import NewsDetail from "../features/news/pages/NewsDetail";
 import LoginPage from "../features/auth/pages/Login";
 import ContactPage from "../features/contact/pages/ContactPage";
+import BerandaPage from "../features/admin/beranda/pages/BerandaPage";
+import ApplicationPage from "../features/admin/application/pages/ApplicationPage";
+import HeroSectionPage from "../features/admin/beranda/pages/HeroSectionPage";
 
 export const router = createBrowserRouter([
   {
@@ -57,6 +62,32 @@ export const router = createBrowserRouter([
         path: "kontak",
         element: <ContactPage />
       }
+    ]
+  },
+  {
+    path: "/admin",
+    element: <ProtectedLayout />,
+    children: [
+      {
+        path: 'dashboard',
+        element: <DashboardPage />
+      },
+      {
+        path: "berita",
+        element: <NewsPage />
+      },
+      {
+        path: "beranda",
+        element: <BerandaPage />
+      },
+      {
+        path: "beranda/hero-section",
+        element: <HeroSectionPage />,
+      },
+      {
+        path: "aplikasi",
+        element: <ApplicationPage />
+      },
     ]
   },
   {

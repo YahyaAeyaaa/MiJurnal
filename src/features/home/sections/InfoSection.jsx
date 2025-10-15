@@ -4,8 +4,15 @@ import { FaBookOpen, FaUsers } from "react-icons/fa";
 import usersIcon from "/svg/users.svg";
 import { highlightMiJurnal } from "../../../utils/highlightMiJurnal";
 import Button from "../../../components/common/Button";
+import CountUp from "react-countup";
+import { useInView } from "react-intersection-observer";
 
 export default function InfoSection() {
+  const { ref, inView } = useInView({
+    triggerOnce: true, 
+    threshold: 0.3, 
+  });
+
   return (
     <section className="relative bg-white py-16 my-8">
       <div className="container max-w-7xl mx-auto px-6">
@@ -86,17 +93,28 @@ export default function InfoSection() {
           </div>
         </div>
 
-        <div className="relative bg-white shadow-xl rounded-2xl z-20 flex flex-col md:flex-row text-center py-4  md:py-12 md:divide-x divide-y md:divide-y-0 divide-[#979797] -mt-12 md:-mt-18">
+        <div
+          ref={ref}
+          className="relative bg-white shadow-xl rounded-2xl z-20 flex flex-col md:flex-row text-center py-4 md:py-12 md:divide-x divide-y md:divide-y-0 divide-[#979797] -mt-12 md:-mt-18"
+        >
           <div className="flex-1 px-6 py-4">
-            <h2 className="text-6xl font-semibold text-[#FF6652] poppins">40+</h2>
+            <h2 className="text-6xl font-semibold text-[#FF6652] poppins">
+              {inView ? <CountUp end={40} duration={2} /> : "0"}+
+            </h2>
             <p className="text-base text-[#6B6B6B] inter">Pengguna Aktif</p>
           </div>
+
           <div className="flex-1 px-6 py-4">
-            <h2 className="text-6xl font-semibold text-[#FF6652] poppins">80+</h2>
+            <h2 className="text-6xl font-semibold text-[#FF6652] poppins">
+              {inView ? <CountUp end={80} duration={2} /> : "0"}+
+            </h2>
             <p className="text-base text-[#6B6B6B] inter">Pengguna Aplikasi</p>
           </div>
+
           <div className="flex-1 px-6 py-4">
-            <h2 className="text-6xl font-semibold text-[#FF6652] poppins">71+</h2>
+            <h2 className="text-6xl font-semibold text-[#FF6652] poppins">
+              {inView ? <CountUp end={71} duration={2} /> : "0"}+
+            </h2>
             <p className="text-base text-[#6B6B6B] inter">Rating Aplikasi</p>
           </div>
         </div>
