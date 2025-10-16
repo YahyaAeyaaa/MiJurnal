@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { IoEyeOff, IoEye, IoAlertCircleOutline } from "react-icons/io5";
+import { IoEyeOff, IoEye, IoAlertCircleOutline, IoClose } from "react-icons/io5";
 import clsx from "clsx";
+import { RxCross2 } from "react-icons/rx";
 
 const InputField = ({
   label,
@@ -16,13 +17,15 @@ const InputField = ({
   styleButton,
   inputStyle,
   readonly = false,
-  note
+  note,
+  onRemove, 
+  showRemove = false,
 }) => {
   const [showPassword, setShowPassword] = useState(false);
   const inputType = type === "password" && showPassword ? "text" : type;
 
   return (
-    <div className={clsx("mb-4", inputStyle)}>
+    <div className={clsx("mb-4 relative", inputStyle)}>
       {label && (
         <label
           htmlFor={name}
@@ -41,7 +44,7 @@ const InputField = ({
           onChange={onChange}
           placeholder={placeholder}
           readOnly={readonly}
-          className={`w-full rounded-[10px] border border-[#EBF1F6] px-3 py-2 text-sm placeholder:text-xs placeholder:text-[#8B8B8B]/70 placeholder:font-light focus:outline-none focus:ring-2 focus:ring-primary-orange/10 focus:border-primary-orange  ${styleInput} ${
+          className={`w-full rounded-[10px] border border-[#EBF1F6] px-3 py-2 text-sm placeholder:text-xs placeholder:text-[#8B8B8B]/70 placeholder:font-light focus:outline-none focus:ring-2 focus:ring-primary-orange/10 focus:border-primary-orange ${styleInput} ${
             error ? "border-red-500" : ""
           }`}
         />
@@ -55,6 +58,16 @@ const InputField = ({
             {showPassword ? <IoEye /> : <IoEyeOff />}
           </button>
         )}
+
+        {showRemove && (
+          <button
+            type="button"
+            onClick={onRemove}
+            className="absolute right-3 top-2 p-1 rounded-full bg-[#DE1B1B] text-white transform transition-transform hover:scale-105 hover:bg-red-600"
+          >
+            <RxCross2 size={12} />
+          </button>
+        )}
       </div>
 
       {error && (
@@ -63,7 +76,7 @@ const InputField = ({
         </p>
       )}
       {note && (
-        <p className="inter text-[10px] text-[#8B8B8B]/50 mt-1">{note}</p>
+        <p className="inter text-[10px] text-[#8B8B8B]/50 mt-1 ml-3">{note}</p>
       )}
     </div>
   );

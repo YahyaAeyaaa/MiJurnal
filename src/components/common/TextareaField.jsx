@@ -54,7 +54,7 @@ const TextareaField = ({
       )}
 
       {note && (
-        <p className="inter text-[10px] text-[#8B8B8B]/50">{note}</p>
+        <p className="inter text-[10px] text-[#8B8B8B]/50 ml-3">{note}</p>
       )}
     </div>
   );

@@ -5,8 +5,10 @@ import TextareaField from '../../../../components/common/TextareaField'
 import BreadCrumbs from '../../../../components/common/BreadCrumbs'
 import HighlightTable from '../components/HighlightTable'
 import Button from '../../../../components/common/Button'
+import { useNavigate } from 'react-router-dom'
 
 const HighlightSectionPage = () => {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     judul_section: "",
     deskripsi: "",
@@ -63,12 +65,12 @@ const HighlightSectionPage = () => {
             <div className="flex gap-3 self-end sm:self-auto">
                 <Button
                     onClick={() => navigate(-1)}
-                    className="bg-[#8B8B8B] rounded-lg hover:bg-gray-500 text-white"
+                    className="bg-[#8B8B8B] text-[13px] font-bold rounded-lg hover:bg-gray-500 text-white"
                 >
                     Kembali
                 </Button>
                 <Button
-                    className="bg-[#AA494E] rounded-lg hover:bg-[#B21E1E] text-white"
+                    className="bg-[#AA494E] text-[13px] font-bold rounded-lg hover:bg-[#B21E1E] text-white"
                 >
                     Simpan
                 </Button>
