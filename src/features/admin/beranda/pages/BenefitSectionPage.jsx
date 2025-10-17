@@ -1,0 +1,110 @@
+import React from 'react'
+import { useState } from 'react'
+import BreadCrumbs from '../../../../components/common/BreadCrumbs'
+import FormSectionWrapper from '../../../../components/FormSectionWrapper'
+import InputField from '../../../../components/common/InputField'
+import TextareaField from '../../../../components/common/TextareaField'
+import { Toasts } from '../../../../utils/Toast'
+import Button from '../../../../components/common/Button'
+import { useNavigate } from 'react-router-dom'
+
+const BenefitSectionPage = () => {
+  const navigate = useNavigate();
+  const [formData, setFormData] = useState({
+    deskripsi: "",
+  });
+    
+  const handleChangeDescription = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const [benefits, setBenefits] = useState([{ id: 1, value: "" }]);
+
+  const handleAddBenefit = () => {
+    if (benefits.length >= 4) {
+          Toasts("warning", 3000, "Maksimal Benefit tercapai!", "Kamu hanya bisa menambahkan 4 Benefit.");
+          return;
+        }; 
+    setBenefits([...benefits, { id: Date.now(), value: "" }]);
+  };
+
+  const handleChange = (id, value) => {
+    setBenefits((prev) =>
+      prev.map((b) => (b.id === id ? { ...b, value } : b))
+    );
+  };
+
+  const handleRemove = (id) => {
+    if (benefits.length === 1) return;
+    setBenefits((prev) => prev.filter((b) => b.id !== id));
+  };
+   
+  return (
+    <div className='flex flex-col gap-6 '>
+      <BreadCrumbs manual={[{ label: "Benefit Section" }]} />
+
+      <FormSectionWrapper
+        title="Benefit"
+        description="Jelaskan apa benefit / keuntungan menggunakan apikasi-aplikasi yang ada di MiJurnal."
+      >
+        <TextareaField
+          label="Masukkan Deskripsi"
+          name="deskripsi"
+          placeholder="Masukkan deskripsi untuk benefit section"
+          value={formData.deskripsi}
+          onChange={handleChangeDescription}
+          inputStyle='!mb-0'
+          required
+        />
+      </FormSectionWrapper>
+
+      <FormSectionWrapper
+        title="List Point Benefit Section"
+        description="Tambahkan point yang menjadi benefit / keuntungan menggunakan aplikasi-aplikasi yang ada di MiJurnal."
+        showButton
+        onButtonClick={handleAddBenefit}
+        buttonText="Tambah Benefit"
+      >
+        {benefits.map((benefit, index) => (
+          <InputField
+            key={benefit.id}
+            label={`Masukkan Benefit ${index + 1}`}
+            name={`benefit_${index + 1}`}
+            placeholder="Masukkan keterangan benefit"
+            value={benefit.value}
+            onChange={(e) => handleChange(benefit.id, e.target.value)}
+            required
+            showRemove={benefits.length > 1} 
+            onRemove={() => handleRemove(benefit.id)}
+          />
+        ))}
+      </FormSectionWrapper>
+
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center p-5 bg-white rounded-[10px] gap-3">
+        <p className="text-[13px] font-medium inter text-[#8B8B8B] text-left">
+          Banyak Benefit: {benefits.length} Benefit
+        </p>
+
+        <div className="flex gap-3 self-end sm:self-auto">
+          <Button
+            onClick={() => navigate(-1)}
+            className="bg-[#8B8B8B] text-[13px] font-bold rounded-lg hover:bg-gray-500 text-white"
+          >
+            Kembali
+          </Button>
+          <Button
+            className="bg-[#AA494E] text-[13px] font-bold rounded-lg hover:bg-[#B21E1E] text-white"
+          >
+            Simpan
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default BenefitSectionPage

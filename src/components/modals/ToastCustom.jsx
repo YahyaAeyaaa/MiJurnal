@@ -10,7 +10,7 @@ const typeStyles = {
   },
   warning: {
     icon: AlertTriangle,
-    bg: "bg-yellow-50 border-yellow-200",
+    bg: "bg-white border-yellow-200",
     iconBg: "bg-yellow-100 text-yellow-600",
     progress: "bg-yellow-600",
   },
@@ -67,24 +67,36 @@ export default function ToastCustom({
   }[position];
 
   return (
-    <div
+   <div
       className={`fixed z-[9999] transition-all duration-300 ${
         isVisible ? "opacity-100 translate-x-0" : "opacity-0 translate-x-full"
       } ${pos}`}
     >
       <div
-        className={`flex items-start gap-3 rounded-xl p-4 border shadow-lg ${styles.bg} w-[340px]`}
+        className={`
+          flex items-start gap-3 rounded-xl border shadow-lg transition-all duration-300 
+          ${styles.bg} 
+          w-[70vw] max-w-[340px] p-3 sm:p-4
+        `}
       >
         <div
-          className={`w-10 h-10 flex items-center justify-center rounded-full ${styles.iconBg}`}
+          className={`flex items-center justify-center rounded-full ${styles.iconBg} 
+            w-8 h-8 sm:w-10 sm:h-10
+          `}
         >
-          <Icon size={20} />
+          <Icon className="text-sm md:text-xl" />
         </div>
+
         <div className="flex-1">
-          <p className="font-semibold text-gray-800 text-sm">{title}</p>
+          <p className="font-semibold text-gray-800 text-xs sm:text-sm">
+            {title}
+          </p>
           {description && (
-            <p className="text-gray-600 text-sm mt-1">{description}</p>
+            <p className="text-gray-600 text-[11px] sm:text-sm mt-0.5 sm:mt-1">
+              {description}
+            </p>
           )}
+
           <div className="w-full h-1 bg-gray-200 rounded mt-2 overflow-hidden">
             <div
               className={`h-full ${styles.progress} transition-all duration-100`}
@@ -92,11 +104,12 @@ export default function ToastCustom({
             ></div>
           </div>
         </div>
+
         <button
           onClick={handleClose}
-          className="text-gray-400 hover:text-gray-600 transition"
+          className="text-gray-400 hover:text-gray-600 transition mt-1 sm:mt-0"
         >
-          <X size={16} />
+          <X  className="text-xs md:text-base" />
         </button>
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { RxCross2 } from "react-icons/rx";
 import InputField from "./InputField";
 import FileInput from "./FileInput";
+import TextareaField from "./TextareaField";
 
 export default function SlideCard({ index, formData, handleChange, handleRemove }) {
   return (
@@ -27,11 +28,8 @@ export default function SlideCard({ index, formData, handleChange, handleRemove 
             required
             accept="image/*"
             onChange={(e) => handleChange(e, index, "image")}
+            note='Gambar akan tampil di bagian paling atas landing page dalam slider'
           />
-
-            <p className="inter text-[10px] text-[#8B8B8B]/50 mt-1">
-              Gambar akan tampil di bagian paling atas landing page dalam slider
-            </p>
         </div>
 
         <div>
@@ -43,35 +41,21 @@ export default function SlideCard({ index, formData, handleChange, handleRemove 
             value={formData.headline}
             onChange={(e) => handleChange(e, index, "headline")}
             required
+            note='Headline akan tampil di bagian paling atas landing page dalam slider'
           />
-          <p className="inter text-[10px] text-[#8B8B8B]/50 mt-1">
-            Headline akan tampil di bagian paling atas landing page dalam slider
-          </p>
         </div>
 
         <div>
-          <label
-            htmlFor={`subheadline_${index}`}
-            className="block inter text-[13px] font-regular text-black mb-1"
-          >
-            Masukkan Subheadline <span className="text-primary-orange">*</span>
-          </label>
-
-          <textarea
-            id={`subheadline_${index}`}
+          <TextareaField
+            label="Masukkan Subheadline"
             name={`subheadline_${index}`}
             placeholder="Masukkan subheadline sebagai pendukung headline yang Anda buat"
             value={formData.subheadline}
             onChange={(e) => handleChange(e, index, "subheadline")}
             required
-            className="w-full border border-[#EBF1F6] rounded-md p-2 text-sm text-black placeholder:text-[#8B8B8B]/70 placeholder:font-light focus:outline-none focus:ring-2 focus:ring-primary-orange/10 focus:border-primary-orange h-[90px]"
+            note="Subheadline akan tampil di bagian bawah headline dalam slider"
           />
-
-          <p className="inter text-[10px] text-[#8B8B8B]/50 mt-1">
-            Subheadline akan tampil di bagian bawah headline dalam slider
-          </p>
         </div>
-
 
         <div>
           <InputField

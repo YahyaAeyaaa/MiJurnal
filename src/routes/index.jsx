@@ -15,6 +15,12 @@ import ContactPage from "../features/contact/pages/ContactPage";
 import BerandaPage from "../features/admin/beranda/pages/BerandaPage";
 import ApplicationPage from "../features/admin/application/pages/ApplicationPage";
 import HeroSectionPage from "../features/admin/beranda/pages/HeroSectionPage";
+import HighlightSectionPage from "../features/admin/beranda/pages/HighlightSectionPage";
+import BenefitSectionPage from "../features/admin/beranda/pages/BenefitSectionPage";
+import AppsSectionPage from "../features/admin/beranda/pages/AppsSectionPage";
+import FaqSectionPage from "../features/admin/beranda/pages/FaqSectionPage";
+import PromotionSectionPage from "../features/admin/beranda/pages/PromotionSectionPage";
+import FooterSectionPage from "../features/admin/beranda/pages/FooterSectionPage";
 import TentangPage from "../features/admin/tentang/tentang-kami/page";
 import TimDevPage from "../features/admin/tentang/timDev/page";
 import SponsorPage from "../features/admin/tentang/sponsor/page";
@@ -87,6 +93,30 @@ export const router = createBrowserRouter([
       {
         path: "beranda/hero-section",
         element: <HeroSectionPage />,
+      },
+      {
+        path: "beranda/highlight-section",
+        element: <HighlightSectionPage />,
+      },
+      {
+        path: "beranda/benefit-section",
+        element: <BenefitSectionPage />,
+      },
+      {
+        path: "beranda/apps-section",
+        element: <AppsSectionPage />,
+      },
+      {
+        path: "beranda/faq-section",
+        element: <FaqSectionPage />,
+      },
+      {
+        path: "beranda/promotion-section",
+        element: <PromotionSectionPage />,
+      },
+      {
+        path: "beranda/footer-section",
+        element: <FooterSectionPage />,
       },
       {
         path: "aplikasi",

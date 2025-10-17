@@ -9,6 +9,7 @@ import { Toasts } from "../../../../utils/Toast";
 export default function HeroSectionPage() {
   const navigate = useNavigate();
   const MAX_SLIDES = 5;
+  const MIN_SLIDES = 1;
 
   const [slides, setSlides] = useState([
     { image: "", headline: "", subheadline: "", cta: "" },
@@ -22,19 +23,42 @@ export default function HeroSectionPage() {
 
   const addSlide = () => {
     if (slides.length >= MAX_SLIDES) {
-      Toasts("warning", 3000, "Maksimal slide tercapai!", "Kamu hanya bisa menambahkan 5 slide.");
+      Toasts(
+        "warning",
+        3000,
+        "Maksimal slide tercapai!",
+        "Kamu hanya bisa menambahkan 5 slide."
+      );
       return;
     }
-    setSlides([...slides, { image: "", headline: "", subheadline: "", cta: "" }]);
+    setSlides([
+      ...slides,
+      { image: "", headline: "", subheadline: "", cta: "" },
+    ]);
   };
 
   const removeSlide = (index) => {
+    if (slides.length <= MIN_SLIDES) {
+      Toasts(
+        "warning",
+        3000,
+        "Minimal 1 slide harus ada!",
+        "Kamu tidak bisa menghapus semua slide."
+      );
+      return;
+    }
+
     const newSlides = slides.filter((_, i) => i !== index);
     setSlides(newSlides);
   };
 
   const handleSave = () => {
-    Toasts("success", 3000, "Berhasil disimpan!", "Data hero section telah disimpan.");
+    Toasts(
+      "success",
+      3000,
+      "Berhasil disimpan!",
+      "Data hero section telah disimpan."
+    );
     console.log("Data disimpan:", slides);
   };
 
@@ -82,13 +106,13 @@ export default function HeroSectionPage() {
         <div className="flex gap-3 self-end sm:self-auto">
           <Button
             onClick={() => navigate(-1)}
-            className="bg-[#8B8B8B] rounded-lg hover:bg-gray-500 text-white"
+            className="bg-[#8B8B8B] text-[13px] font-bold rounded-lg hover:bg-gray-500 text-white"
           >
             Kembali
           </Button>
           <Button
             onClick={handleSave}
-            className="bg-[#AA494E] rounded-lg hover:bg-[#B21E1E] text-white"
+            className="bg-[#AA494E] text-[13px] font-bold rounded-lg hover:bg-[#B21E1E] text-white"
           >
             Simpan
           </Button>
