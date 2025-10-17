@@ -68,29 +68,23 @@ const FileInput = ({
         )}
       />
 
-      {showPreview && (
-        preview ? (
-          <div className="mt-3 w-full flex justify-start">
-            <div className="relative group">
-              <img
-                src={preview}
-                alt="Preview"
-                className="w-36 h-24 object-cover rounded-lg border border-gray-200 transition-transform duration-200 group-hover:scale-105"
-              />
-              <button
-                type="button"
-                onClick={handleRemoveImage}
-                className="absolute top-1 right-1 bg-black/50 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition"
-              >
-                <IoClose size={14} />
-              </button>
-            </div>
+      {showPreview && preview && (
+        <div className="mt-3 w-full flex justify-start">
+          <div className="relative group">
+            <img
+              src={preview}
+              alt="Preview"
+              className="w-36 h-24 object-cover rounded-lg border border-gray-200 transition-transform duration-200 group-hover:scale-105"
+            />
+            <button
+              type="button"
+              onClick={handleRemoveImage}
+              className="absolute top-1 right-1 bg-black/50 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition"
+            >
+              <IoClose size={14} />
+            </button>
           </div>
-        ) : (
-          <div className="mt-3 w-36 h-24 flex items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 text-gray-400 text-sm">
-            <IoImageOutline size={24} />
-          </div>
-        )
+        </div>
       )}
 
       {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
