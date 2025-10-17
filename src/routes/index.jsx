@@ -25,6 +25,10 @@ import TentangPage from "../features/admin/tentang/tentang-kami/page";
 import TimDevPage from "../features/admin/tentang/timDev/page";
 import SponsorPage from "../features/admin/tentang/sponsor/page";
 import HistoryPage from "../features/admin/tentang/hostory/page";
+import TestimonialSectionPage from "../features/admin/beranda/pages/TestimonialSectionPage";
+import DetailTestimonialPage from "../features/admin/beranda/pages/DetailTestimonialPage";
+import AddTestimonialPage from "../features/admin/beranda/pages/AddTestimonialPage";
+import EditTestimonialPage from "../features/admin/beranda/pages/EditTestimonialPage";
 
 export const router = createBrowserRouter([
   {
@@ -109,6 +113,22 @@ export const router = createBrowserRouter([
       {
         path: "beranda/faq-section",
         element: <FaqSectionPage />,
+      },
+      {
+        path: "beranda/testimonial-section",
+        element: <TestimonialSectionPage />,
+      },
+      {
+        path: "beranda/testimonial-detail/:id",
+        element: <DetailTestimonialPage />,
+      },
+      {
+        path: "beranda/testimonial-add",
+        element: <AddTestimonialPage />,
+      },
+      {
+        path: "beranda/testimonial-edit/:id",
+        element: <EditTestimonialPage />,
       },
       {
         path: "beranda/promotion-section",
