@@ -15,6 +15,10 @@ import ContactPage from "../features/contact/pages/ContactPage";
 import BerandaPage from "../features/admin/beranda/pages/BerandaPage";
 import ApplicationPage from "../features/admin/application/pages/ApplicationPage";
 import HeroSectionPage from "../features/admin/beranda/pages/HeroSectionPage";
+import TentangPage from "../features/admin/tentang/tentang-kami/page";
+import TimDevPage from "../features/admin/tentang/timDev/page";
+import SponsorPage from "../features/admin/tentang/sponsor/page";
+import HistoryPage from "../features/admin/tentang/hostory/page";
 
 export const router = createBrowserRouter([
   {
@@ -87,6 +91,22 @@ export const router = createBrowserRouter([
       {
         path: "aplikasi",
         element: <ApplicationPage />
+      },
+      {
+        path: "tentang",
+        element: <TentangPage />
+      },
+      {
+        path: "tentang/tim-dev",
+        element: <TimDevPage />
+      },
+      {
+        path: "tentang/sponsor",
+        element: <SponsorPage />
+      },
+      {
+        path: "tentang/history",
+        element: <HistoryPage />
       },
     ]
   },
