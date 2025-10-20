@@ -7,7 +7,7 @@ import News from "../features/news/pages/News";
 import About from "../features/about/pages/About";
 import ProtectedLayout from "../layout/ProtectedLayout";
 import DashboardPage from "../features/admin/dashboard/DashboardPage";
-import NewsPage from "../features/admin/news/NewsPage";
+import NewsPage from "../features/admin/news/pages/NewsPage";
 import ListAplikasi from "../features/applications/pages/ListAplikasi";
 import NewsDetail from "../features/news/pages/NewsDetail";
 import LoginPage from "../features/auth/pages/Login";
@@ -25,6 +25,10 @@ import TentangPage from "../features/admin/tentang/tentang-kami/page";
 import TimDevPage from "../features/admin/tentang/timDev/page";
 import SponsorPage from "../features/admin/tentang/sponsor/page";
 import HistoryPage from "../features/admin/tentang/hostory/page";
+import NewsList from "../features/admin/news/pages/NewsList";
+import NewsDetailAdmin from "../features/admin/news/pages/NewsDetail";
+import NewsAdd from "../features/admin/news/pages/NewsAdd";
+import NewsEdit from "../features/admin/news/pages/NewsEdit";
 
 export const router = createBrowserRouter([
   {
@@ -84,6 +88,22 @@ export const router = createBrowserRouter([
       },
       {
         path: "berita",
+        element: <NewsList />
+      },
+      {
+        path: "berita/tambah",
+        element: <NewsAdd />
+      },
+      {
+        path: "berita/:id/edit",
+        element: <NewsEdit />
+      },
+      {
+        path: "berita/:id",
+        element: <NewsDetailAdmin />
+      },
+      {
+        path: "ruang-berita",
         element: <NewsPage />
       },
       {

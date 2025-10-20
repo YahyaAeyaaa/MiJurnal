@@ -45,7 +45,7 @@ export default function ProtectedLayout({ children }) {
         }`}
       >
         
-        <div className="p-8 bg-[#F6F6F6]">
+        <div className="p-8 bg-[#F6F6F6] min-h-screen">
           <Outlet />
         </div>
       </main>

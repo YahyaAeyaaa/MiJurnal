@@ -20,7 +20,7 @@ export const NAV_ITEMS = [
       items: [
         { label: "Beranda", icon: FaMap, to: "/admin/beranda" },
         { label: "Daftar Aplikasi", icon: FaMap, to: "/admin/aplikasi" },
-        { label: "Ruang Berita", icon: FaMap, to: "/admin/landing-berita" },
+        { label: "Ruang Berita", icon: FaMap, to: "/admin/ruang-berita" },
         { label: "Tentang Kami", icon: FaMap, to: "/admin/tentang" },
         { label: "Kontak", icon: FaMap, to: "/admin/kontak" },
       ],
