@@ -62,7 +62,7 @@ export default function BreadCrumbs({ manual = [] }) {
           className="flex items-center gap-1 hover:text-gray-700"
         >
           <IoMdHome size={12} />
-          <span>Beranda</span>
+          <span>Dashboard</span>
         </Link>
 
         {breadcrumbList.map((seg, index) => {
