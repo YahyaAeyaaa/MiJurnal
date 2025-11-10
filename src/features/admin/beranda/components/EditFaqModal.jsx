@@ -7,7 +7,6 @@ export default function EditFaqModal({ isOpen, onClose, faq, onUpdate }) {
   const [formData, setFormData] = useState({
     question: "",
     answer: "",
-    image: null, 
   });
 
   useEffect(() => {
