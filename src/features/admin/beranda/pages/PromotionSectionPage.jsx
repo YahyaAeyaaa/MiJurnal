@@ -25,7 +25,7 @@ const PromotionSectionPage = () => {
       }));
     };
   return (
-    <div className='flex flex-col gap-6'>
+    <div className='flex flex-col gap-6 max-w-7xl'>
       <BreadCrumbs manual={[{ label: "Promotion Section" }]} />
 
         <div className="bg-white p-7.5 rounded-[10px]">
