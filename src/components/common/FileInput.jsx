@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import clsx from "clsx";
 import { IoImageOutline, IoClose } from "react-icons/io5";
 
@@ -16,6 +16,18 @@ const FileInput = ({
   note
 }) => {
   const [preview, setPreview] = useState(value || null);
+
+  useEffect(() => {
+    if (!value) return setPreview(null);
+
+    if (typeof value === "string") {
+      setPreview(
+        value.startsWith("http") ? value : `${window.location.origin}${value}`
+      );
+    } else if (value instanceof File) {
+      setPreview(URL.createObjectURL(value));
+    }
+  }, [value]);
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
