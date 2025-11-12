@@ -25,6 +25,8 @@ import TentangPage from "../features/admin/tentang/tentang-kami/page";
 import TimDevPage from "../features/admin/tentang/timDev/page";
 import SponsorPage from "../features/admin/tentang/sponsor/page";
 import HistoryPage from "../features/admin/tentang/hostory/page";
+import HeroDetailPage from "../features/admin/beranda/pages/HeroDetailPage";
+import NotFoundPage from "../features/NotFoundPage";
 import ContactAdminPage from "../features/admin/contact/pages/ContactPage"
 import TablePage from "../features/admin/tentang/hostory/TablePage";
 import TestimonialSectionPage from "../features/admin/beranda/pages/TestimonialSectionPage";
@@ -101,6 +103,10 @@ export const router = createBrowserRouter([
       {
         path: "beranda",
         element: <BerandaPage />
+      },
+      {
+        path: "beranda/hero-section/:id",
+        element: <HeroDetailPage />,
       },
       {
         path: "beranda/hero-section",
@@ -215,5 +221,9 @@ export const router = createBrowserRouter([
   {
     path: "/login",
     element: <LoginPage />
+  },
+  {
+    path: "*",
+    element: <NotFoundPage />
   }
 ]);

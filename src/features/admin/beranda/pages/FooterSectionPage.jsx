@@ -160,23 +160,25 @@ const FooterSectionPage = () => {
           onChange={handleChange}
         />
 
-        <InputField
-          label="Email"
-          name="email"
-          type="email"
-          placeholder="Masukkan email"
-          value={formData.email}
-          onChange={handleChange}
-        />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <InputField
+            label="Email"
+            name="email"
+            type="email"
+            placeholder="Masukkan email"
+            value={formData.email}
+            onChange={handleChange}
+          />
 
-        <InputField
-          label="No Telp."
-          name="phone_number"
-          type="text"
-          placeholder="Masukkan nomor telepon"
-          value={formData.phone_number}
-          onChange={handleChange}
-        />
+          <InputField
+            label="No Telp."
+            name="phone_number"
+            type="text"
+            placeholder="Masukkan nomor telepon"
+            value={formData.phone_number}
+            onChange={handleChange}
+          />
+        </div>
 
         <hr className="border-[#D9D9D9]/80 my-6" />
 
@@ -190,50 +192,52 @@ const FooterSectionPage = () => {
           <span>Platform Media</span>
         </label>
 
-        <InputField
-          label="Youtube"
-          name="youtube_link"
-          type="text"
-          placeholder="Masukkan link YouTube Anda"
-          value={formData.youtube_link}
-          onChange={handleChange}
-        />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <InputField
+            label="Youtube"
+            name="youtube_link"
+            type="text"
+            placeholder="Masukkan link YouTube Anda"
+            value={formData.youtube_link}
+            onChange={handleChange}
+          />
 
-        <InputField
-          label="Facebook"
-          name="facebook_link"
-          type="text"
-          placeholder="Masukkan link Facebook Anda"
-          value={formData.facebook_link}
-          onChange={handleChange}
-        />
+          <InputField
+            label="Facebook"
+            name="facebook_link"
+            type="text"
+            placeholder="Masukkan link Facebook Anda"
+            value={formData.facebook_link}
+            onChange={handleChange}
+          />
 
-        <InputField
-          label="X"
-          name="x_link"
-          type="text"
-          placeholder="Masukkan link X Anda"
-          value={formData.x_link}
-          onChange={handleChange}
-        />
+          <InputField
+            label="X"
+            name="x_link"
+            type="text"
+            placeholder="Masukkan link X Anda"
+            value={formData.x_link}
+            onChange={handleChange}
+          />
 
-        <InputField
-          label="Instagram"
-          name="instagram_link"
-          type="text"
-          placeholder="Masukkan Instagram Anda"
-          value={formData.instagram_link}
-          onChange={handleChange}
-        />
-        <InputField
-          label="LinkedIn"
-          name="linkedin_link"
-          type="text"
-          placeholder="Masukkan link LinkedIn Anda"
-          value={formData.linkedin_link}
-          onChange={handleChange}
-          inputStyle="!mb-0"
-        />
+          <InputField
+            label="Instagram"
+            name="instagram_link"
+            type="text"
+            placeholder="Masukkan Instagram Anda"
+            value={formData.instagram_link}
+            onChange={handleChange}
+          />
+          <InputField
+            label="LinkedIn"
+            name="linkedin_link"
+            type="text"
+            placeholder="Masukkan link LinkedIn Anda"
+            value={formData.linkedin_link}
+            onChange={handleChange}
+            inputStyle="!mb-0"
+          />
+        </div>
       </FormSectionWrapper>
 
       <div className="flex flex-col sm:flex-row justify-end items-start sm:items-center p-5 bg-white rounded-[10px] gap-3">

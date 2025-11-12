@@ -1,23 +1,35 @@
 import { useState, useEffect } from "react";
-import { FaPen } from "react-icons/fa6";
 import ModalWrapper from "../../../../components/ModalWrapper";
 import TextareaField from "../../../../components/common/TextareaField";
 import InputField from "../../../../components/common/InputField";
 
 export default function EditFaqModal({ isOpen, onClose, faq, onUpdate }) {
-  const [question, setQuestion] = useState("");
-  const [answer, setAnswer] = useState("");
+  const [formData, setFormData] = useState({
+    question: "",
+    answer: "",
+  });
 
   useEffect(() => {
     if (faq) {
-      setQuestion(faq.question);
-      setAnswer(faq.answer);
+      setFormData({
+        question: faq.question || "",
+        answer: faq.answer || "",
+      });
     }
   }, [faq]);
 
+  const handleChange = (e) => {
+    const { name, value, files } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: files ? files[0] : value,
+    }));
+  };
+
   const handleUpdate = () => {
+    const { question, answer } = formData;
     if (!question.trim() || !answer.trim()) return;
-    onUpdate({ ...faq, question, answer });
+    onUpdate({ ...faq, ...formData });
     onClose();
   };
 
@@ -25,7 +37,7 @@ export default function EditFaqModal({ isOpen, onClose, faq, onUpdate }) {
     <ModalWrapper
       isOpen={isOpen}
       onClose={onClose}
-      icon='wpf:faq'
+      icon="wpf:faq"
       iconBg="#E45E14"
       title="Edit FAQ"
       description="Edit FAQ Anda"
@@ -35,15 +47,16 @@ export default function EditFaqModal({ isOpen, onClose, faq, onUpdate }) {
     >
       <div className="space-y-4">
         <InputField
+          name="question"
           label="Pertanyaan"
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
+          value={formData.question}
+          onChange={handleChange}
         />
         <TextareaField
+          name="answer"
           label="Jawaban"
-          type="textarea"
-          value={answer}
-          onChange={(e) => setAnswer(e.target.value)}
+          value={formData.answer}
+          onChange={handleChange}
         />
       </div>
     </ModalWrapper>

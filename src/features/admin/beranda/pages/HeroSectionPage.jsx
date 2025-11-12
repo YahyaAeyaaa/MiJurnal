@@ -1,55 +1,32 @@
 import { useState } from "react";
 import Button from "../../../../components/common/Button";
-import SlideCard from "../../../../components/common/SlideCard";
 import InfoBar from "../../../../components/common/InfoBar";
 import BreadCrumbs from "../../../../components/common/BreadCrumbs";
 import { useNavigate } from "react-router-dom";
 import { Toasts } from "../../../../utils/Toast";
+import { IoAddCircleOutline } from "react-icons/io5";
+import HeroTable from "../components/HeroTable";
+import heroDataJson from "../data/heroData.json"
+import HeroAddModal from "../components/HeroAddModal";
+import HeroEditModal from "../components/HeroEditModal";
+import DeleteConfirmModal from "../../../../components/DeleteConfirmModal";
 
 export default function HeroSectionPage() {
   const navigate = useNavigate();
+  const [heroData, setHeroData] = useState(heroDataJson);
+  const [openAdd, setOpenAdd] = useState()
+  const [openEdit, setOpenEdit] = useState()
+  const [selectedHero, setSelectedHero] = useState()
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState()
   const MAX_SLIDES = 5;
-  const MIN_SLIDES = 1;
-
-  const [slides, setSlides] = useState([
-    { image: "", headline: "", subheadline: "", cta: "" },
-  ]);
-
-  const handleChange = (e, index, field) => {
-    const newSlides = [...slides];
-    newSlides[index][field] = e.target.value;
-    setSlides(newSlides);
+  
+  const handleEditHero = (hero) => {
+    setSelectedHero(hero);
+    setOpenEdit(true);
   };
 
-  const addSlide = () => {
-    if (slides.length >= MAX_SLIDES) {
-      Toasts(
-        "warning",
-        3000,
-        "Maksimal slide tercapai!",
-        "Kamu hanya bisa menambahkan 5 slide."
-      );
-      return;
-    }
-    setSlides([
-      ...slides,
-      { image: "", headline: "", subheadline: "", cta: "" },
-    ]);
-  };
-
-  const removeSlide = (index) => {
-    if (slides.length <= MIN_SLIDES) {
-      Toasts(
-        "warning",
-        3000,
-        "Minimal 1 slide harus ada!",
-        "Kamu tidak bisa menghapus semua slide."
-      );
-      return;
-    }
-
-    const newSlides = slides.filter((_, i) => i !== index);
-    setSlides(newSlides);
+  const handleDeleteClick = () => {
+    setIsDeleteModalOpen(true);
   };
 
   const handleSave = () => {
@@ -59,7 +36,23 @@ export default function HeroSectionPage() {
       "Berhasil disimpan!",
       "Data hero section telah disimpan."
     );
-    console.log("Data disimpan:", slides);
+  };
+
+  const handleView = (item) => {
+    navigate(`/admin/beranda/hero-section/${item.id}`); 
+  };
+
+  const handleAddHero = () => {
+    if (heroData.length >= MAX_SLIDES) {
+      Toasts(
+        "error",
+        3000,
+        "Maksimal Hero tercapai!",
+        "Kamu hanya bisa menambahkan 5 Hero."
+      );
+      return;
+    }
+    setOpenAdd(true);
   };
 
   return (
@@ -80,28 +73,31 @@ export default function HeroSectionPage() {
             untuk menambahkan slide baru.
           </>
         }
-        showButton={true}
-        buttonText="Tambah Slide"
-        onButtonClick={addSlide}
       />
 
-      {slides.map((slide, index) => (
-        <SlideCard
-          key={index}
-          index={index}
-          formData={slide}
-          handleChange={handleChange}
-          handleRemove={() => removeSlide(index)}
-        />
-      ))}
+      <div className="p-7.5 bg-white rounded-[10px]">
+        <div className="flex items-center justify-end mb-4">
+          <button
+            onClick={handleAddHero}
+            type="button"
+            className="flex items-center gap-1 inter text-xs md:text-[15px] font-medium group"
+          >
+            <IoAddCircleOutline className="h-3 w-3 md:w-5 md:h-5 text-primary-red" />
+            <span className="relative bg-gradient-to-b from-primary-orange to-primary-red bg-clip-text text-transparent after:content-[''] after:absolute after:left-0 after:-bottom-[2px] after:w-0 after:h-[1px] after:bg-gradient-to-r after:from-[#E45E14] after:to-[#CA2323] group-hover:after:w-full after:transition-all after:duration-300">
+              Tambah Slide
+            </span>
+          </button>
+        </div>
 
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center p-5 bg-white rounded-[10px] gap-3">
-        <p className="text-[13px] font-medium inter text-[#8B8B8B] text-left">
-          Slide yang digunakan:{" "}
-          <span>
-            {slides.length} / {MAX_SLIDES} Slide
-          </span>
-        </p>
+        <HeroTable
+          data={heroData}
+          onView={handleView}
+          onEdit={handleEditHero}
+          onDelete={handleDeleteClick} 
+        />
+      </div>
+
+      <div className="flex flex-col sm:flex-row justify-end items-start sm:items-center p-5 bg-white rounded-[10px] gap-3">
 
         <div className="flex gap-3 self-end sm:self-auto">
           <Button
@@ -118,6 +114,22 @@ export default function HeroSectionPage() {
           </Button>
         </div>
       </div>
+
+      <HeroAddModal
+        isOpen={openAdd}
+        onClose={() => setOpenAdd(false)}
+      />
+
+      <HeroEditModal
+        isOpen={openEdit}
+        onClose={() => setOpenEdit(false)}
+        hero={selectedHero}
+      />
+
+      <DeleteConfirmModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+      />
     </div>
   );
 }
