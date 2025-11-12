@@ -1,33 +1,35 @@
 import BreadCrumbs from "../../../../components/common/BreadCrumbs";
 import TextArea from "../../../../components/common/TextArea";
 import FileInput from "../../../../components/common/FileInput";
-import Button from "../../../../components/common/Button";
+import ActionButtons from '../components/ActionButtons';
+import { CARD_STYLES } from '../constants/tentangConstants';
 import { sponsorData } from './data/sponsorData';
 
 const SponsorPage = () => {
     return (
-        <div className="min-h-screen bg-gray-50 p-6">
+        <div className="min-h-screen">
             {/* Header and Breadcrumb */}
             <div className="mb-6">
                 <BreadCrumbs 
                     manual={[
                         { label: "Pengaturan Landing Page", path: "#" },
                         { label: "Daftar Aplikasi", path: "#" },
-                        { label: "Section Sponsore Tentang Kami", path: "#" }
+                        { label: "Section Sponsor", path: "#" }
                     ]}
                 />
             </div>
 
             {/* Main Content Card */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <div className={`${CARD_STYLES.MAIN} p-6`}>
                 {/* Card Header */}
                 <div className="mb-6">
-                    <h2 className="text-lg font-bold text-gray-800 mb-2">
-                        Section Sponsor Tentang Kami
+                    <h2 className="text-[15px] font-bold">
+                    Section Sponsor
                     </h2>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-xs text-gray-500">
                         Akan tampil di bagian tengah di bawah section tim tentang kami.
                     </p>
+                    <hr className='border-[#D9D9D9]/80 my-6'/>
                 </div>
 
                 {/* Form */}
@@ -59,21 +61,10 @@ const SponsorPage = () => {
                     </div>
 
                     {/* Action Buttons */}
-                    <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-                        <Button
-                            type="button"
-                            className="px-6 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors"
-                        >
-                            Kembali
-                        </Button>
-                        <Button
-                            type="submit"
-                            className="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
-                        >
-                            Simpan
-                        </Button>
-                    </div>
                 </form>
+            </div>
+            <div className={`${CARD_STYLES.ACTION} mt-6`}>
+                <ActionButtons />
             </div>
         </div>
     );
