@@ -8,7 +8,6 @@ import { useNavigate } from "react-router-dom";
 import { Toasts } from "../../../../utils/Toast";
 import ChooseAppModal from "../components/ChooseAppModal";
 import EditAppModal from "../components/EditAppModal";
-import ColorPicker from "../../../../components/common/ColorPicker";
 import DeleteConfirmModal from "../../../../components/DeleteConfirmModal";
 import data from "../data/appsData.json"
 
@@ -17,7 +16,6 @@ const AppsSectionPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedApp, setSelectedApp] = useState(null);
-  const [color, setColor] = useState("");
   const [formData, setFormData] = useState({ teks_pengantar: "" });
   const [apps, setApps] = useState(data.apps);
   const appOptions = data.appOptions;
@@ -108,14 +106,6 @@ const AppsSectionPage = () => {
         buttonText="Pilih Aplikasi"
       >
         <ApplicationTable data={apps} onEdit={handleEdit} onDelete={handleDelete} />
-      </FormSectionWrapper>
-
-      <FormSectionWrapper
-        title="Pengaturan Warna Tombol Aksi"
-        description="Atur warna tombol aksi pada deskripsi setiap aplikasi"
-      >
-         <ColorPicker color={color} setColor={setColor} label='Input Warna Teks' required name='color' />
-         <p className="inter text-[10px] text-[#8B8B8B]/50 mt-1">Warna akan tampil pada teks aplikasi</p>
       </FormSectionWrapper>
 
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center p-5 bg-white rounded-[10px] gap-3">

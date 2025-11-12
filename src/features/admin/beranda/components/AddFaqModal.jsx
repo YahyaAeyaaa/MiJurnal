@@ -4,14 +4,24 @@ import ModalWrapper from "../../../../components/ModalWrapper";
 import TextareaField from "../../../../components/common/TextareaField";
 
 export default function AddFaqModal({ isOpen, onClose, onSave }) {
-  const [question, setQuestion] = useState("");
-  const [answer, setAnswer] = useState("");
+  const [formData, setFormData] = useState({
+    question: "",
+    answer: "",
+  });
+
+  const handleChange = (e) => {
+    const { name, value, files } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: files ? files[0] : value,
+    }));
+  };
 
   const handleSave = () => {
+    const { question, answer } = formData;
     if (!question.trim() || !answer.trim()) return;
-    onSave({ question, answer });
-    setQuestion("");
-    setAnswer("");
+    onSave(formData);
+    setFormData({ question: "", answer: "" });
     onClose();
   };
 
@@ -19,7 +29,7 @@ export default function AddFaqModal({ isOpen, onClose, onSave }) {
     <ModalWrapper
       isOpen={isOpen}
       onClose={onClose}
-      icon='wpf:faq'
+      icon="wpf:faq"
       iconBg="#AA494E"
       title="Tambah FAQ"
       description="Tambahkan (maksimal 5) FAQ yang sering ditanyakan oleh orang-orang"
@@ -29,17 +39,18 @@ export default function AddFaqModal({ isOpen, onClose, onSave }) {
     >
       <div className="space-y-4">
         <InputField
+          name="question"
           label="Pertanyaan"
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
+          value={formData.question}
+          onChange={handleChange}
           placeholder="Masukkan pertanyaan..."
           required
         />
         <TextareaField
+          name="answer"
           label="Jawaban"
-          type="textarea"
-          value={answer}
-          onChange={(e) => setAnswer(e.target.value)}
+          value={formData.answer}
+          onChange={handleChange}
           placeholder="Masukkan jawaban..."
           required
         />

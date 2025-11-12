@@ -29,6 +29,8 @@ import NewsList from "../features/admin/news/pages/NewsList";
 import NewsDetailAdmin from "../features/admin/news/pages/NewsDetail";
 import NewsAdd from "../features/admin/news/pages/NewsAdd";
 import NewsEdit from "../features/admin/news/pages/NewsEdit";
+import HeroDetailPage from "../features/admin/beranda/pages/HeroDetailPage";
+import NotFoundPage from "../features/NotFoundPage";
 import ContactAdminPage from "../features/admin/contact/pages/ContactPage"
 import TablePage from "../features/admin/tentang/hostory/TablePage";
 import TestimonialSectionPage from "../features/admin/beranda/pages/TestimonialSectionPage";
@@ -121,6 +123,10 @@ export const router = createBrowserRouter([
       {
         path: "beranda",
         element: <BerandaPage />
+      },
+      {
+        path: "beranda/hero-section/:id",
+        element: <HeroDetailPage />,
       },
       {
         path: "beranda/hero-section",
@@ -235,5 +241,9 @@ export const router = createBrowserRouter([
   {
     path: "/login",
     element: <LoginPage />
+  },
+  {
+    path: "*",
+    element: <NotFoundPage />
   }
 ]);
