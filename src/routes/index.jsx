@@ -25,6 +25,7 @@ import TentangPage from "../features/admin/tentang/tentang-kami/page";
 import TimDevPage from "../features/admin/tentang/timDev/page";
 import SponsorPage from "../features/admin/tentang/sponsor/page";
 import HistoryPage from "../features/admin/tentang/hostory/page";
+import ContactAdminPage from "../features/admin/contact/pages/ContactPage"
 import TablePage from "../features/admin/tentang/hostory/TablePage";
 import TestimonialSectionPage from "../features/admin/beranda/pages/TestimonialSectionPage";
 import DetailTestimonialPage from "../features/admin/beranda/pages/DetailTestimonialPage";
@@ -150,6 +151,14 @@ export const router = createBrowserRouter([
         element: <ApplicationPage />
       },
       {
+        path: "jurnal-siswa/hero",
+        element: <ApplicationPage />
+      },
+      {
+        path: "jurnal-siswa/feature",
+        element: <ApplicationPage />
+      },
+      {
         path: "aplikasi/hero-section",
         element: <HeroSection />,
       },
@@ -196,6 +205,10 @@ export const router = createBrowserRouter([
       {
         path: "tentang/history/table",
         element: <TablePage />
+      },
+      {
+        path: "kontak",
+        element: <ContactAdminPage />
       },
     ]
   },
