@@ -63,19 +63,21 @@ const RichTextEditor = ({
         </label>
       )}
 
-      <div className="border border-[#EBF1F6] rounded-[10px] overflow-hidden">
-        <ReactQuill
-          theme="snow"
-          value={value || ''}
-          onChange={handleChange}
-          placeholder={placeholder}
-          modules={modules}
-          formats={formats}
-          style={{
-            height: height,
-            border: 'none'
-          }}
-        />
+      <div className="border border-[#EBF1F6] rounded-[10px]">
+        <div className="max-h-[400px] overflow-y-auto">
+          <ReactQuill
+            theme="snow"
+            value={value || ''}
+            onChange={handleChange}
+            placeholder={placeholder}
+            modules={modules}
+            formats={formats}
+            style={{
+              minHeight: height,
+              border: 'none',
+            }}
+          />
+        </div>
       </div>
 
       {error && (

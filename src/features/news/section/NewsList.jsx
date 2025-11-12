@@ -29,12 +29,14 @@ export default function NewsList() {
             <NewsCard key={news.id} news={news} />
           ))}
         </div>
-                
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={(page) => setCurrentPage(page)}
-        />
+
+        <div className="mt-10">  
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={(page) => setCurrentPage(page)}
+          />
+        </div>   
       </div>
     </section>
   );
