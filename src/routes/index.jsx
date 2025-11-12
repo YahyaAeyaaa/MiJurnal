@@ -26,10 +26,17 @@ import TimDevPage from "../features/admin/tentang/timDev/page";
 import SponsorPage from "../features/admin/tentang/sponsor/page";
 import HistoryPage from "../features/admin/tentang/hostory/page";
 import ContactAdminPage from "../features/admin/contact/pages/ContactPage"
+import TablePage from "../features/admin/tentang/hostory/TablePage";
 import TestimonialSectionPage from "../features/admin/beranda/pages/TestimonialSectionPage";
 import DetailTestimonialPage from "../features/admin/beranda/pages/DetailTestimonialPage";
 import AddTestimonialPage from "../features/admin/beranda/pages/AddTestimonialPage";
 import EditTestimonialPage from "../features/admin/beranda/pages/EditTestimonialPage";
+import HeroSection from "../features/admin/application/pages/HerooSection";
+import AppsSection from '../features/admin/application/pages/AppsSection'
+import FeatureSection from "../features/admin/application/pages/featureSection";
+import DetailAplikasi from "../features/admin/application/pages/DetailAplikasi";
+import HeroSectionById from "../features/admin/application/pages/HeroSectionById";
+import HomePageTentang from "../features/admin/tentang/HomePageTentang/page";
 
 export const router = createBrowserRouter([
   {
@@ -152,8 +159,36 @@ export const router = createBrowserRouter([
         element: <ApplicationPage />
       },
       {
-        path: "tentang",
+        path: "aplikasi/hero-section",
+        element: <HeroSection />,
+      },
+      {
+        path: "aplikasi/hero-section/:id",
+        element: <HeroSectionById />,
+      },
+      {
+        path: "aplikasi/AppsSection",
+        element: <AppsSection />
+      },
+      {
+        path: 'aplikasi/FeatSection',
+        element: <FeatureSection />
+      },
+      {
+        path: 'aplikasi/detail/:id',
+        element: <DetailAplikasi />
+      },
+      {
+        path: 'aplikasi/feature-section',
+        element: <FeatureSection />
+      },
+      {
+        path: 'tentang/pages',
         element: <TentangPage />
+      },
+      {
+        path: "tentang",
+        element: <HomePageTentang />
       },
       {
         path: "tentang/tim-dev",
@@ -168,9 +203,13 @@ export const router = createBrowserRouter([
         element: <HistoryPage />
       },
       {
+        path: "tentang/history/table",
+        element: <TablePage />
+      },
+      {
         path: "kontak",
         element: <ContactAdminPage />
-      }
+      },
     ]
   },
   {

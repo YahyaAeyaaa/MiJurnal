@@ -42,7 +42,7 @@ export default function ModalWrapper({
 
             <div className="flex items-start gap-4 mb-6">
               <div
-                className="p-2.5 rounded-[10px] flex items-center justify-center"
+                className="w-[50px] h-[50px] rounded-[10px] flex items-center justify-center"
                 style={{ backgroundColor: iconBg }}
               >
                 {typeof icon === "string" ? (
