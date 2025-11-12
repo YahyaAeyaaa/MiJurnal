@@ -1,0 +1,196 @@
+import { useState } from "react";
+import { IoClose } from "react-icons/io5";
+import { Icon as IconifyIcon } from "@iconify/react";
+import FileInput from "../../../../components/common/FileInput";
+import InputField from "../../../../components/common/InputField";
+import TextareaField from "../../../../components/common/TextareaField";
+import ColorPicker from "../../../../components/common/ColorPicker";
+import Button from "../../../../components/common/Button";
+
+const AddFeatureModal = ({ isOpen, onClose, onSave }) => {
+    const [formData, setFormData] = useState({
+        featureImage: null,
+        iconImage: null,
+        name: "",
+        description: "",
+        gradientFrom: "",
+        gradientTo: ""
+    });
+
+    // No custom validation/errors; rely on simple required attributes
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({
+            ...prev,
+            [name]: value
+        }));
+    };
+
+    const handleColorChange = (color, colorName) => {
+        setFormData(prev => ({
+            ...prev,
+            [colorName]: color
+        }));
+    };
+
+    const handleFileChange = (e) => {
+        const { name, files } = e.target;
+        setFormData(prev => ({
+            ...prev,
+            [name]: files ? files[0] : null
+        }));
+    };
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        
+        // Prepare data for saving
+        const featureData = {
+            ...formData,
+            gradient: `${formData.gradientFrom} ~ ${formData.gradientTo}`,
+            id: Date.now() // Generate temporary ID
+        };
+        
+        onSave(featureData);
+        
+        // Reset form
+        setFormData({
+            featureImage: null,
+            iconImage: null,
+            name: "",
+            description: "",
+            gradientFrom: "",
+            gradientTo: ""
+        });
+        onClose();
+    };
+
+    const handleClose = () => {
+        setFormData({
+            featureImage: null,
+            iconImage: null,
+            name: "",
+            description: "",
+            gradientFrom: "",
+            gradientTo: ""
+        });
+        onClose();
+    };
+
+    if (!isOpen) return null;
+
+    return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm bg-gray-900/30">
+            <div className="bg-white rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+                {/* Header */}
+                <div className="flex items-center gap-3 p-6 border-b border-gray-200">
+                    <div className="w-10 h-10 bg-[#AA494E] rounded-lg flex items-center justify-center">
+                        <IconifyIcon icon="ri:apps-2-ai-fill" className="text-white text-xl" />
+                    </div>
+                    <div>
+                        <h2 className="text-xl font-bold text-gray-900">Tambah Fitur</h2>
+                        <p className="text-sm text-gray-600">
+                            Tambahkan fitur-fitur aplikasi yang akan ditampilkan di halaman detail aplikasi
+                        </p>
+                    </div>
+                    <button
+                        onClick={handleClose}
+                        className="ml-auto text-gray-400 hover:text-gray-600 transition-colors"
+                    >
+                        <IoClose size={24} />
+                    </button>
+                </div>
+
+                {/* Form */}
+                <form onSubmit={handleSubmit} className="p-6 space-y-6">
+                    {/* Image Uploads */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <FileInput
+                            label="Gambar Fitur"
+                            name="featureImage"
+                            required
+                            accept="image/*"
+                            onChange={handleFileChange}
+                        />
+                        <FileInput
+                            label="Gambar Icon Fitur"
+                            name="iconImage"
+                            required
+                            accept="image/*"
+                            onChange={handleFileChange}
+                        />
+                    </div>
+
+                    {/* Nama Fitur */}
+                    <InputField
+                        label="Nama Fitur"
+                        name="name"
+                        placeholder="Masukkan nama fitur aplikasi Anda"
+                        value={formData.name}
+                        onChange={handleChange}
+                        required
+                    />
+
+                    {/* Deskripsi Aplikasi */}
+                    <TextareaField
+                        label="Deskripsi Aplikasi"
+                        name="description"
+                        placeholder="Masukkan deskripsi aplikasi Anda"
+                        value={formData.description}
+                        onChange={handleChange}
+                        required
+                        rows={4}
+                    />
+
+                    {/* Warna Gradient */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-900 mb-2">
+                            Warna Gradient Tombol & Background Gambar <span className="text-red-500">*</span>
+                        </label>
+                        <div className="flex items-center gap-3">
+                            <div className="flex-1">
+                                <ColorPicker
+                                    label="Warna Pertama"
+                                    name="gradientFrom"
+                                    color={formData.gradientFrom}
+                                    setColor={(color) => handleColorChange(color, 'gradientFrom')}
+                                    required
+                                />
+                            </div>
+                            <span className="text-gray-500 font-medium">~</span>
+                            <div className="flex-1">
+                                <ColorPicker
+                                    label="Warna Kedua"
+                                    name="gradientTo"
+                                    color={formData.gradientTo}
+                                    setColor={(color) => handleColorChange(color, 'gradientTo')}
+                                    required
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="flex items-center justify-end gap-3 pt-4">
+                        <Button
+                            type="button"
+                            onClick={handleClose}
+                            className="bg-[#8B8B8B] text-white px-6 py-2 rounded-lg hover:bg-gray-500 transition-colors"
+                        >
+                            Batal
+                        </Button>
+                        <Button
+                            type="submit"
+                            className="bg-[#E45E14] text-white px-6 py-2 rounded-lg hover:bg-[#D14A0F] transition-colors"
+                        >
+                            Tambah
+                        </Button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    );
+};
+
+export default AddFeatureModal;
