@@ -49,7 +49,7 @@ export default function CustomAppChart({ data }) {
               strokeWidth={3}
               fill="url(#colorBlue)"
               dot={false}
-              activeDot={{ r: 6, stroke: '#3B82F6', strokeWidth: 2 }}
+              activeDot={{ r: 10, stroke: '#fff', strokeWidth: 4 }}
             />
           </AreaChart>
         </ResponsiveContainer>
