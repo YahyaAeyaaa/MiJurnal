@@ -1,6 +1,6 @@
-// Data untuk Line Chart - Total Pengunjung Website
+//  Total Pengunjung Website
 export const websiteVisitorsData = [
-  { month: 'Jan', visitors2024: 300, visitors2025: 320 },
+  { month: 'Jan', visitors2024: 200, visitors2025: 320 },
   { month: 'Feb', visitors2024: 200, visitors2025: 240 },
   { month: 'Mar', visitors2024: 300, visitors2025: 320 },
   { month: 'Apr', visitors2024: 400, visitors2025: 450 },
@@ -14,7 +14,7 @@ export const websiteVisitorsData = [
   { month: 'Des', visitors2024: 140, visitors2025: 170 }
 ];
 
-// Data untuk Bar Chart - Chart Testimoni
+//  Chart Testimoni
 export const testimoniData = [
   { day: 'Sun', testimoni: 60 },
   { day: 'Mon', testimoni: 80 },
@@ -25,7 +25,7 @@ export const testimoniData = [
   { day: 'Sat', testimoni: 60 }
 ];
 
-// Data untuk Area Chart - Chart Pengguna
+//  Chart Pengguna
 export const userData = [
   { day: 'Minggu', users: 320 },
   { day: 'Senin', users: 380 },
@@ -36,7 +36,7 @@ export const userData = [
   { day: 'Sabtu', users: 480 }
 ];
 
-// Data untuk Area Chart - Chart Aplikasi
+//  Chart Aplikasi
 export const appData = [
   { year: '2020', apps: 120 },
   { year: '2021', apps: 180 },
@@ -46,7 +46,7 @@ export const appData = [
   { year: '2025', apps: 320 }
 ];
 
-// Data untuk Bar Chart - Jumlah Siswa
+// Jumlah Siswa
 export const jumlahSiswaData = [
   { year: '2020', tahunLalu: 180, tahunIni: 320 },
   { year: '2021', tahunLalu: 110, tahunIni: 340 },
@@ -56,7 +56,7 @@ export const jumlahSiswaData = [
   { year: '2025', tahunLalu: 130, tahunIni: 370 }
 ];
 
-// Data untuk Bar Chart - Chart Penambahan Guru
+//  Chart Penambahan Guru
 export const teacherData = [
   { year: '2019', totalGuru: 14, guruBaru: 12 },
   { year: '2020', totalGuru: 17, guruBaru: 12 },
@@ -67,7 +67,7 @@ export const teacherData = [
   { year: '2025', totalGuru: 21, guruBaru: 11 }
 ];
 
-// Data untuk List Aplikasi Terpopuler
+//  List Aplikasi 
 export const popularAppsData = [
   { name: 'Aplikasi Jurnal Mengajar', users: 530, icon: '/images/phone/phone1.png' },
   { name: 'Aplikasi Jurnal Siswa', users: 500, icon: '/images/phone/phone1.png' },

@@ -25,11 +25,11 @@ export default function CustomLineChart({ data }) {
         <div className="flex items-center space-x-4">
           <div className="flex items-center space-x-2">
             <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-            <span className="text-sm text-gray-600">2024</span>
+            <span className="text-sm text-[#A3A3A3]">2024</span>
           </div>
           <div className="flex items-center space-x-2">
             <div className="w-3 h-3 bg-red-500 rounded-full"></div>
-            <span className="text-sm text-gray-600">2025</span>
+            <span className="text-sm text-[#A3A3A3]">2025</span>
           </div>
         </div>
       </div>
