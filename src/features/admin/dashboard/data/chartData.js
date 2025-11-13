@@ -45,3 +45,33 @@ export const appData = [
   { year: '2024', apps: 280 },
   { year: '2025', apps: 320 }
 ];
+
+// Data untuk Bar Chart - Jumlah Siswa
+export const jumlahSiswaData = [
+  { year: '2020', tahunLalu: 180, tahunIni: 320 },
+  { year: '2021', tahunLalu: 110, tahunIni: 340 },
+  { year: '2022', tahunLalu: 140, tahunIni: 380 },
+  { year: '2023', tahunLalu: 190, tahunIni: 400 },
+  { year: '2024', tahunLalu: 100, tahunIni: 350 },
+  { year: '2025', tahunLalu: 130, tahunIni: 370 }
+];
+
+// Data untuk Bar Chart - Chart Penambahan Guru
+export const teacherData = [
+  { year: '2019', totalGuru: 14, guruBaru: 12 },
+  { year: '2020', totalGuru: 17, guruBaru: 12 },
+  { year: '2021', totalGuru: 6, guruBaru: 22 },
+  { year: '2022', totalGuru: 15, guruBaru: 6 },
+  { year: '2023', totalGuru: 12, guruBaru: 11 },
+  { year: '2024', totalGuru: 17, guruBaru: 13 },
+  { year: '2025', totalGuru: 21, guruBaru: 11 }
+];
+
+// Data untuk List Aplikasi Terpopuler
+export const popularAppsData = [
+  { name: 'Aplikasi Jurnal Mengajar', users: 530, icon: '/images/phone/phone1.png' },
+  { name: 'Aplikasi Jurnal Siswa', users: 500, icon: '/images/phone/phone1.png' },
+  { name: 'Aplikasi Jurnal Keuangan', users: 480, icon: '/images/phone/phone1.png' },
+  { name: 'Aplikasi Jurnal Belajar', users: 400, icon: '/images/phone/phone1.png' },
+  { name: 'Aplikasi Jurnal Membaca', users: 350, icon: '/images/phone/phone1.png' }
+];

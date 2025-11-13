@@ -5,8 +5,10 @@ import CustomLineChart from './components/LineChart';
 import CustomBarChart from './components/BarChart';
 import CustomAreaChart from './components/AreaChart';
 import CustomAppChart from './components/AppChart';
+import TeacherBarChart from './components/TeacherBarChart';
+import PopularAppsList from './components/PopularAppsList';
 import { dashboardCardsData } from './data/dashboardData';
-import { websiteVisitorsData, testimoniData, userData, appData } from './data/chartData';
+import { websiteVisitorsData, jumlahSiswaData, userData, appData, teacherData, popularAppsData } from './data/chartData';
 import { ChevronLeft , ChevronRight } from 'lucide-react';
 
 export default function DashboardPage() {
@@ -46,12 +48,20 @@ export default function DashboardPage() {
             <CustomLineChart data={websiteVisitorsData} />
           </div>
           <div className="lg:col-span-1">
-            <CustomBarChart data={testimoniData} />
+            <CustomBarChart data={jumlahSiswaData} />
           </div>
         </div>
            <div className='mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6'>
              <CustomAreaChart data={userData} />
              <CustomAppChart data={appData} />
+           </div>
+           <div className='mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6'>
+             <div className="lg:col-span-2">
+               <TeacherBarChart data={teacherData} />
+             </div>
+             <div className="lg:col-span-1">
+               <PopularAppsList data={popularAppsData} />
+             </div>
            </div>
            <hr className='my-10 text-gray-300' />
            <div className='flex items-center justify-between'>
