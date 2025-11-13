@@ -7,7 +7,7 @@ export default function PopularAppsList({ data }) {
         <h3 className="text-lg font-semibold text-gray-800">List Aplikasi Terpopuler</h3>
       </div>
       
-      <div className="space-y-3 max-h-[360px] overflow-y-auto pr-2 custom-scrollbar">
+      <div className="space-y-3 max-h-80 overflow-y-auto pr-2 custom-scrollbar">
         {data.map((app, index) => (
           <div 
             key={index}
