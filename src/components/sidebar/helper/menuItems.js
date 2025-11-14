@@ -17,13 +17,11 @@ export const NAV_ITEMS = [
   {
     section: "Dashboard",
     items: [
-      { label: "Dashboard", icon: "mingcute:classify-2-fill", to: "/admin/dashboard" },
-    ],
-  },
-  {
-    section: "Berita",
-    items: [
-      { label: "Ruang Berita", icon: "heroicons:newspaper-solid", to: "/admin/berita" },
+      {
+        label: "Dashboard",
+        icon: "mingcute:classify-2-fill",
+        to: "/admin/dashboard",
+      },
     ],
   },
   {
@@ -33,6 +31,7 @@ export const NAV_ITEMS = [
       {
         label: "Daftar Aplikasi",
         icon: "grommet-icons:apps-rounded",
+        to: "/admin/aplikasi",
         children: [
           {
             label: "Jurnal Siswa",
@@ -44,9 +43,39 @@ export const NAV_ITEMS = [
           },
         ],
       },
-      { label: "Ruang Berita", icon: "heroicons:newspaper-solid", to: "/admin/ruang-berita" },
-      { label: "Tentang Kami", icon: "streamline:web-solid", to: "/admin/tentang" },
-      { label: "Kontak", icon: "healthicons:contact-support", to: "/admin/kontak" },
+      {
+        label: "Berita",
+        icon: "heroicons:newspaper-solid",
+        children: [
+          {
+            label: "Pengaturan Berita",
+            to: "/admin/berita",
+          },
+          {
+            label: "Ruang Berita",
+            to: "/admin/ruang-berita",
+          },
+        ],
+      },
+      {
+        label: "Tentang Kami",
+        icon: "streamline:web-solid",
+        to: "/admin/tentang",
+      },
+      {
+        label: "Kontak",
+        icon: "healthicons:contact-support",
+        children: [
+          {
+            label: "Pengaturan Kontak",
+            to: "/admin/pengaturan-kontak",
+          },
+          {
+            label: "Kotak Masuk",
+            to: "/admin/kontak/inbox",
+          },
+        ],
+      },
     ],
   },
 ];

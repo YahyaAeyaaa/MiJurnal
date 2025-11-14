@@ -233,7 +233,7 @@ export const router = createBrowserRouter([
         element: <TablePage />
       },
       {
-        path: "kontak",
+        path: "pengaturan-kontak",
         element: <ContactAdminPage />
       },
     ]
