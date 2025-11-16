@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import BreadCrumbs from "../../../../components/common/BreadCrumbs";
 import FormSectionWrapper from "../../../../components/FormSectionWrapper";
 import InputField from "../../../../components/common/InputField";
-import TextareaField from "../../../../components/common/TextareaField";
 import Button from "../../../../components/common/Button";
 
 const ContactPage = () => {
@@ -24,14 +23,20 @@ const ContactPage = () => {
     }));
   };
 
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    // Handle form submission here
+    console.log("Form data:", formData);
+  };
+
   return (
     <div className="flex flex-col gap-6">
-      <BreadCrumbs />
+      <BreadCrumbs manual={[{ label: "Pengaturan Halaman Kontak" }]} />
 
-      <form>
+      <form onSubmit={handleSubmit}>
         <FormSectionWrapper
           title="Setting Kontak"
-          description="Akan tampil pada bagian kontak, membantu pengunjung mengetahui cara menghubungi kami dengan mudah dan cepat."
+          description="Menampilkan informasi agar pengunjung dapat menghubungi kami dengan mudah dan cepat."
         >
           <InputField
             label="Email"
@@ -44,7 +49,7 @@ const ContactPage = () => {
           />
 
           <InputField
-            label="No. Telp"
+            label="No.Telp"
             name="telephone"
             type="tel"
             placeholder="Masukkan nomor telepon Anda"
@@ -53,7 +58,7 @@ const ContactPage = () => {
             required
           />
 
-          <TextareaField
+          <InputField
             label="Alamat Kantor"
             name="address"
             placeholder="Masukkan alamat kantor Anda"
@@ -62,33 +67,32 @@ const ContactPage = () => {
             required
           />
 
-          <TextareaField
+          <InputField
             label="Maps Kantor"
             name="office_maps"
             placeholder="Masukkan link embed dari Google Maps"
             value={formData.office_maps}
             onChange={handleChange}
             required
+            inputStyle="!mb-0"
           />
         </FormSectionWrapper>
 
-        <div className="flex flex-col sm:flex-row justify-end items-start sm:items-center p-5 bg-white rounded-[10px] gap-3">
-          <div className="flex gap-3 justify-end self-end sm:self-auto">
-            <Button
-              type="button"
-              onClick={() => navigate(-1)}
-              className="bg-[#8B8B8B] text-[13px] font-bold rounded-lg hover:bg-gray-500 text-white"
-            >
-              Kembali
-            </Button>
+        <div className="flex justify-end gap-3 bg-white p-5 rounded-[10px] mt-6">
+          <Button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="bg-[#8B8B8B] text-[13px] font-bold rounded-lg hover:bg-gray-500 text-white"
+          >
+            Kembali
+          </Button>
 
-            <Button
-              type="submit"
-              className="bg-[#AA494E] text-[13px] font-bold rounded-lg hover:bg-[#B21E1E] text-white"
-            >
-              Simpan
-            </Button>
-          </div>
+          <Button
+            type="submit"
+            className="bg-[#AA494E] text-[13px] font-bold rounded-lg hover:bg-[#B21E1E] text-white"
+          >
+            Simpan
+          </Button>
         </div>
       </form>
     </div>
