@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
-import { NAV_ITEMS } from "../sidebar/helper/MenuItems";
+import { NAV_ITEMS } from "../sidebar/helper/menuItems";
 import { IoMdHome } from "react-icons/io";
 import { FaAngleRight } from "react-icons/fa6";
 
@@ -62,7 +62,7 @@ export default function BreadCrumbs({ manual = [] }) {
           className="flex items-center gap-1 hover:text-gray-700"
         >
           <IoMdHome size={12} />
-          <span>Beranda</span>
+          <span>Dashboard</span>
         </Link>
 
         {breadcrumbList.map((seg, index) => {

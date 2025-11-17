@@ -7,7 +7,7 @@ import News from "../features/news/pages/News";
 import About from "../features/about/pages/About";
 import ProtectedLayout from "../layout/ProtectedLayout";
 import DashboardPage from "../features/admin/dashboard/DashboardPage";
-import NewsPage from "../features/admin/news/NewsPage";
+import NewsPage from "../features/admin/news/pages/NewsPage";
 import ListAplikasi from "../features/applications/pages/ListAplikasi";
 import NewsDetail from "../features/news/pages/NewsDetail";
 import LoginPage from "../features/auth/pages/Login";
@@ -15,6 +15,34 @@ import ContactPage from "../features/contact/pages/ContactPage";
 import BerandaPage from "../features/admin/beranda/pages/BerandaPage";
 import ApplicationPage from "../features/admin/application/pages/ApplicationPage";
 import HeroSectionPage from "../features/admin/beranda/pages/HeroSectionPage";
+import HighlightSectionPage from "../features/admin/beranda/pages/HighlightSectionPage";
+import BenefitSectionPage from "../features/admin/beranda/pages/BenefitSectionPage";
+import AppsSectionPage from "../features/admin/beranda/pages/AppsSectionPage";
+import FaqSectionPage from "../features/admin/beranda/pages/FaqSectionPage";
+import PromotionSectionPage from "../features/admin/beranda/pages/PromotionSectionPage";
+import FooterSectionPage from "../features/admin/beranda/pages/FooterSectionPage";
+import TentangPage from "../features/admin/tentang/tentang-kami/page";
+import TimDevPage from "../features/admin/tentang/timDev/page";
+import SponsorPage from "../features/admin/tentang/sponsor/page";
+import HistoryPage from "../features/admin/tentang/hostory/page";
+import NewsList from "../features/admin/news/pages/NewsList";
+import NewsDetailAdmin from "../features/admin/news/pages/NewsDetail";
+import NewsAdd from "../features/admin/news/pages/NewsAdd";
+import NewsEdit from "../features/admin/news/pages/NewsEdit";
+import HeroDetailPage from "../features/admin/beranda/pages/HeroDetailPage";
+import NotFoundPage from "../features/NotFoundPage";
+import ContactAdminPage from "../features/admin/contact/pages/ContactPage"
+import TablePage from "../features/admin/tentang/hostory/TablePage";
+import TestimonialSectionPage from "../features/admin/beranda/pages/TestimonialSectionPage";
+import DetailTestimonialPage from "../features/admin/beranda/pages/DetailTestimonialPage";
+import AddTestimonialPage from "../features/admin/beranda/pages/AddTestimonialPage";
+import EditTestimonialPage from "../features/admin/beranda/pages/EditTestimonialPage";
+import HeroSection from "../features/admin/application/pages/HerooSection";
+import AppsSection from '../features/admin/application/pages/AppsSection'
+import FeatureSection from "../features/admin/application/pages/featureSection";
+import DetailAplikasi from "../features/admin/application/pages/DetailAplikasi";
+import HeroSectionById from "../features/admin/application/pages/HeroSectionById";
+import HomePageTentang from "../features/admin/tentang/HomePageTentang/page";
 
 export const router = createBrowserRouter([
   {
@@ -74,6 +102,22 @@ export const router = createBrowserRouter([
       },
       {
         path: "berita",
+        element: <NewsList />
+      },
+      {
+        path: "berita/tambah",
+        element: <NewsAdd />
+      },
+      {
+        path: "berita/:id/edit",
+        element: <NewsEdit />
+      },
+      {
+        path: "berita/:id",
+        element: <NewsDetailAdmin />
+      },
+      {
+        path: "ruang-berita",
         element: <NewsPage />
       },
       {
@@ -81,17 +125,125 @@ export const router = createBrowserRouter([
         element: <BerandaPage />
       },
       {
+        path: "beranda/hero-section/:id",
+        element: <HeroDetailPage />,
+      },
+      {
         path: "beranda/hero-section",
         element: <HeroSectionPage />,
       },
       {
+        path: "beranda/highlight-section",
+        element: <HighlightSectionPage />,
+      },
+      {
+        path: "beranda/benefit-section",
+        element: <BenefitSectionPage />,
+      },
+      {
+        path: "beranda/apps-section",
+        element: <AppsSectionPage />,
+      },
+      {
+        path: "beranda/faq-section",
+        element: <FaqSectionPage />,
+      },
+      {
+        path: "beranda/testimonial-section",
+        element: <TestimonialSectionPage />,
+      },
+      {
+        path: "beranda/testimonial-detail/:id",
+        element: <DetailTestimonialPage />,
+      },
+      {
+        path: "beranda/testimonial-add",
+        element: <AddTestimonialPage />,
+      },
+      {
+        path: "beranda/testimonial-edit/:id",
+        element: <EditTestimonialPage />,
+      },
+      {
+        path: "beranda/promotion-section",
+        element: <PromotionSectionPage />,
+      },
+      {
+        path: "beranda/footer-section",
+        element: <FooterSectionPage />,
+      },
+      {
         path: "aplikasi",
         element: <ApplicationPage />
+      },
+      {
+        path: "jurnal-siswa/hero",
+        element: <ApplicationPage />
+      },
+      {
+        path: "jurnal-siswa/feature",
+        element: <ApplicationPage />
+      },
+      {
+        path: "aplikasi/hero-section",
+        element: <HeroSection />,
+      },
+      {
+        path: "aplikasi/hero-section/:id",
+        element: <HeroSectionById />,
+      },
+      {
+        path: "aplikasi/AppsSection",
+        element: <AppsSection />
+      },
+      {
+        path: 'aplikasi/FeatSection',
+        element: <FeatureSection />
+      },
+      {
+        path: 'aplikasi/detail/:id',
+        element: <DetailAplikasi />
+      },
+      {
+        path: 'aplikasi/feature-section',
+        element: <FeatureSection />
+      },
+      {
+        path: 'tentang/pages',
+        element: <TentangPage />
+      },
+      {
+        path: "tentang",
+        element: <HomePageTentang />
+      },
+      {
+        path: "tentang/tim-dev",
+        element: <TimDevPage />
+      },
+      {
+        path: "tentang/sponsor",
+        element: <SponsorPage />
+      },
+      {
+        path: "tentang/history",
+        element: <HistoryPage />
+      },
+      {
+        path: "tentang/history/table",
+        element: <TablePage />
+      },
+      {
+        path: "kontak",
+        element: <ContactAdminPage />
       },
     ]
   },
   {
     path: "/login",
     element: <LoginPage />
+  },
+  {
+    path: "*",
+    element: <NotFoundPage />
   }
 ]);
