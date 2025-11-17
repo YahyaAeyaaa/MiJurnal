@@ -25,15 +25,15 @@ const KontakBalasPesanPage = () => {
     );
   }
 
-  // Get message detail with additional data
+  //   detail pesan
   const originalMessageDetail = getOriginalMessageDetail(originalMessage);
 
   const handleSend = () => {
     if (!replyText.trim()) return;
     
-    // Logic send reply nanti dari backend
+    // send reply nanti dari backend
     console.log("Sending reply:", replyText);
-    // Navigate back after send
+    // kembali ke detail pesan
     navigate(`/admin/kontak/${id}`);
   };
 
@@ -60,9 +60,8 @@ const KontakBalasPesanPage = () => {
         ]} 
       />
 
-      {/* Message Thread */}
       <div className="flex flex-col gap-4">
-        {/* Original Message */}
+        {/* pesan */}
         <div className="bg-white rounded-[10px] p-6 md:p-8">
           <div className="flex items-start justify-between mb-6">
             <div className="flex items-start gap-4 flex-1">
@@ -125,7 +124,7 @@ const KontakBalasPesanPage = () => {
           </div>
         </div>
 
-        {/* Existing Replies */}
+        {/* balasan */}
         {existingReplies.map((reply) => (
           <div key={reply.id} className="bg-white rounded-[10px] p-6 md:p-8 ml-8 md:ml-12">
             <div className="flex items-start justify-between mb-4">
@@ -187,7 +186,7 @@ const KontakBalasPesanPage = () => {
         ))}
       </div>
 
-      {/* Reply Composer */}
+      {/* form balasan */}
       <div className="bg-white rounded-[10px] p-6 md:p-8">
         <div className="flex items-start gap-4 mb-4">
           <div className="flex-shrink-0">
@@ -212,7 +211,6 @@ const KontakBalasPesanPage = () => {
           </div>
         </div>
 
-        {/* Action Bar */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Button
