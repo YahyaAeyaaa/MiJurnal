@@ -1,10 +1,16 @@
 import { useState, useRef, useEffect } from "react";
-import { AlignJustify, ChevronDown, LogOut, Mail } from "lucide-react";
-import user from "./data/userData.json"
+import { AlignJustify, ChevronDown, LogOut, Mail, Loader2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { getStoredUser, logout as logoutUser } from "../../features/auth/services/authService";
+
+const DEFAULT_AVATAR = "/images/catphoto.jpeg";
 
 export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [sessionUser, setSessionUser] = useState(() => getStoredUser());
   const dropdownRef = useRef(null);
+  const navigate = useNavigate();
 
   const toggleDropdown = () => setIsDropdownOpen((prev) => !prev);
 
@@ -17,6 +23,28 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    const syncUserFromStorage = () => setSessionUser(getStoredUser());
+    window.addEventListener("storage", syncUserFromStorage);
+    return () => window.removeEventListener("storage", syncUserFromStorage);
+  }, []);
+
+  const profile = sessionUser?.profile || {};
+  const displayName = profile.name || sessionUser?.name || "Pengguna";
+  const displayEmail = sessionUser?.email || profile.email || "user@email.com";
+  const displayRole = sessionUser?.role || profile.role || "Admin";
+  const avatar = profile.photo || sessionUser?.photo || DEFAULT_AVATAR;
+
+  const handleLogout = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    setIsDropdownOpen(false);
+
+    await logoutUser();
+    setIsLoggingOut(false);
+    navigate("/login", { replace: true });
+  };
 
   return (
     <header
@@ -39,18 +67,18 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
           className="flex items-center gap-3 focus:outline-none"
         >
           <img
-            src={user.image}
+            src={avatar}
             alt="User"
-            className="w-10 h-10 md:w-12.5 md:h-12.5 rounded-full border-none"
+            className="w-10 h-10 md:w-12.5 md:h-12.5 rounded-full border-none object-cover"
           />
 
           <div className="hidden sm:flex flex-col items-start leading-tight">
             <span className="nunito-sans font-bold text-[#000405] text-[13px]">
-              {user.name}
+              {displayName}
             </span>
             <span className="text-[10px] font-semibold nunito-sans text-[#000405]/50 flex items-center gap-1">
               <Mail size={10} />
-              {user.email}
+              {displayEmail}
             </span>
           </div>
 
@@ -66,25 +94,36 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
           <div className="absolute right-0 top-[75px] bg-white rounded-[10px] shadow-lg border border-gray-200 p-4 animate-fadeIn">
             <div className="flex items-center gap-3 mb-3">
               <img
-                src={user.image}
+                src={avatar}
                 alt="User"
-                className="w-12 h-12 rounded-full"
+                className="w-12 h-12 rounded-full object-cover"
               />
               <div>
                 <p className="font-semibold inter text-sm text-[#434343]">
-                  {user.name}
+                  {displayName}
                 </p>
-                <p className="text-xs text-[#434343]">{user.role}</p>
+                <p className="text-xs text-[#434343] capitalize">{displayRole}</p>
                 <div className="flex items-center gap-1 text-xs text-[#434343] mt-1">
-                  <Mail size={12} /> {user.email}
+                  <Mail size={12} /> {displayEmail}
                 </div>
               </div>
             </div>
 
             <hr className="border-[#D9D9D9]/80 my-4" />
-
-            <button className="w-full flex items-center justify-center gap-2 py-2 text-primary-red bg-[#FFEAEB] hover:bg-red-100 rounded-lg font-semibold text-sm transition">
-              Logout <LogOut size={14} />
+            <button
+              onClick={handleLogout}
+              disabled={isLoggingOut}
+              className="w-full flex items-center justify-center gap-2 py-2 text-primary-red bg-[#FFEAEB] hover:bg-red-100 rounded-lg font-semibold text-sm transition disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              {isLoggingOut ? (
+                <>
+                  <Loader2 size={14} className="animate-spin" /> Mengeluarkan...
+                </>
+              ) : (
+                <>
+                  Logout <LogOut size={14} />
+                </>
+              )}
             </button>
           </div>
         )}
