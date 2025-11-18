@@ -21,17 +21,19 @@ export const NAV_ITEMS = [
         label: "Dashboard",
         icon: "mingcute:classify-2-fill",
         to: "/admin/dashboard",
+        isParent: true,
       },
     ],
   },
   {
     section: "Pengaturan Landing Page",
     items: [
-      { label: "Beranda", icon: "material-symbols:home-rounded", to: "/admin/beranda" },
+      { label: "Beranda", icon: "material-symbols:home-rounded", to: "/admin/beranda", isParent: true },
       {
         label: "Daftar Aplikasi",
         icon: "grommet-icons:apps-rounded",
         to: "/admin/aplikasi",
+        isParent: true,
         children: [
           {
             label: "Jurnal Siswa",
@@ -46,6 +48,7 @@ export const NAV_ITEMS = [
       {
         label: "Berita",
         icon: "heroicons:newspaper-solid",
+        isParent: true,
         children: [
           {
             label: "Pengaturan Berita",
@@ -61,10 +64,12 @@ export const NAV_ITEMS = [
         label: "Tentang Kami",
         icon: "streamline:web-solid",
         to: "/admin/tentang",
+        isParent: true,
       },
       {
         label: "Kontak",
         icon: "healthicons:contact-support",
+        isParent: true,
         children: [
           {
             label: "Pengaturan Kontak",

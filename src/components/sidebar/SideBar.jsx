@@ -87,6 +87,7 @@ export default function Sidebar({ isSidebarOpen, toggleSidebar, isMobile }) {
                     label={item.label}
                     isSidebarOpen={isSidebarOpen}
                     children={item.children}
+                    isParent={item.isParent}
                   />
                 ))}
               </div>

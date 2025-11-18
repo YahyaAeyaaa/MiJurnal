@@ -9,6 +9,7 @@ export default function SideBarItem({
   label,
   isSidebarOpen,
   children,
+  isParent,
   depth = 0,
 }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -31,7 +32,7 @@ export default function SideBarItem({
           className={`w-4.5 h-4.5 shrink-0 transition-colors duration-200
             ${
               isActive
-                ? "text-[#D93C1D]"
+                ? "text-primary-red"
                 : "text-[#5E5E5E] group-hover:text-primary-orange"
             }`}
         />
@@ -44,7 +45,7 @@ export default function SideBarItem({
         className={`w-4.5 h-4.5 shrink-0 transition-colors duration-200
           ${
             isActive
-              ? "text-[#D93C1D]"
+              ? "text-primary-red"
               : "text-[#5E5E5E] group-hover:text-primary-orange"
           }`}
       />
@@ -65,7 +66,9 @@ export default function SideBarItem({
               if (!to) e.preventDefault();
               setIsOpen((prev) => !prev);
             }}
-            className="flex items-center gap-3 w-full"
+            className={`flex items-center gap-3 w-full transition-all
+              ${isSidebarOpen ? "" : "justify-center"}
+            `}
           >
             {isRadioItem ? (
               isActive ? (
@@ -139,11 +142,18 @@ export default function SideBarItem({
       className={({ isActive }) =>
         `relative flex items-center rounded-lg transition-all duration-200 group
         ${isSidebarOpen ? "px-3 py-2.5 gap-3 justify-start" : "px-2 py-2 justify-center"}
-        ${isActive ? "bg-[#FFF8F2]" : "bg-white hover:bg-[#FEF5E5]"}`
+        ${isActive ? "bg-[#FFEAEB]" : "bg-white hover:bg-[#FEF5E5]"}`
       }
     >
       {({ isActive }) => (
         <>
+          {isParent && isActive && (
+            <span
+              className="absolute -left-5 top-1/2 -translate-y-1/2 
+              w-[4px] h-10 bg-primary-red rounded-r-lg shadow-sm"
+            />
+          )}
+
           {isRadioItem && (
             <>
               {isActive ? (
@@ -161,7 +171,7 @@ export default function SideBarItem({
               className={`nunito-sans text-[13px] font-medium transition-all duration-200
                 ${
                   isActive
-                    ? "text-primary-orange font-semibold"
+                    ? "text-primary-red font-semibold"
                     : "text-[#5E5E5E] group-hover:text-primary-orange"
                 }`}
             >
@@ -181,7 +191,7 @@ export default function SideBarItem({
                 transform: "translateY(-50%)",
               }}
             >
-              <div className="relative whitespace-nowrap rounded-md bg-[#FFF0EB] text-[#D93C1D] text-[13px] px-3 py-1 shadow-md border border-[#FFD4BF]
+              <div className="relative whitespace-nowrap rounded-md bg-[#FFF0EB] text-primary-red text-[13px] px-3 py-1 shadow-md border border-[#FFD4BF]
                 before:content-[''] before:absolute before:top-1/2 before:-left-1.5 before:-translate-y-1/2 before:border-4 before:border-transparent before:border-r-[#FFF0EB]">
                 {label}
               </div>
