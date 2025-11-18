@@ -31,9 +31,9 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
   }, []);
 
   const profile = sessionUser?.profile || {};
-  const displayName = profile.name || sessionUser?.name || "Pengguna";
+  const displayName = profile.name || sessionUser?.name || "Nama saya Mijurnal";
   const displayEmail = sessionUser?.email || profile.email || "user@email.com";
-  const displayRole = sessionUser?.role || profile.role || "Admin";
+  const displayRole = sessionUser?.role || profile.role || "Adminnya Mijurnal";
   const avatar = profile.photo || sessionUser?.photo || DEFAULT_AVATAR;
 
   const handleLogout = async () => {
