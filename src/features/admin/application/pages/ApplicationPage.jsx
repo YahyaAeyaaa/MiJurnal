@@ -39,12 +39,12 @@ const ApplicationPage = () => {
           <NavCard
             icon="material-symbols:reviews"
             title="Testimonial Section"
-            onClick={() => navigate("/admin/beranda/testimonials")}
+            onClick={() => navigate("/admin/beranda/testimonial-section")}
           />  
           <NavCard
-            icon="material-symbols:contact-page-rounded"
-            title="Contact"
-            onClick={() => navigate("/admin/beranda/contact")}
+            icon="wpf:faq"
+            title="Faq Section"
+            onClick={() => navigate("/admin/beranda/faq-section")}
           /> 
           </div>
           <img src="/svg/cuate.svg" alt="" />

@@ -182,7 +182,31 @@ export const router = createBrowserRouter([
       },
       {
         path: "jurnal-siswa/feature",
+        element: <FeatureSection />
+      },
+      {
+        path: "jurnal-siswa/testimonial",
+        element: <TestimonialSectionPage />
+      },
+      {
+        path: "jurnal-siswa/faq",
+        element: <FaqSectionPage />
+      },
+      {
+        path: "jurnal-mengajar/hero",
         element: <ApplicationPage />
+      },
+      {
+        path: "jurnal-mengajar/feature",
+        element: <FeatureSection />
+      },
+      {
+        path: "jurnal-mengajar/testimonial",
+        element: <TestimonialSectionPage />
+      },
+      {
+        path: "jurnal-mengajar/faq",
+        element: <FaqSectionPage />
       },
       {
         path: "aplikasi/hero-section",
