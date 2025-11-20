@@ -236,11 +236,11 @@ export const router = createBrowserRouter([
         element: <TablePage />
       },
       {
-        path: "pengaturan-kontak",
+        path: "kontak/pengaturan-kontak",
         element: <ContactAdminPage />
       },
       {
-        path: "kontak/masuk",
+        path: "kontak/pesan-masuk",
         element: <ContactMasukPage />
       },
       {
