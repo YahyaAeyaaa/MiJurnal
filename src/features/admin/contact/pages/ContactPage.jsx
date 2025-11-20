@@ -4,6 +4,7 @@ import BreadCrumbs from "../../../../components/common/BreadCrumbs";
 import FormSectionWrapper from "../../../../components/FormSectionWrapper";
 import InputField from "../../../../components/common/InputField";
 import Button from "../../../../components/common/Button";
+import TextareaField from "../../../../components/common/TextareaField";
 
 const ContactPage = () => {
   const navigate = useNavigate();
@@ -58,7 +59,7 @@ const ContactPage = () => {
             required
           />
 
-          <InputField
+          <TextareaField
             label="Alamat Kantor"
             name="address"
             placeholder="Masukkan alamat kantor Anda"
@@ -67,7 +68,7 @@ const ContactPage = () => {
             required
           />
 
-          <InputField
+          <TextareaField
             label="Maps Kantor"
             name="office_maps"
             placeholder="Masukkan link embed dari Google Maps"

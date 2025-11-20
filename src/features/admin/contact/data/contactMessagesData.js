@@ -187,6 +187,51 @@ export const contactMessagesData = [
     date: "23 Desember 2025",
     isRead: false,
     avatar: "https://i.pravatar.cc/150?img=21"
+  },
+  {
+    id: 22,
+    senderName: "Cedric Diggory",
+    senderEmail: "cedricdiggory@gmail.com",
+    message: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse quis mi fermentum, porttitor sem nec, accumsan ipsum. Proin id eros velit....",
+    date: "23 Desember 2025",
+    isRead: false,
+    avatar: "https://i.pravatar.cc/150?img=21"
+  },
+  {
+    id: 23,
+    senderName: "Cedric Diggory",
+    senderEmail: "cedricdiggory@gmail.com",
+    message: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse quis mi fermentum, porttitor sem nec, accumsan ipsum. Proin id eros velit....",
+    date: "23 Desember 2025",
+    isRead: false,
+    avatar: "https://i.pravatar.cc/150?img=21"
+  },
+  {
+    id: 24,
+    senderName: "Cedric Diggory",
+    senderEmail: "cedricdiggory@gmail.com",
+    message: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse quis mi fermentum, porttitor sem nec, accumsan ipsum. Proin id eros velit....",
+    date: "23 Desember 2025",
+    isRead: false,
+    avatar: "https://i.pravatar.cc/150?img=21"
+  },
+  {
+    id: 25,
+    senderName: "Cedric Diggory",
+    senderEmail: "cedricdiggory@gmail.com",
+    message: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse quis mi fermentum, porttitor sem nec, accumsan ipsum. Proin id eros velit....",
+    date: "23 Desember 2025",
+    isRead: false,
+    avatar: "https://i.pravatar.cc/150?img=21"
+  },
+  {
+    id: 26,
+    senderName: "Cedric Diggory",
+    senderEmail: "cedricdiggory@gmail.com",
+    message: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse quis mi fermentum, porttitor sem nec, accumsan ipsum. Proin id eros velit....",
+    date: "23 Desember 2025",
+    isRead: false,
+    avatar: "https://i.pravatar.cc/150?img=21"
   }
 ];
 
