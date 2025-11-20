@@ -15,7 +15,7 @@ const CustomTooltip = ({ active, payload, label }) => {
 
 export default function CustomAreaChart({ data }) {
   return (
-    <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-200">
+    <div className="bg-white rounded-lg p-6">
       <div className="mb-6">
         <h3 className="text-lg font-semibold text-gray-800">Chart Pengguna</h3>
         <p className="text-sm text-gray-600">Data pertambahan pengguna baru</p>
@@ -46,10 +46,10 @@ export default function CustomAreaChart({ data }) {
               type="monotone" 
               dataKey="users" 
               stroke="#F97316" 
-              strokeWidth={2}
+              strokeWidth={3}
               fill="url(#colorOrange)"
               dot={false}
-              activeDot={{ r: 6, stroke: '#F97316', strokeWidth: 2 }}
+              activeDot={{ r: 10, stroke: '#fff', strokeWidth: 4 }}
             />
           </AreaChart>
         </ResponsiveContainer>
