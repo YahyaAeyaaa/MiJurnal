@@ -14,7 +14,7 @@ const ApplicationLayout = ({
       <HeroSection {...heroData} />
       
       {/* Features Section */}
-      <div className="mt-30">
+      <div className="mt-8 sm:mt-16 md:mt-30">
         {featuresData.map((feature, index) => (
           <FeatureCard
             key={index}

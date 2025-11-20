@@ -40,7 +40,7 @@
       {
         "src": "/svg/HeroItems.svg",
         "alt": "Hero Items",
-        "className": "absolute right-40 bottom-0 rotate-45 w-[110px] h-[110px]"
+        "className": "absolute right-40 bottom-0 rotate-45 w-[110px] h-[110px] hidden md:block"
       }
     ]
   },
@@ -85,7 +85,7 @@
       {
         "src": "/svg/HeroItems.svg",
         "alt": "Hero Items",
-        "className": "absolute right-30 bottom-0 rotate-45 w-[110px] h-[110px]"
+        "className": "absolute right-30 bottom-0 rotate-45 w-[110px] h-[110px] hidden md:block"
       }
     ]
   }
