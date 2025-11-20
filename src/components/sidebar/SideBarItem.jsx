@@ -9,6 +9,7 @@ export default function SideBarItem({
   label,
   isSidebarOpen,
   children,
+  isParent,
   depth = 0,
 }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -31,7 +32,7 @@ export default function SideBarItem({
           className={`w-4.5 h-4.5 shrink-0 transition-colors duration-200
             ${
               isActive
-                ? "text-[#D93C1D]"
+                ? "text-primary-red"
                 : "text-[#5E5E5E] group-hover:text-primary-orange"
             }`}
         />
@@ -44,7 +45,7 @@ export default function SideBarItem({
         className={`w-4.5 h-4.5 shrink-0 transition-colors duration-200
           ${
             isActive
-              ? "text-[#D93C1D]"
+              ? "text-primary-red"
               : "text-[#5E5E5E] group-hover:text-primary-orange"
           }`}
       />
@@ -54,48 +55,48 @@ export default function SideBarItem({
   if (children) {
     return (
       <div className="flex flex-col relative">
-        <button
-          ref={buttonRef}
-          onClick={() => setIsOpen(!isOpen)}
-          onMouseEnter={() => setShowTooltip(true)}
-          onMouseLeave={() => setShowTooltip(false)}
+        <div
           className={`relative flex items-center w-full rounded-lg transition-all duration-200 group
             ${isSidebarOpen ? "px-3 py-2.5 justify-between" : "px-2 py-2 justify-center"}
             ${isActive ? "bg-[#FFF8F2]" : "bg-white hover:bg-[#FEF5E5]"}`}
         >
-          <div
-            className={`flex items-center ${
-              isSidebarOpen ? "gap-3 w-full" : "justify-center"
-            }`}
+          <NavLink
+            to={to || "#"}
+            onClick={(e) => {
+              if (!to) e.preventDefault();
+              setIsOpen((prev) => !prev);
+            }}
+            className={`flex items-center gap-3 w-full transition-all
+              ${isSidebarOpen ? "" : "justify-center"}
+            `}
           >
-            {isRadioItem && (
-              <>
-                {isActive ? (
-                  <FaRegCircleDot className="text-primary-orange w-3.5 h-3.5 shrink-0" />
-                ) : (
-                  <FaRegCircle className="text-[#CFCFCF] group-hover:text-primary-orange w-3.5 h-3.5 shrink-0" />
-                )}
-              </>
+            {isRadioItem ? (
+              isActive ? (
+                <FaRegCircleDot className="text-primary-orange w-3.5 h-3.5 shrink-0" />
+              ) : (
+                <FaRegCircle className="text-[#CFCFCF] group-hover:text-primary-orange w-3.5 h-3.5 shrink-0" />
+              )
+            ) : (
+              renderIcon()
             )}
-
-            {!isRadioItem && renderIcon()}
 
             {isSidebarOpen && (
               <span
                 className={`nunito-sans text-[13px] font-medium truncate transition-all duration-200
-                  ${
-                    isActive
-                      ? "text-primary-orange font-semibold"
-                      : "text-[#5E5E5E] group-hover:text-primary-orange"
-                  }`}
+                  ${isActive ? "text-primary-orange font-semibold" : "text-[#5E5E5E] group-hover:text-primary-orange"}`}
               >
                 {label}
               </span>
             )}
-          </div>
+          </NavLink>
 
           {isSidebarOpen && (
-            <span
+            <button
+              onClick={(e) => {
+                e.stopPropagation(); 
+                e.preventDefault(); 
+                setIsOpen((prev) => !prev);
+              }}
               className={`flex items-center justify-center w-5 h-5 rounded-full text-xs transition-all duration-300
                 ${isOpen ? "rotate-180" : "rotate-0"}
                 ${
@@ -105,28 +106,9 @@ export default function SideBarItem({
                 }`}
             >
               <FaChevronDown />
-            </span>
+            </button>
           )}
-        </button>
-
-        {!isSidebarOpen && showTooltip && buttonRef.current && (
-          <div
-            className="fixed z-[9999] pointer-events-none"
-            style={{
-              left: `${buttonRef.current.getBoundingClientRect().right + 12}px`,
-              top: `${
-                buttonRef.current.getBoundingClientRect().top +
-                buttonRef.current.getBoundingClientRect().height / 2
-              }px`,
-              transform: "translateY(-50%)",
-            }}
-          >
-            <div className="relative whitespace-nowrap rounded-md bg-[#FFF0EB] text-[#D93C1D] text-[13px] px-3 py-1 shadow-md border border-[#FFD4BF]
-              before:content-[''] before:absolute before:top-1/2 before:-left-1.5 before:-translate-y-1/2 before:border-4 before:border-transparent before:border-r-[#FFF0EB]">
-              {label}
-            </div>
-          </div>
-        )}
+        </div>
 
         <div
           className={`overflow-hidden transition-all duration-300 ${
@@ -146,6 +128,7 @@ export default function SideBarItem({
     );
   }
 
+
   return (
     <NavLink
       to={to}
@@ -159,11 +142,18 @@ export default function SideBarItem({
       className={({ isActive }) =>
         `relative flex items-center rounded-lg transition-all duration-200 group
         ${isSidebarOpen ? "px-3 py-2.5 gap-3 justify-start" : "px-2 py-2 justify-center"}
-        ${isActive ? "bg-[#FFF8F2]" : "bg-white hover:bg-[#FEF5E5]"}`
+        ${isActive ? "bg-[#FFEAEB]" : "bg-white hover:bg-[#FEF5E5]"}`
       }
     >
       {({ isActive }) => (
         <>
+          {isParent && isActive && (
+            <span
+              className="absolute -left-5 top-1/2 -translate-y-1/2 
+              w-[4px] h-10 bg-primary-red rounded-r-lg shadow-sm"
+            />
+          )}
+
           {isRadioItem && (
             <>
               {isActive ? (
@@ -181,7 +171,7 @@ export default function SideBarItem({
               className={`nunito-sans text-[13px] font-medium transition-all duration-200
                 ${
                   isActive
-                    ? "text-primary-orange font-semibold"
+                    ? "text-primary-red font-semibold"
                     : "text-[#5E5E5E] group-hover:text-primary-orange"
                 }`}
             >
@@ -201,7 +191,7 @@ export default function SideBarItem({
                 transform: "translateY(-50%)",
               }}
             >
-              <div className="relative whitespace-nowrap rounded-md bg-[#FFF0EB] text-[#D93C1D] text-[13px] px-3 py-1 shadow-md border border-[#FFD4BF]
+              <div className="relative whitespace-nowrap rounded-md bg-[#FFF0EB] text-primary-red text-[13px] px-3 py-1 shadow-md border border-[#FFD4BF]
                 before:content-[''] before:absolute before:top-1/2 before:-left-1.5 before:-translate-y-1/2 before:border-4 before:border-transparent before:border-r-[#FFF0EB]">
                 {label}
               </div>
