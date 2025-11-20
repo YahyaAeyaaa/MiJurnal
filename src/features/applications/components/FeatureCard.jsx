@@ -39,7 +39,7 @@ const FeatureCard = ({
 
   return (
     <motion.div 
-      className={`w-full min-h-screen bg-white p-4 sm:p-5 md:p-6 lg:p-8 flex flex-col md:flex-row items-center md:items-start justify-between overflow-hidden ${reverse ? "md:flex-row-reverse" : ""}`}
+      className={`w-full md:min-h-[75vh] bg-white p-4 sm:p-5 md:p-6 lg:p-8 flex flex-col md:flex-row items-center md:items-start justify-between overflow-hidden ${reverse ? "md:flex-row-reverse" : ""}`}
       variants={containerVariants}
       initial="hidden"
       whileInView="visible"
@@ -48,7 +48,7 @@ const FeatureCard = ({
       
       {/* Left Section - Circle & Phone Mockup */}
       <motion.div 
-        className="relative w-full max-w-xs sm:max-w-sm md:w-96 md:h-96 h-64 sm:h-80 md:h-96 -mt-2 sm:mt-0 md:mb-0 flex items-center justify-center mx-auto md:mx-0 order-2 md:order-none"
+        className="relative hidden w-full max-w-xs sm:max-w-sm md:w-96 md:h-96 h-64 sm:h-80 md:h-96 -mt-2 sm:mt-0 md:mb-0 md:flex items-center justify-center mx-auto md:mx-0 order-2 md:order-none"
         variants={imageVariants}
       >
         {/* Background Circle - warna dari backend */}
@@ -104,7 +104,7 @@ const FeatureCard = ({
 
       {/* Right Section - Text Content */}
       <motion.div 
-        className='flex items-start justify-start gap-2 sm:gap-3 md:gap-1.5 lg:gap-3 w-full md:w-1/2 order-1 md:order-none'
+        className={`flex items-start justify-start gap-2 sm:gap-3 md:gap-1.5 lg:gap-3 w-full md:w-1/2 order-1 md:order-none ${reverse ? 'flex-row-reverse md:text-right' : ''}`}
         variants={textVariants}
       >
         {/* Icon & Line */}
@@ -150,7 +150,7 @@ const FeatureCard = ({
         </div>
         
         {/* Text Content */}
-        <div className='flex flex-col gap-1.5 sm:gap-2 md:gap-2 lg:gap-4 max-w-full sm:max-w-xl md:max-w-md lg:max-w-2xl w-full'>
+        <div className={`flex flex-col gap-1.5 sm:gap-2 md:gap-2 lg:gap-4 max-w-full sm:max-w-xl md:max-w-md lg:max-w-2xl w-full ${reverse ? 'text-right' : 'text-left'}`}>
           {/* Title - Aligned with Circle Icon */}
           <h1 className='text-2xl sm:text-3xl md:text-2xl lg:text-4xl font-bold md:leading-tight' style={{ marginTop: '10px' }}>
             Fitur <span style={{ color: appNameColor }}>{appName}</span> {title}
