@@ -32,6 +32,9 @@ import NewsEdit from "../features/admin/news/pages/NewsEdit";
 import HeroDetailPage from "../features/admin/beranda/pages/HeroDetailPage";
 import NotFoundPage from "../features/NotFoundPage";
 import ContactAdminPage from "../features/admin/contact/pages/ContactPage"
+import ContactMasukPage from "../features/admin/contact/pages/contact-masuk";
+import ContactByIdPage from "../features/admin/contact/pages/contatctById";
+import KontakBalasPesanPage from "../features/admin/contact/pages/KontakBalasPesan";
 import TablePage from "../features/admin/tentang/hostory/TablePage";
 import TestimonialSectionPage from "../features/admin/beranda/pages/TestimonialSectionPage";
 import DetailTestimonialPage from "../features/admin/beranda/pages/DetailTestimonialPage";
@@ -235,6 +238,18 @@ export const router = createBrowserRouter([
       {
         path: "pengaturan-kontak",
         element: <ContactAdminPage />
+      },
+      {
+        path: "kontak/masuk",
+        element: <ContactMasukPage />
+      },
+      {
+        path: "kontak/:id",
+        element: <ContactByIdPage />
+      },
+      {
+        path: "kontak/:id/balas",
+        element: <KontakBalasPesanPage />
       },
     ]
   },
