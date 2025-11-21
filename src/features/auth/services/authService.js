@@ -1,0 +1,187 @@
+import apiClient from "../../../lib/axios";
+import { Toasts } from "../../../utils/Toast";
+
+const STORAGE_KEYS = {
+  token: "token",
+  user: "user",
+};
+
+const readFromStorages = (key) => {
+  return localStorage.getItem(key) || sessionStorage.getItem(key);
+};
+
+const getActiveSessionStorage = () => {
+  if (typeof window === "undefined") return null;
+  if (localStorage.getItem(STORAGE_KEYS.token) || localStorage.getItem(STORAGE_KEYS.user)) {
+    return localStorage;
+  }
+  if (sessionStorage.getItem(STORAGE_KEYS.token) || sessionStorage.getItem(STORAGE_KEYS.user)) {
+    return sessionStorage;
+  }
+  return null;
+};
+
+const writeSessionData = (payload, targetStorage) => {
+  if (!payload || typeof window === "undefined") return;
+  const storage = targetStorage || getActiveSessionStorage();
+  if (!storage) return;
+
+  if (payload.token) {
+    storage.setItem(STORAGE_KEYS.token, payload.token);
+  }
+  storage.setItem(STORAGE_KEYS.user, JSON.stringify(payload));
+};
+
+export const login = async ({ email, password }) => {
+  const response = await apiClient.post("/auth/login", { email, password });
+  return response.data;
+};
+
+const persistSession = (payload, remember) => {
+  if (!payload?.token) return;
+
+  const storage = remember ? localStorage : sessionStorage;
+  const alternateStorage = remember ? sessionStorage : localStorage;
+
+  storage.setItem(STORAGE_KEYS.token, payload.token);
+  storage.setItem(STORAGE_KEYS.user, JSON.stringify(payload));
+
+  alternateStorage.removeItem(STORAGE_KEYS.token);
+  alternateStorage.removeItem(STORAGE_KEYS.user);
+};
+
+export const clearSession = () => {
+  [localStorage, sessionStorage].forEach((storage) => {
+    storage.removeItem(STORAGE_KEYS.token);
+    storage.removeItem(STORAGE_KEYS.user);
+  });
+};
+
+export const getStoredUser = () => {
+  const raw = readFromStorages(STORAGE_KEYS.user);
+  if (!raw) return null;
+
+  try {
+    return JSON.parse(raw);
+  } catch (error) {
+    console.error("Failed to parse stored user", error);
+    clearSession();
+    return null;
+  }
+};
+
+export const getCurrentUser = async () => {
+  try {
+    const response = await apiClient.get("/auth/me");
+    const userData = response?.data?.data || response?.data;
+    if (!userData) {
+      return getStoredUser();
+    }
+
+    const storedUser = getStoredUser();
+    const mergedUser = {
+      ...(storedUser || {}),
+      ...userData,
+      token: userData.token || storedUser?.token,
+    };
+
+    if (mergedUser) {
+      writeSessionData(mergedUser);
+    }
+
+    return mergedUser;
+  } catch (error) {
+    console.error("Failed to fetch current user", error);
+    // Fallback ke stored user jika API gagal
+    return getStoredUser();
+  }
+};
+
+export const subscribeToSessionUser = (callback) => {
+  if (typeof window === "undefined" || typeof callback !== "function") {
+    return () => {};
+  }
+
+  let isActive = true;
+
+  const emit = (user) => {
+    if (isActive) {
+      callback(user);
+    }
+  };
+
+  emit(getStoredUser());
+
+  getCurrentUser()
+    .then((user) => emit(user))
+    .catch((error) => console.error("Failed to initialize session user:", error));
+
+  const handleStorage = () => emit(getStoredUser());
+  window.addEventListener("storage", handleStorage);
+
+  return () => {
+    isActive = false;
+    window.removeEventListener("storage", handleStorage);
+  };
+};
+
+const extractErrorMessage = (error) => {
+  return (
+    error?.response?.data?.meta?.message ||
+    error?.response?.data?.message ||
+    error?.message ||
+    "Terjadi kesalahan saat masuk. Silakan coba lagi."
+  );
+};
+
+export const handleLoginFlow = async ({ credentials, remember, redirectPath, navigate }) => {
+  try {
+    const { data, meta } = await login(credentials);
+    persistSession(data, remember);
+
+    const welcomeName = data?.profile?.name;
+
+    Toasts(
+      "success",
+      3000,
+      meta?.message || "Login berhasil",
+      welcomeName ? `Selamat datang, ${welcomeName}!` : undefined
+    );
+
+    navigate(redirectPath, { replace: true });
+
+    return { success: true, data, meta };
+  } catch (error) {
+    const message = extractErrorMessage(error);
+    Toasts("error", 4000, "Login gagal", message);
+    return { success: false, message };
+  }
+};
+
+export const logout = async () => {
+  try {
+    const response = await apiClient.post("/auth/logout");
+    const message = response?.data?.message || response?.data?.meta?.message || "Logout berhasil";
+
+    Toasts("success", 3000, "Sesi berakhir", message);
+    clearSession();
+
+    return { success: true, message };
+  } catch (error) {
+    const message = extractErrorMessage(error);
+    Toasts("error", 4000, "Logout Berhasil", message);
+    clearSession();
+    return { success: false, message };
+  }
+};
+
+export default {
+  login,
+  handleLoginFlow,
+  logout,
+  getStoredUser,
+  getCurrentUser,
+  subscribeToSessionUser,
+  clearSession,
+};
+

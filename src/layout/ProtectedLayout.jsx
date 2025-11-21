@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import Navbar from "../components/sidebar/Navbar";
 import Sidebar from "../components/sidebar/SideBar";
 import { Outlet } from "react-router-dom";
@@ -6,6 +7,9 @@ import { Outlet } from "react-router-dom";
 export default function ProtectedLayout({ children }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
@@ -24,6 +28,24 @@ export default function ProtectedLayout({ children }) {
 
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
+  useEffect(() => {
+    const token = localStorage.getItem("token") || sessionStorage.getItem("token");
+
+    if (!token) {
+      navigate("/login", {
+        replace: true,
+        state: { from: location.pathname },
+      });
+      return;
+    }
+
+    setIsCheckingAuth(false);
+  }, [navigate, location.pathname]);
+
+  if (isCheckingAuth) {
+    return null;
+  }
 
   return (
     <>
