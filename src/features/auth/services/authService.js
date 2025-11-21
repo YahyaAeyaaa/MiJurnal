@@ -10,6 +10,28 @@ const readFromStorages = (key) => {
   return localStorage.getItem(key) || sessionStorage.getItem(key);
 };
 
+const getActiveSessionStorage = () => {
+  if (typeof window === "undefined") return null;
+  if (localStorage.getItem(STORAGE_KEYS.token) || localStorage.getItem(STORAGE_KEYS.user)) {
+    return localStorage;
+  }
+  if (sessionStorage.getItem(STORAGE_KEYS.token) || sessionStorage.getItem(STORAGE_KEYS.user)) {
+    return sessionStorage;
+  }
+  return null;
+};
+
+const writeSessionData = (payload, targetStorage) => {
+  if (!payload || typeof window === "undefined") return;
+  const storage = targetStorage || getActiveSessionStorage();
+  if (!storage) return;
+
+  if (payload.token) {
+    storage.setItem(STORAGE_KEYS.token, payload.token);
+  }
+  storage.setItem(STORAGE_KEYS.user, JSON.stringify(payload));
+};
+
 export const login = async ({ email, password }) => {
   const response = await apiClient.post("/auth/login", { email, password });
   return response.data;
@@ -48,6 +70,61 @@ export const getStoredUser = () => {
   }
 };
 
+export const getCurrentUser = async () => {
+  try {
+    const response = await apiClient.get("/auth/me");
+    const userData = response?.data?.data || response?.data;
+    if (!userData) {
+      return getStoredUser();
+    }
+
+    const storedUser = getStoredUser();
+    const mergedUser = {
+      ...(storedUser || {}),
+      ...userData,
+      token: userData.token || storedUser?.token,
+    };
+
+    if (mergedUser) {
+      writeSessionData(mergedUser);
+    }
+
+    return mergedUser;
+  } catch (error) {
+    console.error("Failed to fetch current user", error);
+    // Fallback ke stored user jika API gagal
+    return getStoredUser();
+  }
+};
+
+export const subscribeToSessionUser = (callback) => {
+  if (typeof window === "undefined" || typeof callback !== "function") {
+    return () => {};
+  }
+
+  let isActive = true;
+
+  const emit = (user) => {
+    if (isActive) {
+      callback(user);
+    }
+  };
+
+  emit(getStoredUser());
+
+  getCurrentUser()
+    .then((user) => emit(user))
+    .catch((error) => console.error("Failed to initialize session user:", error));
+
+  const handleStorage = () => emit(getStoredUser());
+  window.addEventListener("storage", handleStorage);
+
+  return () => {
+    isActive = false;
+    window.removeEventListener("storage", handleStorage);
+  };
+};
+
 const extractErrorMessage = (error) => {
   return (
     error?.response?.data?.meta?.message ||
@@ -59,21 +136,21 @@ const extractErrorMessage = (error) => {
 
 export const handleLoginFlow = async ({ credentials, remember, redirectPath, navigate }) => {
   try {
-    const response = await login(credentials);
-    persistSession(response.data, remember);
+    const { data, meta } = await login(credentials);
+    persistSession(data, remember);
 
-    const welcomeName = response.data?.profile?.name;
+    const welcomeName = data?.profile?.name;
 
     Toasts(
       "success",
       3000,
-      response.meta?.message || "Login berhasil",
+      meta?.message || "Login berhasil",
       welcomeName ? `Selamat datang, ${welcomeName}!` : undefined
     );
 
     navigate(redirectPath, { replace: true });
 
-    return { success: true, data: response.data };
+    return { success: true, data, meta };
   } catch (error) {
     const message = extractErrorMessage(error);
     Toasts("error", 4000, "Login gagal", message);
@@ -103,6 +180,8 @@ export default {
   handleLoginFlow,
   logout,
   getStoredUser,
+  getCurrentUser,
+  subscribeToSessionUser,
   clearSession,
 };
 

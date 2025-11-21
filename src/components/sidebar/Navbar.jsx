@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { AlignJustify, ChevronDown, LogOut, Mail, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { getStoredUser, logout as logoutUser } from "../../features/auth/services/authService";
+import { getStoredUser, subscribeToSessionUser, logout as logoutUser } from "../../features/auth/services/authService";
 
 const DEFAULT_AVATAR = "/images/catphoto.jpeg";
 
@@ -25,9 +25,8 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
   }, []);
 
   useEffect(() => {
-    const syncUserFromStorage = () => setSessionUser(getStoredUser());
-    window.addEventListener("storage", syncUserFromStorage);
-    return () => window.removeEventListener("storage", syncUserFromStorage);
+    const unsubscribe = subscribeToSessionUser((user) => setSessionUser(user));
+    return unsubscribe;
   }, []);
 
   const profile = sessionUser?.profile || {};
