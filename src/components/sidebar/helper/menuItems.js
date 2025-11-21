@@ -17,22 +17,23 @@ export const NAV_ITEMS = [
   {
     section: "Dashboard",
     items: [
-      { label: "Dashboard", icon: "mingcute:classify-2-fill", to: "/admin/dashboard" },
-    ],
-  },
-  {
-    section: "Berita",
-    items: [
-      { label: "Ruang Berita", icon: "heroicons:newspaper-solid", to: "/admin/berita" },
+      {
+        label: "Dashboard",
+        icon: "mingcute:classify-2-fill",
+        to: "/admin/dashboard",
+        isParent: true,
+      },
     ],
   },
   {
     section: "Pengaturan Landing Page",
     items: [
-      { label: "Beranda", icon: "material-symbols:home-rounded", to: "/admin/beranda" },
+      { label: "Beranda", icon: "material-symbols:home-rounded", to: "/admin/beranda", isParent: true },
       {
         label: "Daftar Aplikasi",
         icon: "grommet-icons:apps-rounded",
+        to: "/admin/aplikasi",
+        isParent: true,
         children: [
           {
             label: "Jurnal Siswa",
@@ -44,9 +45,42 @@ export const NAV_ITEMS = [
           },
         ],
       },
-      { label: "Ruang Berita", icon: "heroicons:newspaper-solid", to: "/admin/ruang-berita" },
-      { label: "Tentang Kami", icon: "streamline:web-solid", to: "/admin/tentang" },
-      { label: "Kontak", icon: "healthicons:contact-support", to: "/admin/kontak" },
+      {
+        label: "Berita",
+        icon: "heroicons:newspaper-solid",
+        isParent: true,
+        children: [
+          {
+            label: "Pengaturan Berita",
+            to: "/admin/berita",
+          },
+          {
+            label: "Ruang Berita",
+            to: "/admin/ruang-berita",
+          },
+        ],
+      },
+      {
+        label: "Tentang Kami",
+        icon: "streamline:web-solid",
+        to: "/admin/tentang",
+        isParent: true,
+      },
+      {
+        label: "Kontak",
+        icon: "healthicons:contact-support",
+        isParent: true,
+        children: [
+          {
+            label: "Pengaturan Kontak",
+            to: "/admin/kontak/pengaturan-kontak",
+          },
+          {
+            label: "Kotak Masuk",
+            to: "/admin/kontak/pesan-masuk",
+          },
+        ],
+      },
     ],
   },
 ];

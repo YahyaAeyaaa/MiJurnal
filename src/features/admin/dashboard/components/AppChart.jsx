@@ -15,7 +15,7 @@ const CustomTooltip = ({ active, payload, label }) => {
 
 export default function CustomAppChart({ data }) {
   return (
-    <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-200">
+    <div className="bg-white rounded-lg p-6 ">
       <div className="mb-6">
         <h3 className="text-lg font-semibold text-gray-800">Chart Aplikasi</h3>
         <p className="text-sm text-gray-600">Statistik Penambahan Aplikasi</p>
@@ -46,10 +46,10 @@ export default function CustomAppChart({ data }) {
               type="monotone" 
               dataKey="apps" 
               stroke="#3B82F6" 
-              strokeWidth={2}
+              strokeWidth={3}
               fill="url(#colorBlue)"
               dot={false}
-              activeDot={{ r: 6, stroke: '#3B82F6', strokeWidth: 2 }}
+              activeDot={{ r: 10, stroke: '#fff', strokeWidth: 4 }}
             />
           </AreaChart>
         </ResponsiveContainer>
