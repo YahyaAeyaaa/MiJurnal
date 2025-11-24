@@ -1,31 +1,43 @@
-import { useState } from "react";
-import InputField from "../../../../components/common/InputField";
 import ModalWrapper from "../../../../components/ModalWrapper";
+import InputField from "../../../../components/common/InputField";
 import TextareaField from "../../../../components/common/TextareaField";
 import FileInput from "../../../../components/common/FileInput";
+import { useHeroForm } from "../hooks/useHeroForm";
 
-export default function HeroAddModal({ isOpen, onClose, onSave }) {
-  const [formData, setFormData] = useState({
-    image: null,
-    headline: "",
-    subheadline: "",
-    cta_button: ""
-  });
+export default function HeroAddModal({ isOpen, onClose, onSave, sectionId }) {
+  
+  const { formData, setFormData, errors, setErrors, loading, submit, reset } = useHeroForm(
+    {
+      title: "",
+      description: "",
+      button_link: "",
+      image: null,
+    },
+    null, 
+    sectionId
+  );
 
   const handleChange = (e) => {
     const { name, value, files } = e.target;
     setFormData((prev) => ({
       ...prev,
-      [name]: files ? files[0] : value,
+      [name]: files && files.length > 0 ? files[0] : value,
     }));
   };
 
-  const handleSave = () => {
-    const { headline, subheadline, cta_button } = formData;
-    if (!headline.trim() || !subheadline.trim() || !cta_button.trim()) return;
-    onSave(formData);
-    setFormData({ headline: "", subheadline: "", cta_button: "" });
-    onClose();
+  const handleImageChange = (e) => {
+    const { name, value, error } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: error }));
+  };
+ 
+  const handleSubmit = async () => {
+    const success = await submit();
+    if (success) {
+      reset(); 
+      onSave?.(); 
+      onClose();  
+    }
   };
 
   return (
@@ -36,42 +48,49 @@ export default function HeroAddModal({ isOpen, onClose, onSave }) {
       iconBg="#AA494E"
       title="Tambah Slide Hero Section"
       description="Tambahkan (maksimal 5) slide yang akan ditampilkan di halaman awal landing"
-      confirmText="Tambah"
+      confirmText={loading ? "Menyimpan..." : "Tambah"}
       confirmColor="bg-[#AA494E]"
-      onConfirm={handleSave}
+      onConfirm={handleSubmit}
+      disabled={loading}
     >
       <div className="space-y-4">
         <FileInput
-            label="Masukkan Gambar"
-            name="image"
-            required
-            accept="image/*"
-            onChange={handleChange}
-            note='Gambar akan tampil di bagian paling atas landing page dalam slider'
-          />
+          label="Masukkan Gambar"
+          name="image"
+          required
+          accept="image/*"
+          onChange={handleImageChange}
+          error={errors.image}
+        />
+
         <InputField
-          name="headline"
+          name="title"
           label="Masukkan Headline"
-          value={formData.headline}
+          value={formData.title}
           onChange={handleChange}
           placeholder="Masukkan headline utama landing page"
           required
+          error={errors.title}
         />
+
         <TextareaField
-          name="subheadline"
+          name="description"
           label="Masukkan Subheadline"
-          value={formData.subheadline}
+          value={formData.description}
           onChange={handleChange}
-          placeholder="Masukkan subheadline sebagai pendukung headline yang Anda buat"
+          placeholder="Masukkan subheadline pendukung headline utama"
           required
+          error={errors.description}
         />
+
         <InputField
-          name="cta_button"
+          name="button_link"
           label="Tombol CTA"
-          value={formData.cta_button}
+          value={formData.button_link}
           onChange={handleChange}
-          placeholder="Tombol ajakan"
+          placeholder="Masukkan teks tombol ajakan (misal: Lihat Selengkapnya)"
           required
+          error={errors.button_link}
           styleInput="!mb-0"
         />
       </div>
