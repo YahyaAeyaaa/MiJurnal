@@ -128,7 +128,7 @@ export const router = createBrowserRouter([
         element: <BerandaPage />
       },
       {
-        path: "beranda/hero-section/:id",
+        path: "beranda/hero-section/:sectionId/:bannerId",
         element: <HeroDetailPage />,
       },
       {

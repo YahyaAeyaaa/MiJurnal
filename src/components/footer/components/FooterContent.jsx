@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import { PiXLogoBold } from "react-icons/pi";
 import { FaYoutube, FaFacebook, FaInstagram, FaLinkedin } from "react-icons/fa";
 
-const FooterContent = () => {
+const FooterContent = ({footer}) => {
    const footerLinks = MENU_ITEMS.map((item) => {
     if (item.route) return item;
 
@@ -23,9 +23,7 @@ const FooterContent = () => {
           TENTANG <span className="text-primary-red">MI<span className="text-primary-orange">JURNAL</span></span>
           </h1>
           <p className="text-[#6B6B6B] leading-[32px]">
-          MiJurnal hadir untuk memudahkan guru dan siswa dalam mencatat,
-          mengelola, dan mengikuti proses belajar mengajar secara lebih
-          teratur dan efisien
+          {footer.description}
           </p>
       </div>
 
@@ -53,19 +51,18 @@ const FooterContent = () => {
       <div className="flex items-start gap-3 mb-4 text-black text-sm justify-center md:justify-start hover:text-primary-red transition-colors duration-200">
         <IoLocationOutline className="text-primary-red flex-none w-6 h-6" />
         <p>
-          Perum Permata Regency 1, Blk. 10 No.28, Perun Gpa, Ngijo, Kec. Karang
-          Ploso, Kabupaten Malang, Jawa Timur 65152
+          {footer.address}
         </p>
       </div>
 
       <div className="flex items-center gap-3 mb-4 text-black text-sm justify-center md:justify-start hover:text-primary-red transition-colors duration-200">
         <MdOutlineEmail className="text-primary-red w-6 h-6" />
-        <p>mijurnal@gmail.com</p>
+        <p>{footer.email}</p>
       </div>
 
       <div className="flex items-center gap-3 text-black text-sm justify-center md:justify-start hover:text-primary-red transition-colors duration-200">
         <IoCallOutline className="text-primary-red w-6 h-6" />
-        <p>+1 386-688-3295</p>
+        <p>{footer.phone}</p>
       </div>
     </div>
 
@@ -75,7 +72,7 @@ const FooterContent = () => {
 
       <div className="flex gap-4 text-2xl text-black justify-center md:justify-start ">
         <a 
-          href="https://www.youtube.com/@hummatech" 
+          href={footer.youtube} 
           target="_blank" 
           rel="noopener noreferrer" 
           className="hover:text-primary-red transition-all duration-200 ease-in-out hover:-translate-y-0.5"
@@ -83,7 +80,7 @@ const FooterContent = () => {
           <FaYoutube />
         </a>
         <a 
-          href="https://www.facebook.com/hummatech/" 
+          href={footer.facebook} 
           target="_blank" 
           rel="noopener noreferrer" 
           className="hover:text-primary-red transition-all duration-200 ease-in-out hover:-translate-y-0.5"
@@ -91,7 +88,7 @@ const FooterContent = () => {
           <FaFacebook />
         </a>
         <a 
-          href="https://x.com/hummatech" 
+          href={footer.twitter} 
           target="_blank" 
           rel="noopener noreferrer" 
           className="hover:text-primary-red transition-all duration-200 ease-in-out hover:-translate-y-0.5"
@@ -99,7 +96,7 @@ const FooterContent = () => {
           <PiXLogoBold />
         </a>
         <a 
-          href="https://www.instagram.com/hummatech/" 
+          href={footer.instagram} 
           target="_blank" 
           rel="noopener noreferrer" 
           className="hover:text-primary-red transition-all duration-200 ease-in-out hover:-translate-y-0.5"
@@ -107,7 +104,7 @@ const FooterContent = () => {
           <FaInstagram />
         </a>
         <a 
-          href="https://www.linkedin.com/company/cv-hummasoft-komputindo/" 
+          href={footer.linkedin} 
           target="_blank" 
           rel="noopener noreferrer" 
           className="hover:text-primary-red transition-all duration-200 ease-in-out hover:-translate-y-0.5"

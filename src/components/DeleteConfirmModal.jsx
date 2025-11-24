@@ -1,9 +1,24 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Button from "./common/Button";
+import { useDeleteModal } from "../store/useDeleteModal";
 
-const DeleteConfirmModal = ({ isOpen, onClose, onConfirm, isLoading = false }) => {
+const DeleteConfirmModal = () => {
+  const { isOpen, closeDeleteModal, onConfirm, isLoading, setLoading } = useDeleteModal();
+
+
   if (!isOpen) return null;
+
+  const handleConfirm = async () => {
+    try {
+      setLoading(true);
+      if (onConfirm) await onConfirm();  
+      closeDeleteModal();
+    } finally {
+      setLoading(false);
+    }
+  };
+
 
   return (
     <AnimatePresence>
@@ -21,11 +36,11 @@ const DeleteConfirmModal = ({ isOpen, onClose, onConfirm, isLoading = false }) =
             exit={{ scale: 0.8 }}
           >
             <div className="flex justify-center mb-3">
-                <img
+              <img
                 src="/images/trash.png"
                 alt="Hapus"
                 className="w-20 h-20 object-contain"
-                />
+              />
             </div>
 
             <h2 className="inter text-xl font-semibold text-[#000405] mb-1">
@@ -38,23 +53,21 @@ const DeleteConfirmModal = ({ isOpen, onClose, onConfirm, isLoading = false }) =
             </p>
 
             <div className="flex gap-3 w-full">
-                <Button
-                    onClick={onClose}
-                    disabled={isLoading}
-                    className="flex-1 border border-primary-red text-primary-red inter text-sm font-semibold rounded-lg hover:bg-[#FFF5F5] transition bg-transparent"
-                >
-                    Batalkan
-                </Button>
+              <Button
+                onClick={closeDeleteModal}
+                className="flex-1 border border-primary-red text-primary-red inter text-sm font-semibold rounded-lg hover:bg-[#FFF5F5] transition bg-transparent"
+              >
+                Batalkan
+              </Button>
 
-                <Button
-                    onClick={onConfirm}
-                    loading={isLoading}
-                    loadingText="Menghapus..."
-                    disabled={isLoading}
-                    className="flex-1 bg-primary-red text-white inter text-sm font-semibold rounded-lg hover:bg-[#B71C1C] transition"
-                >
-                    Hapus
-                </Button>
+              <Button
+                onClick={handleConfirm}
+                disabled={isLoading}
+                className={`flex-1 bg-primary-red text-white inter text-sm font-semibold rounded-lg transition 
+                  ${isLoading ? "opacity-60 cursor-not-allowed" : "hover:bg-[#B71C1C]"}`}
+              >
+                {isLoading ? "Menghapus..." : "Hapus"}
+              </Button>
             </div>
           </motion.div>
         </motion.div>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import clsx from "clsx";
-import { IoImageOutline, IoClose } from "react-icons/io5";
+import { IoAlertCircleOutline, IoClose } from "react-icons/io5";
 
 const FileInput = ({
   label,
@@ -12,18 +12,20 @@ const FileInput = ({
   labelClassName,
   error,
   value,
-  showPreview = true, 
-  note
+  showPreview = true,
+  note,
 }) => {
   const [preview, setPreview] = useState(value || null);
+  const [localError, setLocalError] = useState("");
 
   useEffect(() => {
-    if (!value) return setPreview(null);
+    if (!value) {
+      setPreview(null);
+      return;
+    }
 
     if (typeof value === "string") {
-      setPreview(
-        value.startsWith("http") ? value : `${window.location.origin}${value}`
-      );
+      setPreview(value);
     } else if (value instanceof File) {
       setPreview(URL.createObjectURL(value));
     }
@@ -31,25 +33,52 @@ const FileInput = ({
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
-    if (file) {
-      const imageUrl = URL.createObjectURL(file);
-      setPreview(imageUrl);
-    } else {
+    if (!file) return;
+
+    const validTypes = ["image/png", "image/jpeg", "image/jpg"];
+
+    if (!validTypes.includes(file.type)) {
+      const msg = "Format gambar tidak sesuai. Hanya PNG, JPG, atau JPEG.";
+      setLocalError(msg);
       setPreview(null);
+
+      e.target.value = "";
+      onChange &&
+        onChange({
+          target: { name, value: null, error: msg },
+        });
+      return; 
     }
-    onChange && onChange(e);
+
+    if (file.size > 2 * 1024 * 1024) {
+      const msg = "Ukuran gambar maksimal 2MB.";
+      setLocalError(msg);
+      setPreview(null);
+
+      e.target.value = "";
+      onChange &&
+        onChange({
+          target: { name, value: null, error: msg },
+        });
+      return;
+    }
+
+    setLocalError("");
+    setPreview(URL.createObjectURL(file));
+    onChange &&
+      onChange({
+        target: { name, value: file, error: "" },
+      });
   };
 
   const handleRemoveImage = () => {
     setPreview(null);
     const fileInput = document.getElementById(name);
     if (fileInput) fileInput.value = "";
+    setLocalError("");
     onChange &&
       onChange({
-        target: {
-          name,
-          value: null,
-        },
+        target: { name, value: null, error: "" },
       });
   };
 
@@ -99,7 +128,12 @@ const FileInput = ({
         </div>
       )}
 
-      {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
+      {(localError || error) && (
+        <p className="text-red-500 text-xs flex items-center gap-1 mt-1">
+          <IoAlertCircleOutline /> {localError || error}
+        </p>
+      )}
+
       {note && (
         <p className="inter text-[10px] text-[#8B8B8B]/50 mt-1 ml-3">{note}</p>
       )}

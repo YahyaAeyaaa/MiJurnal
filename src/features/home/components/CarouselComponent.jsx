@@ -3,9 +3,9 @@ import Button from "../../../components/common/Button";
 
 const CarouselComponent = ({
   title,
-  subtitle,
-  buttonLink,
-  phoneImage,
+  description,
+  button_link,
+  image,
 }) => {
   return (
     <div className="relative w-full md:h-screen h-[500px] bg-white overflow-hidden flex items-center">
@@ -26,10 +26,10 @@ const CarouselComponent = ({
               {highlightMiJurnal(title)}
             </h1>
             <p className="text-gray-600 text-sm md:text-base mb-6">
-              {highlightMiJurnal(subtitle)}
+              {highlightMiJurnal(description)}
             </p>
             <Button
-              to={buttonLink}
+              to={button_link}
               className="p-4 bg-primary-red text-white text-base md:text-2xl font-semibold rounded-2xl shadow hover:bg-red-700 transition mt-4 leading-normal"
             >
               Lihat Selengkapnya
@@ -44,7 +44,7 @@ const CarouselComponent = ({
             className="absolute w-[320px] md:w-[567px] opacity-70 -translate-x-6 -translate-y-10"
           />
           <img
-            src={phoneImage}
+            src={image}
             alt="Phone Dynamic"
             className="absolute w-[320px] md:w-[500px] z-10 -translate-x-6"
           />
