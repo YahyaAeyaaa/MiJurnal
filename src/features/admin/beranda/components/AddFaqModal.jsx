@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import InputField from "../../../../components/common/InputField";
 import ModalWrapper from "../../../../components/ModalWrapper";
 import TextareaField from "../../../../components/common/TextareaField";
@@ -8,6 +8,13 @@ export default function AddFaqModal({ isOpen, onClose, onSave }) {
     question: "",
     answer: "",
   });
+
+  // Reset form saat modal dibuka
+  useEffect(() => {
+    if (isOpen) {
+      setFormData({ question: "", answer: "" });
+    }
+  }, [isOpen]);
 
   const handleChange = (e) => {
     const { name, value, files } = e.target;
