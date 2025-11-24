@@ -5,31 +5,44 @@ import { Icon } from "@iconify/react";
 import ActionButton from "../../../../components/common/ActionButton";
 import DeleteConfirmModal from "../../../../components/DeleteConfirmModal";
 
-export default function HighlightTable() {
-  const [rows, setRows] = useState([
-    { image: null, text: "" },
-    { image: null, text: "" },
-    { image: null, text: "" },
-    { image: null, text: "" },
-  ]);
-
+export default function HighlightTable({ rows, updateRow,updateRowArray, deletePoint }) {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(null);
 
-  const handleImageChange = (index, file) => {
+   const handleImageChange = (index, file) => {
+    if (!file) return;
+    const newRow = { ...rows[index], image: file };
+
     const reader = new FileReader();
     reader.onload = () => {
-      const newRows = [...rows];
-      newRows[index].image = reader.result;
-      setRows(newRows);
+      newRow.preview = reader.result;
+      updateRow(index, newRow);
     };
     reader.readAsDataURL(file);
   };
 
   const handleTextChange = (index, value) => {
+    const newRows = { ...rows[index], text: value };
+    updateRow(index, newRows);
+  };
+
+  const confirmDelete = () => {
+    const row = rows[selectedIndex];
+
+    if (row.id && deletePoint) {
+      deletePoint(row.id); 
+    }
+
     const newRows = [...rows];
-    newRows[index].text = value;
-    setRows(newRows);
+    newRows[selectedIndex] = {
+      ...newRows[selectedIndex],
+      text: "",
+      image: null,
+      preview: null,
+    };
+    setSelectedIndex(null);
+    setIsDeleteModalOpen(false);
+    updateRowArray(newRows); 
   };
 
   const openDeleteModal = (index) => {
@@ -37,13 +50,6 @@ export default function HighlightTable() {
     setIsDeleteModalOpen(true);
   };
 
-  const confirmDelete = () => {
-    const newRows = [...rows];
-    newRows[selectedIndex] = { image: null, text: "" };
-    setRows(newRows);
-    setIsDeleteModalOpen(false);
-    setSelectedIndex(null);
-  };
 
   return (
     <>
@@ -89,7 +95,7 @@ export default function HighlightTable() {
                     {row.image ? (
                       <>
                         <img
-                          src={row.image}
+                          src={row.preview || row.image || "/images/photo.png"}
                           alt="icon"
                           className="w-full h-full object-cover rounded-lg"
                         />
@@ -108,7 +114,7 @@ export default function HighlightTable() {
                       <label className="flex flex-col items-center text-[#8B8B8B] text-sm cursor-pointer z-10">
                         <span className="text-xl">
                           <img
-                            src="/images/photo.png"
+                            src={row.preview || row.image || "/images/photo.png"}
                             alt="Tambah Gambar"
                             className="w-[50px] h-[50px] mb-1"
                           />
