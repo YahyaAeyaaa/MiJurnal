@@ -2,7 +2,7 @@ import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Button from "./common/Button";
 
-const DeleteConfirmModal = ({ isOpen, onClose, onConfirm }) => {
+const DeleteConfirmModal = ({ isOpen, onClose, onConfirm, isLoading = false }) => {
   if (!isOpen) return null;
 
   return (
@@ -40,6 +40,7 @@ const DeleteConfirmModal = ({ isOpen, onClose, onConfirm }) => {
             <div className="flex gap-3 w-full">
                 <Button
                     onClick={onClose}
+                    disabled={isLoading}
                     className="flex-1 border border-primary-red text-primary-red inter text-sm font-semibold rounded-lg hover:bg-[#FFF5F5] transition bg-transparent"
                 >
                     Batalkan
@@ -47,6 +48,9 @@ const DeleteConfirmModal = ({ isOpen, onClose, onConfirm }) => {
 
                 <Button
                     onClick={onConfirm}
+                    loading={isLoading}
+                    loadingText="Menghapus..."
+                    disabled={isLoading}
                     className="flex-1 bg-primary-red text-white inter text-sm font-semibold rounded-lg hover:bg-[#B71C1C] transition"
                 >
                     Hapus
