@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import FaqTable from "../components/FaqTable";
 import AddFaqModal from "../components/AddFaqModal";
 import EditFaqModal from "../components/EditFaqModal";
@@ -29,6 +29,7 @@ export default function FaqSectionPage() {
     deleteFaqById,
     saveAllData,
   } = useFaqs();
+
   const [openAdd, setOpenAdd] = useState(false);
   const [openEdit, setOpenEdit] = useState(false);
   const [selectedFaq, setSelectedFaq] = useState(null);
@@ -39,10 +40,8 @@ export default function FaqSectionPage() {
   });
   const [isFormInitialized, setIsFormInitialized] = useState(false);
 
-  // Load section data dari hook ke form saat data tersedia (hanya sekali saat initial load)
   useEffect(() => {
     if (sectionData && !isFormInitialized) {
-      // Hanya update form jika form masih kosong (initial load)
       const hasData = sectionData.title || sectionData.cta_title || sectionData.cta_description;
       if (hasData) {
         setFormData({
@@ -66,12 +65,11 @@ export default function FaqSectionPage() {
     }));
   };
 
-  // Tambah FAQ ke table saja (tidak langsung ke API) klik simpan baru ke api
   const handleAddFaq = (newFaq) => {
     const success = addFaq(newFaq);
-    
+
     if (success) {
-      setOpenAdd(false); // Tutup modal setelah berhasil
+      setOpenAdd(false);
     }
   };
 
@@ -85,30 +83,25 @@ export default function FaqSectionPage() {
     setIsDeleteModalOpen(true);
   };
 
-  // Hapus FAQ via API
   const confirmDeleteFaq = async () => {
     if (!faqToDelete) {
-      console.warn("Tidak ada FAQ yang dipilih untuk dihapus");
       return;
     }
     if (!faqToDelete.id) {
-      console.error("FAQ tidak memiliki ID:", faqToDelete);
       Toasts("error", 3000, "Gagal", "FAQ tidak memiliki ID yang valid.");
       setIsDeleteModalOpen(false);
       setFaqToDelete(null);
       return;
     }
-    
-    console.log("Menghapus FAQ:", faqToDelete);
+
     const success = await deleteFaqById(faqToDelete.id);
-    
+
     if (success) {
       setIsDeleteModalOpen(false);
       setFaqToDelete(null);
     }
   };
 
-  // Update FAQ langsung ke API (hanya question dan answer)
   const handleUpdateFaq = async (updatedFaq) => {
     if (!updatedFaq?.id) return false;
     const success = await updateFaqById(updatedFaq.id, {
@@ -118,19 +111,14 @@ export default function FaqSectionPage() {
     return success;
   };
 
-  // Save semua data (FAQ + CTA) ke API
   const handleSaveAll = async () => {
     const success = await saveAllData({
       title: formData.judul_section,
       cta_title: formData.judul_box,
       cta_description: formData.deskripsi,
     });
-    
-    // Setelah save berhasil, update form dengan nilai yang baru saja di-save
-    // Ini mencegah form di-reset ke nilai lama dari server
+
     if (success) {
-      // Form sudah memiliki nilai yang benar, tidak perlu di-update
-      // Tapi pastikan flag initialized tetap true
       setIsFormInitialized(true);
     }
   };
