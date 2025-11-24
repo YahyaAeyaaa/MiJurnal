@@ -1,19 +1,24 @@
-import React from 'react'
-import { useState } from 'react'
-import BreadCrumbs from '../../../../components/common/BreadCrumbs'
-import FormSectionWrapper from '../../../../components/FormSectionWrapper'
-import InputField from '../../../../components/common/InputField'
-import TextareaField from '../../../../components/common/TextareaField'
-import { Toasts } from '../../../../utils/Toast'
-import Button from '../../../../components/common/Button'
-import { useNavigate } from 'react-router-dom'
+import React, { useState } from 'react';
+import BreadCrumbs from '../../../../components/common/BreadCrumbs';
+import FormSectionWrapper from '../../../../components/FormSectionWrapper';
+import InputField from '../../../../components/common/InputField';
+import TextareaField from '../../../../components/common/TextareaField';
+import { Toasts } from '../../../../utils/Toast';
+import Button from '../../../../components/common/Button';
+import { useNavigate } from 'react-router-dom';
+import { useBenefitSection } from '../hooks/useBenefitSection';
 
 const BenefitSectionPage = () => {
   const navigate = useNavigate();
-  const [formData, setFormData] = useState({
-    deskripsi: "",
-  });
-    
+  const {
+    loading,
+    formData,
+    setFormData,
+    benefits,
+    setBenefits,
+    saveBenefitSection,
+  } = useBenefitSection();
+
   const handleChangeDescription = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -22,14 +27,17 @@ const BenefitSectionPage = () => {
     }));
   };
 
-  const [benefits, setBenefits] = useState([{ id: 1, value: "" }]);
-
   const handleAddBenefit = () => {
     if (benefits.length >= 4) {
-          Toasts("warning", 3000, "Maksimal Benefit tercapai!", "Kamu hanya bisa menambahkan 4 Benefit.");
-          return;
-        }; 
-    setBenefits([...benefits, { id: Date.now(), value: "" }]);
+      Toasts(
+        'warning',
+        3000,
+        'Maksimal Benefit tercapai!',
+        'Kamu hanya bisa menambahkan 4 Benefit.'
+      );
+      return;
+    }
+    setBenefits([...benefits, { id: Date.now(), value: '' }]);
   };
 
   const handleChange = (id, value) => {
@@ -42,10 +50,20 @@ const BenefitSectionPage = () => {
     if (benefits.length === 1) return;
     setBenefits((prev) => prev.filter((b) => b.id !== id));
   };
-   
+
+  // Submit
+  const handleSubmit = () => {
+    const payload = {
+      description: formData.deskripsi,
+      benefit: benefits.map((b) => b.value).join(', '),
+    };
+
+    saveBenefitSection(() => navigate(-1), payload);
+  };
+
   return (
-    <div className='flex flex-col gap-6 max-w-7xl'>
-      <BreadCrumbs manual={[{ label: "Benefit Section" }]} />
+    <div className="flex flex-col gap-6 max-w-7xl">
+      <BreadCrumbs manual={[{ label: 'Benefit Section' }]} />
 
       <FormSectionWrapper
         title="Benefit"
@@ -57,7 +75,7 @@ const BenefitSectionPage = () => {
           placeholder="Masukkan deskripsi untuk benefit section"
           value={formData.deskripsi}
           onChange={handleChangeDescription}
-          inputStyle='!mb-0'
+          inputStyle="!mb-0"
           required
         />
       </FormSectionWrapper>
@@ -78,7 +96,7 @@ const BenefitSectionPage = () => {
             value={benefit.value}
             onChange={(e) => handleChange(benefit.id, e.target.value)}
             required
-            showRemove={benefits.length > 1} 
+            showRemove={benefits.length > 1}
             onRemove={() => handleRemove(benefit.id)}
           />
         ))}
@@ -97,14 +115,16 @@ const BenefitSectionPage = () => {
             Kembali
           </Button>
           <Button
+            disabled={loading}
+            onClick={handleSubmit}
             className="bg-[#AA494E] text-[13px] font-bold rounded-lg hover:bg-[#B21E1E] text-white"
           >
-            Simpan
+            {loading ? 'Menyimpan...' : 'Simpan'}
           </Button>
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default BenefitSectionPage
+export default BenefitSectionPage;
