@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import FaqTable from "../components/FaqTable";
 import AddFaqModal from "../components/AddFaqModal";
 import EditFaqModal from "../components/EditFaqModal";
-import faqDataJson from "../data/faqData.json";
+import useFaqs from "../hooks/useFaqs";
 import BreadCrumbs from "../../../../components/common/BreadCrumbs";
 import InputField from "../../../../components/common/InputField";
 import { IoAddCircleOutline } from "react-icons/io5";
@@ -11,10 +11,25 @@ import TextareaField from "../../../../components/common/TextareaField";
 import { useNavigate } from "react-router-dom";
 import Button from "../../../../components/common/Button";
 import DeleteConfirmModal from "../../../../components/DeleteConfirmModal";
+import { Toasts } from "../../../../utils/Toast";
 
 export default function FaqSectionPage() {
   const navigate = useNavigate();
-  const [faqData, setFaqData] = useState(faqDataJson);
+  const {
+    faqData,
+    sectionData,
+    isLoadingFaq,
+    faqError,
+    isSavingCta,
+    isSubmittingFaq,
+    isDeletingFaq,
+    isUpdatingFaq,
+    addFaq,
+    updateFaqById,
+    deleteFaqById,
+    saveAllData,
+  } = useFaqs();
+
   const [openAdd, setOpenAdd] = useState(false);
   const [openEdit, setOpenEdit] = useState(false);
   const [selectedFaq, setSelectedFaq] = useState(null);
@@ -23,6 +38,21 @@ export default function FaqSectionPage() {
     judul_box: "",
     deskripsi: "",
   });
+  const [isFormInitialized, setIsFormInitialized] = useState(false);
+
+  useEffect(() => {
+    if (sectionData && !isFormInitialized) {
+      const hasData = sectionData.title || sectionData.cta_title || sectionData.cta_description;
+      if (hasData) {
+        setFormData({
+          judul_section: sectionData.title || "",
+          judul_box: sectionData.cta_title || "",
+          deskripsi: sectionData.cta_description || "",
+        });
+        setIsFormInitialized(true);
+      }
+    }
+  }, [sectionData, isFormInitialized]);
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [faqToDelete, setFaqToDelete] = useState(null);
@@ -36,8 +66,11 @@ export default function FaqSectionPage() {
   };
 
   const handleAddFaq = (newFaq) => {
-    const newItem = { id: Date.now(), ...newFaq };
-    setFaqData((prev) => [...prev, newItem]);
+    const success = addFaq(newFaq);
+
+    if (success) {
+      setOpenAdd(false);
+    }
   };
 
   const handleEditFaq = (faq) => {
@@ -50,16 +83,44 @@ export default function FaqSectionPage() {
     setIsDeleteModalOpen(true);
   };
 
-  const confirmDeleteFaq = () => {
-    setFaqData((prev) => prev.filter((item) => item.id !== faqToDelete.id));
-    setIsDeleteModalOpen(false);
-    setFaqToDelete(null);
+  const confirmDeleteFaq = async () => {
+    if (!faqToDelete) {
+      return;
+    }
+    if (!faqToDelete.id) {
+      Toasts("error", 3000, "Gagal", "FAQ tidak memiliki ID yang valid.");
+      setIsDeleteModalOpen(false);
+      setFaqToDelete(null);
+      return;
+    }
+
+    const success = await deleteFaqById(faqToDelete.id);
+
+    if (success) {
+      setIsDeleteModalOpen(false);
+      setFaqToDelete(null);
+    }
   };
 
-  const handleUpdateFaq = (updatedFaq) => {
-    setFaqData((prev) =>
-      prev.map((item) => (item.id === updatedFaq.id ? updatedFaq : item))
-    );
+  const handleUpdateFaq = async (updatedFaq) => {
+    if (!updatedFaq?.id) return false;
+    const success = await updateFaqById(updatedFaq.id, {
+      question: updatedFaq.question,
+      answer: updatedFaq.answer,
+    });
+    return success;
+  };
+
+  const handleSaveAll = async () => {
+    const success = await saveAllData({
+      title: formData.judul_section,
+      cta_title: formData.judul_box,
+      cta_description: formData.deskripsi,
+    });
+
+    if (success) {
+      setIsFormInitialized(true);
+    }
   };
 
   return (
@@ -94,6 +155,12 @@ export default function FaqSectionPage() {
           onEdit={handleEditFaq}
           onDelete={handleDeleteClick} 
         />
+        {isLoadingFaq && (
+          <p className="mt-4 text-sm text-gray-500 italic">Memuat data FAQ...</p>
+        )}
+        {faqError && !isLoadingFaq && (
+          <p className="mt-4 text-sm text-red-500">{faqError}</p>
+        )}
       </div>
 
       <FormSectionWrapper
@@ -130,7 +197,13 @@ export default function FaqSectionPage() {
           >
             Kembali
           </Button>
-          <Button className="bg-[#AA494E] text-[13px] font-bold rounded-lg hover:bg-[#B21E1E] text-white">
+          <Button
+            onClick={handleSaveAll}
+            loading={isSavingCta || isSubmittingFaq}
+            loadingText="Menyimpan..."
+            disabled={isSavingCta || isSubmittingFaq}
+            className="bg-[#AA494E] text-[13px] font-bold rounded-lg hover:bg-[#B21E1E] text-white"
+          >
             Simpan
           </Button>
         </div>
@@ -140,6 +213,7 @@ export default function FaqSectionPage() {
         isOpen={openAdd}
         onClose={() => setOpenAdd(false)}
         onSave={handleAddFaq}
+        isLoading={isSubmittingFaq}
       />
 
       <EditFaqModal
@@ -147,12 +221,14 @@ export default function FaqSectionPage() {
         onClose={() => setOpenEdit(false)}
         faq={selectedFaq}
         onUpdate={handleUpdateFaq}
+        isSubmitting={isUpdatingFaq}
       />
 
       <DeleteConfirmModal
         isOpen={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}
         onConfirm={confirmDeleteFaq}
+        isLoading={isDeletingFaq}
       />
     </div>
   );

@@ -3,7 +3,13 @@ import ModalWrapper from "../../../../components/ModalWrapper";
 import TextareaField from "../../../../components/common/TextareaField";
 import InputField from "../../../../components/common/InputField";
 
-export default function EditFaqModal({ isOpen, onClose, faq, onUpdate }) {
+export default function EditFaqModal({
+  isOpen,
+  onClose,
+  faq,
+  onUpdate,
+  isSubmitting = false,
+}) {
   const [formData, setFormData] = useState({
     question: "",
     answer: "",
@@ -26,11 +32,14 @@ export default function EditFaqModal({ isOpen, onClose, faq, onUpdate }) {
     }));
   };
 
-  const handleUpdate = () => {
+  const handleUpdate = async () => {
+    if (isSubmitting) return;
     const { question, answer } = formData;
     if (!question.trim() || !answer.trim()) return;
-    onUpdate({ ...faq, ...formData });
-    onClose();
+    const isSuccess = await onUpdate?.({ ...faq, ...formData });
+    if (isSuccess) {
+      onClose();
+    }
   };
 
   return (
@@ -41,7 +50,7 @@ export default function EditFaqModal({ isOpen, onClose, faq, onUpdate }) {
       iconBg="#E45E14"
       title="Edit FAQ"
       description="Edit FAQ Anda"
-      confirmText="Simpan"
+      confirmText={isSubmitting ? "Menyimpan..." : "Simpan"}
       confirmColor="bg-[#E45E14]"
       onConfirm={handleUpdate}
     >
