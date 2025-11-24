@@ -54,21 +54,21 @@ export default function TestimonialTable({ data = [], onView, onEdit, onDelete }
                 <td className="py-5 px-4">
                   <div className="flex items-center justify-center gap-2">
                     <ActionButton
-                      onClick={() => onView?.(item)}
+                      onClick={() => onView?.(item.id)}
                       icon={FaEye}
                       color="#2B71EB"
                       hoverBg="#E7F0FF"
                       size={17}
                     />
                     <ActionButton
-                      onClick={() => onEdit?.(item)}
+                      onClick={() => onEdit?.(item.id)}
                       icon={HiPencil}
                       color="#F0A206"
                       hoverBg="#FFF8E7"
                       size={17}
                     />
                     <ActionButton
-                      onClick={() => onDelete?.(item)}
+                      onClick={() => onDelete?.(item.id)}
                       icon={Trash2}
                       color="#AA494E"
                       hoverBg="#FFF1F1"
