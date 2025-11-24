@@ -1,15 +1,31 @@
+import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import data from "../data/testimonialData.json";
 import { IoMdStar } from "react-icons/io";
 import BreadCrumbs from "../../../../components/common/BreadCrumbs";
 import Button from "../../../../components/common/Button";
 import roleColors from "../../../../constants/roleColors";
+import useTestimonialSection from "../controller/useTestimonialSection";
 
 export default function DetailTestimonialPage() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const testimonial = data.find((item) => item.id === parseInt(id));
+  const { getTestimonialById } = useTestimonialSection();
+  const [testimonial, setTestimonial] = useState(null);
+
+    useEffect(() => {
+    const fetchData = async () => {
+        try {
+        const result = await getTestimonialById(id);
+        setTestimonial(result); 
+        } catch (err) {
+        setTestimonial(null);
+        }
+    };
+
+    fetchData();
+    }, [id, getTestimonialById]);
+
 
   if (!testimonial) {
     return (
@@ -28,7 +44,7 @@ export default function DetailTestimonialPage() {
         <div className="bg-white rounded-[10px] p-6 md:p-10 mt-8">
             <div className="flex items-center gap-8 mb-10">
                 <img
-                    src={testimonial.image}
+                    src={testimonial.photo}
                     alt={testimonial.name}
                     className="w-[100px] h-[100px] rounded-[15px] object-cover"
                 />
@@ -38,10 +54,10 @@ export default function DetailTestimonialPage() {
                     </h2>
                     <p
                         className={`inter text-lg md:text-[25px] ${
-                            roleColors[testimonial.app] || "text-gray-600"
+                            roleColors[testimonial.application] || "text-gray-600"
                         }`}
                         >
-                        {testimonial.app}
+                        {testimonial.application ?? "-"}
                     </p>
                 </div>
             </div>
@@ -58,7 +74,7 @@ export default function DetailTestimonialPage() {
             </div>
 
             <p className="text-[#5E5E5E] leading-relaxed text-sm md:text-[17px]">
-                {testimonial.review}
+                {testimonial.comment}
             </p>
         </div>
 
