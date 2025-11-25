@@ -1,19 +1,24 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import ModalWrapper from "../../../../components/ModalWrapper";
 import SelectField from "../../../../components/common/SelectField";
 
-export default function EditAppModal({
+export default function ChooseAppModal({
   isOpen,
   onClose,
   onConfirm,
-  defaultValue = "",
   options = [],
+  defaultValue = "",
 }) {
   const [selected, setSelected] = useState("");
 
   useEffect(() => {
     setSelected(defaultValue);
   }, [defaultValue, isOpen]);
+
+  const handleConfirm = () => {
+    if (!selected) return;
+    onConfirm(selected);
+  };
 
   return (
     <ModalWrapper
@@ -23,12 +28,10 @@ export default function EditAppModal({
       iconBg="#E45E14"
       title="Ganti Aplikasi"
       description="Ganti aplikasi yang ingin Anda tampilkan."
-      confirmText="Simpan"
-      confirmColor="bg-primary-orange"
+      confirmText="Ganti"
+      confirmColor="bg-[#E45E14]"
       cancelColor="bg-[#8B8B8B]"
-      onConfirm={() => {
-        if (selected) onConfirm(selected);
-      }}
+      onConfirm={handleConfirm}
     >
       <SelectField
         label="Pilih Aplikasi"

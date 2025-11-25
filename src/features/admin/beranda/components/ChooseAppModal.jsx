@@ -1,7 +1,6 @@
-import { IoApps } from "react-icons/io5";
+import { useEffect, useState } from "react";
 import ModalWrapper from "../../../../components/ModalWrapper";
 import SelectField from "../../../../components/common/SelectField";
-import { useState } from "react";
 
 export default function ChooseAppModal({
   isOpen,
@@ -10,7 +9,16 @@ export default function ChooseAppModal({
   options = [],
   defaultValue = "",
 }) {
-  const [selected, setSelected] = useState(defaultValue);
+  const [selected, setSelected] = useState("");
+
+  useEffect(() => {
+    setSelected(defaultValue);
+  }, [defaultValue, isOpen]);
+
+  const handleConfirm = () => {
+    if (!selected) return;
+    onConfirm(selected);
+  };
 
   return (
     <ModalWrapper
@@ -19,11 +27,11 @@ export default function ChooseAppModal({
       icon="ri:apps-2-ai-fill"
       iconBg="#AA494E"
       title="Pilih Aplikasi"
-      description="Pilih (maksimal 3) aplikasi dari daftar aplikasi untuk ditampilkan di beranda landing page  "
+      description="Pilih (maksimal 3) aplikasi dari daftar aplikasi untuk ditampilkan di beranda landing page"
       confirmText="Tambah"
       confirmColor="bg-[#AA494E]"
       cancelColor="bg-[#8B8B8B]"
-      onConfirm={() => onConfirm(selected)}
+      onConfirm={handleConfirm}
     >
       <SelectField
         label="Pilih Aplikasi"

@@ -121,6 +121,7 @@ const FooterSectionPage = () => {
         </label>
 
         <TextareaField
+          label="Alamat"
           name="address"
           placeholder="Masukkan alamat kantor"
           value={formData.address}
