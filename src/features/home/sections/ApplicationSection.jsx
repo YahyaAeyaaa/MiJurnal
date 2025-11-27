@@ -3,9 +3,19 @@ import AppSection from '../components/AppSection';
 import { highlightMiJurnal } from '../../../utils/highlightMiJurnal';
 import Button from '../../../components/common/Button';
 import { BsArrowRightCircle } from "react-icons/bs";
-import appSections from '../data/appSections.json'
+import appSectionsDefault from '../data/appSections.json'
+import { useApplications } from '../../applications/hooks/useApplications';
+import { mapApplications } from '../../applications/utils/applicationMapper';
 
 const ApplicationSection = ({ showViewAllButton = true }) => {
+  // Fetch aplikasi dari API
+  const { applications, isLoading } = useApplications();
+
+  // Transform data API ke format AppSection, fallback ke default JSON
+  const appSections = applications.length > 0 
+    ? mapApplications(applications) 
+    : appSectionsDefault;
+
   return (
     <section className='mx-8 my-16 md:mx-auto md:max-w-7xl'>
       <div className="flex justify-center">
@@ -13,7 +23,7 @@ const ApplicationSection = ({ showViewAllButton = true }) => {
       </div>
       {appSections.map((item, index) => (
         <AppSection
-            key={index}
+            key={item.id || index}
             {...item}
             reverse={index % 2 === 1} 
             mirror={index % 2 === 1} 
