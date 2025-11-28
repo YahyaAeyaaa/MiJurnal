@@ -12,6 +12,7 @@ import { useNavigate } from "react-router-dom";
 import Button from "../../../../components/common/Button";
 import DeleteConfirmModal from "../../../../components/DeleteConfirmModal";
 import { Toasts } from "../../../../utils/Toast";
+import { useDeleteModal } from "../../../../store/useDeleteModal";
 
 export default function FaqSectionPage() {
   const navigate = useNavigate();
@@ -54,8 +55,7 @@ export default function FaqSectionPage() {
     }
   }, [sectionData, isFormInitialized]);
 
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [faqToDelete, setFaqToDelete] = useState(null);
+  const { openDeleteModal } = useDeleteModal();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -78,28 +78,23 @@ export default function FaqSectionPage() {
     setOpenEdit(true);
   };
 
-  const handleDeleteClick = (faq) => {
-    setFaqToDelete(faq);
-    setIsDeleteModalOpen(true);
+  const confirmDeleteFaq = async (faq) => {
+    if (!faq?.id) {
+      Toasts("error", 3000, "Gagal", "FAQ tidak memiliki ID yang valid.");
+      return false;
+    }
+
+    const success = await deleteFaqById(faq.id);
+    return success;
   };
 
-  const confirmDeleteFaq = async () => {
-    if (!faqToDelete) {
-      return;
-    }
-    if (!faqToDelete.id) {
+  const handleDeleteClick = (faq) => {
+    if (!faq?.id) {
       Toasts("error", 3000, "Gagal", "FAQ tidak memiliki ID yang valid.");
-      setIsDeleteModalOpen(false);
-      setFaqToDelete(null);
       return;
     }
 
-    const success = await deleteFaqById(faqToDelete.id);
-
-    if (success) {
-      setIsDeleteModalOpen(false);
-      setFaqToDelete(null);
-    }
+    openDeleteModal(faq.id, () => confirmDeleteFaq(faq));
   };
 
   const handleUpdateFaq = async (updatedFaq) => {
@@ -224,12 +219,7 @@ export default function FaqSectionPage() {
         isSubmitting={isUpdatingFaq}
       />
 
-      <DeleteConfirmModal
-        isOpen={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)}
-        onConfirm={confirmDeleteFaq}
-        isLoading={isDeletingFaq}
-      />
+      <DeleteConfirmModal />
     </div>
   );
 }

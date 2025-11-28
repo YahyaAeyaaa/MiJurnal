@@ -33,8 +33,26 @@ export const deleteFaq = async (id) => {
     throw new Error("FAQ ID is required for deletion");
   }
 
-  const response = await apiClient.delete(`/faqs/${id}`);
-  return response.data?.data;
+  try {
+    const response = await apiClient.delete(`/faqs/${id}`);
+    return response.data?.data;
+  } catch (error) {
+    const shouldRetryWithForm =
+      error.response?.status === 400 || error.response?.status === 405;
+
+    if (!shouldRetryWithForm) {
+      throw error;
+    }
+
+    const formData = new FormData();
+    formData.append("_method", "delete");
+
+    const fallbackResponse = await apiClient.post(`/faqs/${id}`, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+
+    return fallbackResponse.data?.data;
+  }
 };
 
 // Save semua FAQ + CTA - backend hanya menerima satu FAQ per request
