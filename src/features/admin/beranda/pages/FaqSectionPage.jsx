@@ -100,9 +100,23 @@ export default function FaqSectionPage() {
   const handleUpdateFaq = async (updatedFaq) => {
     if (!updatedFaq?.id) return false;
     const success = await updateFaqById(updatedFaq.id, {
+      title: updatedFaq.title,
       question: updatedFaq.question,
       answer: updatedFaq.answer,
+      cta_title: updatedFaq.cta_title,
+      cta_description: updatedFaq.cta_description,
     });
+    
+    // Update formData jika title atau CTA berubah
+    if (success && updatedFaq.title) {
+      setFormData((prev) => ({
+        ...prev,
+        judul_section: updatedFaq.title || prev.judul_section,
+        judul_box: updatedFaq.cta_title || prev.judul_box,
+        deskripsi: updatedFaq.cta_description || prev.deskripsi,
+      }));
+    }
+    
     return success;
   };
 
@@ -215,6 +229,7 @@ export default function FaqSectionPage() {
         isOpen={openEdit}
         onClose={() => setOpenEdit(false)}
         faq={selectedFaq}
+        sectionData={sectionData}
         onUpdate={handleUpdateFaq}
         isSubmitting={isUpdatingFaq}
       />

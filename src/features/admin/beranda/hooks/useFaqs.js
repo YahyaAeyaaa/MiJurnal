@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Toasts } from "../../../../utils/Toast";
 import {
   fetchFaqs,
+  getFaqById,
   createFaq,
   updateFaq,
   deleteFaq,
@@ -100,14 +101,24 @@ export default function useFaqs() {
     [faqData]
   );
 
-  // Update FAQ langsung ke API (hanya question dan answer)
-  const updateFaqById = useCallback(async (id, { question, answer }) => {
+  // Update FAQ langsung ke API (semua field termasuk title dan CTA)
+  const updateFaqById = useCallback(async (id, { 
+    title, 
+    question, 
+    answer, 
+    cta_title, 
+    cta_description 
+  }) => {
     // Skip update jika ID adalah temp (data yang belum disimpan)
     if (String(id).startsWith("temp-")) {
       setFaqData((prev) =>
         prev.map((item) =>
           item.id === id
-            ? { ...item, question: question.trim(), answer: answer.trim() }
+            ? { 
+                ...item, 
+                question: question?.trim() || item.question, 
+                answer: answer?.trim() || item.answer 
+              }
             : item
         )
       );
@@ -130,19 +141,30 @@ export default function useFaqs() {
 
       console.log("Mengupdate FAQ dengan ID:", id);
 
-      await updateFaq(id, {
+      const updatedFaq = await updateFaq(id, {
+        title: title?.trim(),
         question: question.trim(),
         answer: answer.trim(),
+        cta_title: cta_title?.trim(),
+        cta_description: cta_description?.trim(),
       });
 
       // Update state lokal setelah update berhasil
       setFaqData((prev) =>
         prev.map((item) =>
-          item.id === id
-            ? { ...item, question: question.trim(), answer: answer.trim() }
-            : item
+          item.id === id ? { ...item, ...updatedFaq } : item
         )
       );
+
+      // Update sectionData jika title atau CTA berubah
+      if (title || cta_title || cta_description) {
+        setSectionData((prev) => ({
+          ...prev,
+          title: title?.trim() || prev.title,
+          cta_title: cta_title?.trim() || prev.cta_title,
+          cta_description: cta_description?.trim() || prev.cta_description,
+        }));
+      }
 
       Toasts("success", 3000, "Berhasil", "FAQ berhasil diupdate.");
       return true;
@@ -252,55 +274,38 @@ export default function useFaqs() {
           (faq) => !String(faq.id).startsWith("temp-")
         );
 
-        // Siapkan FAQ baru
-        const faqsToCreate = newFaqs.map((faq) => ({
-          question: faq.question.trim(),
-          answer: faq.answer.trim(),
-        }));
+        // Jika ada FAQ yang sudah ada, update FAQ pertama dengan title dan CTA
+        if (existingFaqs.length > 0) {
+          // Update FAQ pertama dengan title dan CTA
+          const firstFaq = existingFaqs[0];
+          await updateFaq(firstFaq.id, {
+            title: title.trim(),
+            question: firstFaq.question.trim(),
+            answer: firstFaq.answer.trim(),
+            cta_title: cta_title?.trim() || "",
+            cta_description: cta_description?.trim() || "",
+          });
+        }
 
-        console.log("FAQ baru:", faqsToCreate);
-        console.log("FAQ lama:", existingFaqs.length);
-        console.log("Title:", title);
-        console.log("CTA:", { cta_title, cta_description });
-
-        let firstFaqIdToDelete = null;
-
-        if (faqsToCreate.length > 0) {
-          // Ada FAQ baru → buat semuanya plus CTA
-          await saveAllFaqsWithCta(faqsToCreate);
-
-        } else if (existingFaqs.length > 0) {
-          // Tidak ada FAQ baru → update CTA saja
-          // Backend butuh 1 FAQ, jadi kirim FAQ pertama sebagai duplikat
+        // Create FAQ baru (FAQ pertama kirim title dan CTA, yang lain hanya question dan answer)
+        if (newFaqs.length > 0) {
+          const isFirstTimeCreate = existingFaqs.length === 0;
+          
           await saveAllFaqsWithCta(
-            [
-              {
-                question: existingFaqs[0].question.trim(),
-                answer: existingFaqs[0].answer.trim(),
-              },
-            ],
-            {
+            newFaqs.map((faq) => ({
+              question: faq.question.trim(),
+              answer: faq.answer.trim(),
+            })),
+            isFirstTimeCreate ? {
               title: title.trim(),
-              cta_title: cta_title || "",
-              cta_description: cta_description || "",
-            }
+              cta_title: cta_title?.trim() || "",
+              cta_description: cta_description?.trim() || "",
+            } : undefined
           );
-
-          firstFaqIdToDelete = existingFaqs[0].id;
         }
 
         // Reload data
         await loadFaqs();
-
-        // Hapus duplikat jika dibuat sementara
-        if (firstFaqIdToDelete && faqsToCreate.length === 0) {
-          try {
-            await deleteFaq(firstFaqIdToDelete);
-            await loadFaqs();
-          } catch (error) {
-            console.error(`Failed to delete duplicate FAQ ${firstFaqIdToDelete}:`, error);
-          }
-        }
 
         Toasts("success", 3000, "Berhasil", "Semua data berhasil disimpan.");
         return true;
