@@ -9,23 +9,44 @@ import AddAppModal from "../components/AddAppModal";
 import EditAppModal from "../components/EditAppModal";
 import DeleteConfirmModal from "../../../../components/DeleteConfirmModal";
 import { useApplications } from "../services/useApplications";
+import { createApplication, getApplicationById, updateApplication, deleteApplication } from "../services/applicationService";
 import { useState } from "react";
+import { Toasts } from "../../../../utils/Toast";
+import { useDeleteModal } from "../../../../store/useDeleteModal";
 
 const AppsSectionPage = () => {
     const navigate = useNavigate();
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [selectedAppId, setSelectedAppId] = useState(null);
+    const [selectedAppData, setSelectedAppData] = useState(null);
+    const [isSaving, setIsSaving] = useState(false);
+    const [isLoadingAppData, setIsLoadingAppData] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
     const { apps, isLoading, error, pagination, refresh, setPage } = useApplications();
+    const { openDeleteModal } = useDeleteModal();
 
     const handleAddApp = () => {
         setIsAddModalOpen(true);
     };
 
-    const handleEdit = (appId) => {
-        console.log("Edit app with ID:", appId);
-        setIsEditModalOpen(true);
+    const handleEdit = async (appId) => {
+        setSelectedAppId(appId);
+        setIsLoadingAppData(true);
+        try {
+            const result = await getApplicationById(appId);
+            if (result.application) {
+                setSelectedAppData(result.application);
+                setIsEditModalOpen(true);
+            } else {
+                Toasts('error', 3000, 'Gagal', 'Tidak dapat memuat data aplikasi');
+            }
+        } catch (error) {
+            console.error('Error fetching application:', error);
+            Toasts('error', 3000, 'Gagal', error.message || 'Gagal memuat data aplikasi');
+        } finally {
+            setIsLoadingAppData(false);
+        }
     };
 
     const handleView = (appId) => {
@@ -35,22 +56,167 @@ const AppsSectionPage = () => {
 
     const handleDelete = (appId) => {
         setSelectedAppId(appId);
-        setIsDeleteModalOpen(true);
-    };
+        openDeleteModal(appId, async () => {
+            if (!appId) {
+                Toasts('error', 3000, 'Gagal', 'ID aplikasi tidak valid');
+                return false;
+            }
 
-    const handleConfirmDelete = () => {
-        console.log("Confirm delete app with ID:", selectedAppId);
-        setIsDeleteModalOpen(false);
-        setSelectedAppId(null);
-    };
-
-    const handleCancelDelete = () => {
-        setIsDeleteModalOpen(false);
-        setSelectedAppId(null);
+            setIsDeleting(true);
+            try {
+                await deleteApplication(appId);
+                Toasts('success', 3000, 'Berhasil', 'Aplikasi berhasil dihapus');
+                await refresh();
+                setSelectedAppId(null);
+                return true;
+            } catch (error) {
+                console.error('Error deleting application:', error);
+                const errorMessage = error.response?.data?.meta?.message || error.message || 'Gagal menghapus aplikasi';
+                Toasts('error', 3000, 'Gagal', errorMessage);
+                return false;
+            } finally {
+                setIsDeleting(false);
+            }
+        });
     };
 
     const handleBack = () => {
         navigate("/admin/aplikasi");
+    };
+
+    const handleSaveApp = async (appData) => {
+        setIsSaving(true);
+        try {
+            // Prepare FormData untuk mengirim file
+            const formData = new FormData();
+            
+            // Tambahkan image jika ada
+            if (appData.image instanceof File) {
+                formData.append('image', appData.image);
+            } else {
+                throw new Error('Gambar aplikasi harus diisi');
+            }
+            
+            // Tambahkan data lainnya (sesuai format Postman)
+            formData.append('name', appData.name.trim());
+            formData.append('description', appData.description.trim());
+            formData.append('lead_in_text', appData.name.trim()); // Default lead_in_text sama dengan name
+            
+            // Parse warna gradient (format: "color1 ~ color2")
+            if (appData.color) {
+                const colors = appData.color.split(' ~ ');
+                if (colors.length === 2) {
+                    formData.append('text_color', colors[0].trim()); // Menggunakan color1 sebagai text_color
+                }
+            } else if (appData.color1) {
+                formData.append('text_color', appData.color1.trim());
+            } else {
+                throw new Error('Warna harus diisi');
+            }
+            
+            // Set default values (sesuai format Postman)
+            formData.append('button_text', 'Selengkapnya');
+            formData.append('is_active', '1'); // "1" untuk true, "0" untuk false (sesuai Postman)
+            
+            // Debug: Log FormData yang akan dikirim
+            console.log('FormData yang dikirim:');
+            for (let pair of formData.entries()) {
+                if (pair[1] instanceof File) {
+                    console.log(pair[0] + ': [File] ' + pair[1].name);
+                } else {
+                    console.log(pair[0] + ': ' + pair[1]);
+                }
+            }
+            
+            // Panggil API untuk create aplikasi
+            const result = await createApplication(formData);
+            
+            if (result.application) {
+                Toasts('success', 3000, 'Berhasil', 'Aplikasi berhasil ditambahkan');
+                setIsAddModalOpen(false);
+                // Refresh data aplikasi
+                await refresh();
+            } else {
+                throw new Error('Gagal membuat aplikasi');
+            }
+        } catch (error) {
+            console.error('Error saving application:', error);
+            Toasts('error', 3000, 'Gagal', error.message || 'Gagal menambahkan aplikasi. Silakan coba lagi.');
+            // Jangan tutup modal jika error, biarkan user coba lagi
+            throw error; // Re-throw agar AddAppModal tahu ada error
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    const handleUpdateApp = async (appData) => {
+        if (!selectedAppId) return;
+        
+        setIsSaving(true);
+        try {
+            // Prepare FormData untuk mengirim file
+            const formData = new FormData();
+            
+            // Backend menggunakan POST langsung untuk update (tanpa method spoofing)
+            
+            // Tambahkan image jika ada (bisa File baru atau tetap pakai yang lama)
+            if (appData.image instanceof File) {
+                formData.append('image', appData.image);
+            }
+            // Jika image adalah string (URL), tidak perlu append (akan tetap pakai yang lama)
+            
+            // Tambahkan data lainnya (sesuai format Postman)
+            formData.append('name', appData.name.trim());
+            formData.append('description', appData.description.trim());
+            formData.append('lead_in_text', appData.name.trim()); // Default lead_in_text sama dengan name
+            
+            // Parse warna gradient (format: "color1 ~ color2")
+            if (appData.color) {
+                const colors = appData.color.split(' ~ ');
+                if (colors.length === 2) {
+                    formData.append('text_color', colors[0].trim()); // Menggunakan color1 sebagai text_color
+                }
+            } else if (appData.color1) {
+                formData.append('text_color', appData.color1.trim());
+            } else {
+                throw new Error('Warna harus diisi');
+            }
+            
+            // Set default values (sesuai format Postman)
+            formData.append('button_text', 'Selengkapnya');
+            formData.append('is_active', appData.isActive ? '1' : '0'); // "1" untuk true, "0" untuk false
+            
+            // Debug: Log FormData yang akan dikirim
+            console.log('FormData yang dikirim (Update):');
+            for (let pair of formData.entries()) {
+                if (pair[1] instanceof File) {
+                    console.log(pair[0] + ': [File] ' + pair[1].name);
+                } else {
+                    console.log(pair[0] + ': ' + pair[1]);
+                }
+            }
+            
+            // Panggil API untuk update aplikasi
+            const result = await updateApplication(selectedAppId, formData);
+            
+            if (result.application) {
+                Toasts('success', 3000, 'Berhasil', 'Aplikasi berhasil diperbarui');
+                setIsEditModalOpen(false);
+                setSelectedAppId(null);
+                setSelectedAppData(null);
+                // Refresh data aplikasi
+                await refresh();
+            } else {
+                throw new Error('Gagal memperbarui aplikasi');
+            }
+        } catch (error) {
+            console.error('Error updating application:', error);
+            Toasts('error', 3000, 'Gagal', error.message || 'Gagal memperbarui aplikasi. Silakan coba lagi.');
+            // Jangan tutup modal jika error, biarkan user coba lagi
+            throw error; // Re-throw agar EditAppModal tahu ada error
+        } finally {
+            setIsSaving(false);
+        }
     };
 
     return (
@@ -189,23 +355,23 @@ const AppsSectionPage = () => {
         <AddAppModal
             isOpen={isAddModalOpen}
             onClose={() => setIsAddModalOpen(false)}
-            onSave={() => setIsAddModalOpen(false)}
+            onSave={handleSaveApp}
         />
 
         {/* Edit App Modal */}
         <EditAppModal
             isOpen={isEditModalOpen}
-            onClose={() => setIsEditModalOpen(false)}
-            onSave={() => setIsEditModalOpen(false)}
-            appData={null}
+            onClose={() => {
+                setIsEditModalOpen(false);
+                setSelectedAppId(null);
+                setSelectedAppData(null);
+            }}
+            onSave={handleUpdateApp}
+            appData={selectedAppData}
         />
 
         {/* Delete Confirm Modal */}
-        <DeleteConfirmModal
-            isOpen={isDeleteModalOpen}
-            onClose={handleCancelDelete}
-            onConfirm={handleConfirmDelete}
-        />
+        <DeleteConfirmModal />
         </>
     )
 }

@@ -2,7 +2,7 @@ export const HERO_SLUGS = {
   JURNAL_SISWA:
     "belajar-lebih-teratur-dan-menyenangkan-dengan-jurnal-siswa-di-mijurnal",
   JURNAL_MENGAJAR:
-    "banner-untuk-aplikasi-jurnal-mengajar",
+    "mijurnal-banner",
 };
 
 // peringatan ini buat sementara doang, sementara slugnya hardcode, maaf ya, nanti di ubah kok

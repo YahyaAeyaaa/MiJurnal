@@ -31,7 +31,15 @@ export const useApplications = (initialPage = 1) => {
       } catch (err) {
         console.error('Failed to fetch applications:', err);
         setApps([]);
-        setError('Gagal memuat data aplikasi.');
+        
+        // More specific error messages
+        if (err.code === 'TIMEOUT') {
+          setError('Server tidak merespons. Periksa koneksi internet atau coba lagi nanti.');
+        } else if (err.code === 'NETWORK_ERROR') {
+          setError('Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
+        } else {
+          setError(err.message || 'Gagal memuat data aplikasi.');
+        }
       } finally {
         setIsLoading(false);
       }

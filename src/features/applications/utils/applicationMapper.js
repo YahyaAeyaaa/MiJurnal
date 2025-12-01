@@ -38,7 +38,9 @@ export const mapApplicationToAppSection = (app, index) => {
     buttonText: app.button_text || "Lihat Detail",
     buttonColor: app.text_color || "#E45E14",
     image: app.image ? getImageUrl(app.image) : `/images/phone/phone${(index % 2) + 1}.png`,
-    linkRoute: app.button_link || `/aplikasi/${app.slug}`,
+    // Selalu gunakan route internal berbasis slug.
+    // `button_link` dari API sengaja diabaikan di frontend.
+    linkRoute: app?.slug ? `/aplikasi/${app.slug}` : "/aplikasi",
   };
 };
 

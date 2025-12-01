@@ -15,8 +15,16 @@ export const useApplications = () => {
       setApplications(data);
     } catch (err) {
       console.error("Failed to fetch applications:", err);
-      setError("Gagal memuat daftar aplikasi.");
       setApplications([]);
+      
+      // More specific error messages
+      if (err.code === 'TIMEOUT') {
+        setError('Server tidak merespons. Periksa koneksi internet atau coba lagi nanti.');
+      } else if (err.code === 'NETWORK_ERROR') {
+        setError('Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
+      } else {
+        setError(err.message || 'Gagal memuat daftar aplikasi.');
+      }
     } finally {
       setIsLoading(false);
     }
