@@ -68,12 +68,12 @@ export default function MiJurnalAbout() {
                       style={{ backgroundImage: `url(${imgAbout})` }}
                     />
                     <img
-                      src="/images/backgrounds/Vector 3.png"
+                      src="/images/backgrounds/Vector3.png"
                       alt="vector3"
                       className="absolute -top-4 left-0 w-20 h-20"
                     />
                     <img
-                      src="/images/backgrounds/Vector 3.png"
+                      src="/images/backgrounds/Vector3.png"
                       alt="vector3"
                       className="absolute bottom-0 right-1 w-16 h-16"
                     />
@@ -128,12 +128,12 @@ export default function MiJurnalAbout() {
                       style={{ backgroundImage: `url(${imgStory})` }}
                     />
                     <img
-                      src="/images/backgrounds/Vector 3.png"
+                      src="/images/backgrounds/Vector3.png"
                       alt="vector3"
                       className="absolute -top-4 left-0 w-24 h-24"
                     />
                     <img
-                      src="/images/backgrounds/Vector 3.png"
+                      src="/images/backgrounds/Vector3.png"
                       alt="vector3"
                       className="absolute bottom-0 right-1 w-18 h-18"
                     />
