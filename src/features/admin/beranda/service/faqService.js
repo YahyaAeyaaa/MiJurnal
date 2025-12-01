@@ -25,7 +25,7 @@ export const getFaqById = async (id) => {
   return response.data?.data;
 };
 
-export const createFaq = async ({ 
+export const  createFaq = async ({ 
   title, 
   question, 
   answer, 
@@ -105,28 +105,25 @@ export const deleteFaq = async (id) => {
 
 // Save semua FAQ + CTA - backend hanya menerima satu FAQ per request
 // Jadi kita perlu mengirim multiple requests, satu per FAQ
-export const saveAllFaqsWithCta = async (faqs, { title, cta_title, cta_description } = {}) => {
+// title, cta_title, cta_description hanya dikirim jika belum ada (untuk create pertama kali)
+export const saveAllFaqsWithCta = async (faqs, { title, cta_title, cta_description, shouldIncludeTitleAndCta = false } = {}) => {
   const results = [];
 
   for (let i = 0; i < faqs.length; i++) {
     const faq = faqs[i];
     const isFirstFaq = i === 0;
 
-    // FAQ pertama kirim semua field (title dan CTA)
+    // FAQ pertama kirim semua field (title dan CTA) hanya jika shouldIncludeTitleAndCta = true
     // FAQ berikutnya hanya question dan answer
     const payload = {
       question: faq.question.trim(),
       answer: faq.answer.trim(),
     };
 
-    if (isFirstFaq && title) {
-      payload.title = title.trim();
-    }
-    if (isFirstFaq && cta_title) {
-      payload.cta_title = cta_title.trim();
-    }
-    if (isFirstFaq && cta_description) {
-      payload.cta_description = cta_description.trim();
+    if (isFirstFaq && shouldIncludeTitleAndCta) {
+      if (title) payload.title = title.trim();
+      if (cta_title) payload.cta_title = cta_title.trim();
+      if (cta_description) payload.cta_description = cta_description.trim();
     }
 
     try {

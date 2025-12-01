@@ -32,13 +32,17 @@ export default function useFaqs() {
       const faqs = await fetchFaqs();
       setFaqData(faqs);
 
-      // Extract section data dari FAQ pertama (karena semua FAQ dalam satu section punya title dan CTA yang sama)
+      // Extract section data dari FAQ yang punya title/cta (karena semua FAQ dalam satu section punya title dan CTA yang sama)
+      // Cari FAQ yang punya title/cta, jika tidak ada ambil dari FAQ pertama
       if (faqs && faqs.length > 0) {
-        const firstFaq = faqs[0];
+        const faqWithTitleOrCta = faqs.find(
+          (faq) => faq.title || faq.cta_title || faq.cta_description
+        ) || faqs[0];
+        
         setSectionData({
-          title: firstFaq.title || "",
-          cta_title: firstFaq.cta_title || "",
-          cta_description: firstFaq.cta_description || "",
+          title: faqWithTitleOrCta.title || "",
+          cta_title: faqWithTitleOrCta.cta_title || "",
+          cta_description: faqWithTitleOrCta.cta_description || "",
         });
       } else {
         // Jika tidak ada FAQ, reset sectionData ke kosong
@@ -274,9 +278,13 @@ export default function useFaqs() {
           (faq) => !String(faq.id).startsWith("temp-")
         );
 
-        // Jika ada FAQ yang sudah ada, update FAQ pertama dengan title dan CTA
+        // Cek apakah title/cta sudah ada (dari FAQ yang sudah ada atau dari sectionData)
+        const hasExistingTitleOrCta = existingFaqs.some(
+          (faq) => faq.title || faq.cta_title || faq.cta_description
+        ) || (sectionData.title || sectionData.cta_title || sectionData.cta_description);
+
+        // Jika ada FAQ yang sudah ada, update FAQ pertama dengan title dan CTA (jika ada perubahan)
         if (existingFaqs.length > 0) {
-          // Update FAQ pertama dengan title dan CTA
           const firstFaq = existingFaqs[0];
           await updateFaq(firstFaq.id, {
             title: title.trim(),
@@ -287,20 +295,25 @@ export default function useFaqs() {
           });
         }
 
-        // Create FAQ baru (FAQ pertama kirim title dan CTA, yang lain hanya question dan answer)
+        // Create FAQ baru
         if (newFaqs.length > 0) {
-          const isFirstTimeCreate = existingFaqs.length === 0;
+          // Jika belum ada title/cta sama sekali DAN tidak ada FAQ yang sudah ada,
+          // atau jika title/cta ada di sectionData tapi tidak ada FAQ yang sudah ada,
+          // kirim title dan CTA pada FAQ pertama yang baru dibuat
+          // Jika sudah ada FAQ yang sudah ada, hanya kirim question dan answer (title/cta sudah di-update di atas)
+          const shouldIncludeTitleAndCta = existingFaqs.length === 0;
           
-          await saveAllFaqsWithCta(
+          const createdFaqs = await saveAllFaqsWithCta(
             newFaqs.map((faq) => ({
               question: faq.question.trim(),
               answer: faq.answer.trim(),
             })),
-            isFirstTimeCreate ? {
+            shouldIncludeTitleAndCta ? {
               title: title.trim(),
               cta_title: cta_title?.trim() || "",
               cta_description: cta_description?.trim() || "",
-            } : undefined
+              shouldIncludeTitleAndCta: true,
+            } : { shouldIncludeTitleAndCta: false }
           );
         }
 
