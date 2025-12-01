@@ -21,7 +21,7 @@ const Tentang = () => {
         <h1 className="text-2xl font-bold text-gray-800 mb-2">
           Section Tentang, Cerita Kami & Pencapaian
         </h1>
-        <BreadCrumbs />
+        <BreadCrumbs manual={[{ label: "Description Section" }]} />
       </div>
 
       <form className="space-y-8">
