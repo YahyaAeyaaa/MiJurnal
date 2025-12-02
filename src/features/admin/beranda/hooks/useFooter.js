@@ -11,8 +11,7 @@ export function useFooter() {
     setLoading(true);
     try {
       const res = await api.get();
-     setFooter(res.data.data[0] || null);
-      console.log(footer)
+      setFooter(res.data.data[0] || null);
     } catch {
       Toasts("error", 3000, "Gagal", "Tidak dapat memuat data footer");
     } finally {

@@ -5,13 +5,18 @@ import journeyData from '../data/journeyData.json';
 import TeamCircles from '../components/TeamCircles';
 import CompanyLogo from '../components/CompanyLogo';
 import { FiTrendingUp } from "react-icons/fi";
+import { SECTION_IDS } from '../../../constants/sections';
+import { useHistory } from '../../admin/tentang/hostory/hooks/useHistory';
+import LoadingSpinner from '../../../components/LoadingSpinner';
+import HtmlText from '../../../utils/HtmlText';
 
 export default function MiJurnalAbout() {
+  const { history, loading: loadingHistory } = useHistory(SECTION_IDS.TENTANG_KAMI);
+  if (loadingHistory) return <LoadingSpinner />;
   return (
     <div className="min-h-screen">
       <main className="max-w-7xl mx-auto px-2 md:px-6 py-16">
 
-        {/* Section tentang kami */}
         <section className="mb-5">
           <div className="flex flex-row gap-2 md:gap-6 items-stretch">
             <div className="flex flex-col items-center gap-4 flex-shrink-0">
@@ -45,7 +50,6 @@ export default function MiJurnalAbout() {
           </div>
         </section>
 
-        {/* Cerita Kami Section */}
         <section>
           <div className="flex gap-4 md:gap-12 items-stretch">
             <div className="flex flex-col items-center gap-4 flex-shrink-0">
@@ -112,45 +116,54 @@ export default function MiJurnalAbout() {
                 <CompanyLogo />
               </div>
 
-              <div className="mt-20">
-                <p className="text-[24px] font-semibold mb-4">Perjalanan Kami...</p>
-                <img src="/svg/star.svg" alt="starr" className="mb-4" />
-                <div className="w-full">
-                  <div className="overflow-x-auto p-2">
-                    <div className="flex gap-4 w-max">
-                      {journeyData.map((journey) => (
-                        <JourneyCard
-                          key={journey.id}
-                          year={journey.year}
-                          description={journey.description}
-                        />
-                      ))}
-                    </div>
-                  </div>
+              {loadingHistory ? (
+                <div className="flex justify-center items-center py-20 w-full">
+                  <LoadingSpinner />
                 </div>
+              ) : (
+                <div className="mt-20">
+                  <p className="text-[24px] font-semibold mb-4">{history?.history_title}</p>
+                  <img src="/svg/star.svg" alt="starr" className="mb-4" />
 
-                <div className="flex flex-col lg:flex-row items-center gap-10 mt-20 w-full mb-20">
-                  <p className="text-[18px] sm:text-[20px] md:text-[22px] lg:text-[24px] font-medium max-w-[620px] text-center lg:text-left leading-relaxed">
-                    Semua upaya ini membantu MiJurnal meraih kepercayaan tinggi dari guru dan siswa, dengan tingkat kepuasan pengguna yang terus meningkat serta hubungan yang terjaga dalam jangka panjang.
-                  </p>
-                  <div className="flex items-end gap-6">
-                    <div className="w-[120px] h-[120px] sm:w-[150px] sm:h-[150px] md:w-[180px] md:h-[180px] rounded-full border-[3px] md:border-[4px] border-orange-600 flex items-center justify-center">
-                      <span className="text-3xl sm:text-4xl md:text-5xl font-bold text-primary-orange">
-                        93%
-                      </span>
+                  <div className="w-full">
+                    <div className="overflow-x-auto p-2">
+                      <div className="flex gap-4 w-max">
+                        {journeyData.map((journey) => (
+                          <JourneyCard
+                            key={journey.id}
+                            year={journey.year}
+                            description={journey.description}
+                          />
+                        ))}
+                      </div>
                     </div>
-                    <div className="flex flex-col items-center justify-end gap-2">
-                      <FiTrendingUp className="w-10 h-10 sm:w-12 sm:h-12 md:w-30 md:h-30 text-[#C73A2F]" strokeWidth={2.2} />
-                      <div className="h-[3px] w-10 sm:w-12 md:w-20 bg-red-300 rounded-full"></div>
+                  </div>
+
+                  <div className="flex flex-col lg:flex-row items-center gap-10 mt-20 w-full mb-20">
+                    <p className="text-[18px] sm:text-[20px] md:text-[22px] lg:text-[24px] font-medium max-w-[620px] text-center lg:text-left leading-relaxed">
+                      {history?.presentation_description}
+                    </p>
+
+                    <div className="flex items-end gap-6">
+                      <div className="w-[120px] h-[120px] sm:w-[150px] sm:h-[150px] md:w-[180px] md:h-[180px] rounded-full border-[3px] md:border-[4px] border-orange-600 flex items-center justify-center">
+                        <span className="text-3xl sm:text-4xl md:text-5xl font-bold text-primary-orange">
+                          {history?.presentation_value}%
+                        </span>
+                      </div>
+
+                      <div className="flex flex-col items-center justify-end gap-2">
+                        <FiTrendingUp className="w-10 h-10 sm:w-12 sm:h-12 md:w-30 md:h-30 text-[#C73A2F]" strokeWidth={2.2} />
+                        <div className="h-[3px] w-10 sm:w-12 md:w-20 bg-red-300 rounded-full"></div>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
+              )}
+
             </div>
           </div>
         </section>
 
-        {/* CTA Section */}
         <section className="overflow-x-hidden px-3">
           <div className="bg-gradient-to-bl from-[#CA2323] to-[#E45E14] rounded-3xl w-full max-w-[1345px] mx-auto px-5 md:pl-3.5">
             <div className="flex gap-6 md:gap-10">
@@ -162,12 +175,11 @@ export default function MiJurnalAbout() {
               </div>
               <div className="flex-1 text-white mt-3 px-4 py-8">
                 <div className="mb-6 space-y-6">
-                  <h2 className="text-[22px] sm:text-[26px] md:text-[40px] font-medium leading-snug">
-                    Kini, MiJurnal berkomitmen untuk terus mendukung guru dan siswa dalam menciptakan pembelajaran yang lebih teratur dan bermakna.
-                  </h2>
-                  <p className="text-white/90 leading-relaxed text-[14px] sm:text-[16px] md:text-[20px]">
-                    Komitmen kami untuk mendukung dunia pendidikan semakin kuat. MiJurnal hadir sebagai solusi digital yang terus berkembang, menghadirkan inovasi untuk membantu guru dalam mencatat, mengelola, dan merencanakan pembelajaran, sekaligus memudahkan siswa dalam belajar lebih teratur. Dengan tujuan menciptakan pengalaman belajar mengajar yang efektif, terarah, dan bermakna, kami percaya MiJurnal dapat menjadi mitra terbaik dalam membangun generasi unggul di masa depan.
-                  </p>
+                  <HtmlText
+                    html={history?.commitment_long_description}
+                    className="text-white/90 leading-relaxed"
+                    limit={null}
+                  />
                 </div>
                 <div className="flex justify-center mt-6">
                   <img
@@ -178,7 +190,7 @@ export default function MiJurnalAbout() {
                 </div>
                 <div className="w-full max-w-[800px] mx-auto mt-8 px-2">
                   <p className="text-center font-bold text-[20px] sm:text-[28px] md:text-[42px] lg:text-[60px] leading-tight">
-                    Ayo bersama wujudkan perjalanan belajar mengajar yang lebih teratur
+                  {history?.commitment_short_description}
                   </p>
                 </div>
                 <div className="flex justify-center mt-6 sm:mt-8">

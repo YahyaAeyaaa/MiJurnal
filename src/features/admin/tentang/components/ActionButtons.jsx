@@ -12,7 +12,7 @@ const ActionButtons = ({ onCancel, onSave, cancelText = "Kembali", saveText = "S
                 {cancelText}
             </Button>
             <Button
-                type="submit"
+                type="button"
                 className={BUTTON_STYLES.SAVE}
                 onClick={onSave}
             >
