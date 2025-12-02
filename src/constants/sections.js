@@ -1,5 +1,6 @@
 export const SECTION_IDS = {
   LANDING_PAGE: "a0693a70-bff2-44eb-94de-0dd6e8f970b5",
   JURNAL_MENGAJAR: "a06e1872-e2af-429f-90d8-974c79a967bf",
-  JURNAL_SISWA: "a06e65ec-d6b0-4945-bca4-943b4ab489b3",
+  JURNAL_SISWA: "a06e65ec-d6b0-4945-bca4-943b4ab489b3", 
+  FAQ: "a07c1027-4204-4d76-ba59-3aba3be74659"
 };
