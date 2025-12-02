@@ -34,7 +34,7 @@ const RichTextEditor = ({
     'font', 'size',
     'bold', 'italic', 'underline', 'strike',
     'color', 'background',
-    'list', 'ordered',
+    'list',
     'align',
     'link', 'image',
     'script'

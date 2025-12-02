@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import BreadCrumbs from "../../../../components/common/BreadCrumbs";
 import FormSectionWrapper from "../../../../components/FormSectionWrapper";
 import { Icon } from "@iconify/react";
@@ -9,42 +9,69 @@ import TagInput from "../../../../components/common/TagInput";
 import RichTextEditor from "../../../../components/common/RichTextEditor";
 import Button from "../../../../components/common/Button";
 import { useNavigate, useParams } from "react-router-dom";
-import news from "../data/newsData.json";
 import { FaCheckSquare } from "react-icons/fa";
 import { IoSquareOutline } from "react-icons/io5";
+import { useNewsDetail } from "../hooks/useNewsDetail";
+import { updateNews } from "../services/newsService";
+import { Toasts } from "../../../../utils/Toast";
+import { useNewsCategories } from "../hooks/useNewsCategories";
+import LoadingSpinner from "../../../../components/LoadingSpinner";
+
+const formatHashtags = (tags = []) =>
+  tags
+    .map((tag) => `#${tag.replace(/^#/, "")}`)
+    .join(" ")
+    .trim();
 
 const NewsEdit = () => {
   const navigate = useNavigate();
   const { id } = useParams();
+  const { data: newsDetail, isLoading } = useNewsDetail(id);
 
-  const existingNews = news.find((item) => item.id === parseInt(id));
+  const [formData, setFormData] = useState({
+    title: "",
+    content: "",
+    category_id: "",
+    tags: [],
+    is_published: true,
+  });
+  const [thumbnailFile, setThumbnailFile] = useState(null);
+  const [thumbnailPreview, setThumbnailPreview] = useState(null);
+  const [removeThumbnail, setRemoveThumbnail] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const {
+    options: categoryOptions,
+    isLoading: isCategoriesLoading,
+    error: categoryError,
+  } = useNewsCategories();
 
-  const [formData, setFormData] = useState(
-    existingNews || {
-      title: "",
-      description: "",
-      kategori: "",
-      image: null,
-      tags: [],
+  useEffect(() => {
+    if (newsDetail) {
+      setFormData({
+        title: newsDetail.title || "",
+        content: newsDetail.content || "",
+        category_id: newsDetail.category_id || "",
+        tags: newsDetail.tagsArray || [],
+        is_published: Boolean(newsDetail.is_published),
+      });
+      setThumbnailPreview(newsDetail.thumbnail_url || null);
+      setThumbnailFile(null);
+      setRemoveThumbnail(false);
     }
-  );
+  }, [newsDetail]);
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
-    if (file) {
-      const imageURL = URL.createObjectURL(file);
-      setFormData((prev) => ({
-        ...prev,
-        image: imageURL,
-      }));
-    }
+    if (!file) return;
+    setThumbnailFile(file);
+    setThumbnailPreview(URL.createObjectURL(file));
+    setRemoveThumbnail(false);
   };
 
   const handleClearImage = () => {
-    setFormData((prev) => ({
-      ...prev,
-      image: null,
-    }));
+    setThumbnailFile(null);
+    setThumbnailPreview(null);
+    setRemoveThumbnail(true);
   };
 
   const handleChange = (e) => {
@@ -55,13 +82,6 @@ const NewsEdit = () => {
     }));
   };
 
-  const handleCategoryChange = (e) => {
-    setFormData((prev) => ({
-      ...prev,
-      kategori: e.target.value,
-    }));
-  };
-
   const handleTagsChange = (tags) => {
     setFormData((prev) => ({
       ...prev,
@@ -69,15 +89,45 @@ const NewsEdit = () => {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    navigate(-1);
+    setIsSubmitting(true);
+
+    try {
+      await updateNews(id, {
+        title: formData.title,
+        category_id: formData.category_id,
+        content: formData.content,
+        hashtags: formatHashtags(formData.tags),
+        is_published: formData.is_published,
+        thumbnail: thumbnailFile,
+        removeThumbnail,
+      });
+
+      Toasts("success", 3000, "Berhasil", "Berita berhasil diperbarui.");
+      navigate(-1);
+    } catch (error) {
+      const message =
+        error.response?.data?.message || "Gagal memperbarui berita.";
+      Toasts("error", 3000, "Gagal", message);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  if (!existingNews)
+  if (isLoading) {
+    return (
+      <div className="py-20">
+        <LoadingSpinner text="Memuat data berita..." />
+      </div>
+    );
+  }
+
+  if (!newsDetail) {
     return (
       <p className="text-gray-500 text-center mt-10">Berita tidak ditemukan.</p>
     );
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -113,14 +163,15 @@ const NewsEdit = () => {
                 />
               </svg>
 
-              {formData.image ? (
+              {thumbnailPreview ? (
                 <>
                   <img
-                    src={formData.image}
+                    src={thumbnailPreview}
                     alt="preview"
                     className="w-full h-full object-cover rounded-lg"
                   />
                   <button
+                    type="button"
                     onClick={handleClearImage}
                     className="absolute -top-2 -right-2 bg-[#DE1B1B] text-white rounded-full p-1.5 z-10 transform transition-transform hover:scale-110"
                   >
@@ -154,14 +205,21 @@ const NewsEdit = () => {
             </div>
           </div>
 
+          {categoryError && (
+            <p className="text-red-500 text-sm mb-4">{categoryError}</p>
+          )}
+
           <SelectField
             label="Kategori Berita"
             required
-            name="kategori"
-            value={formData.kategori}
-            onChange={handleCategoryChange}
+            name="category_id"
+            value={formData.category_id}
+            onChange={handleChange}
             options={categoryOptions}
-            placeholder="Pilih Kategori"
+            placeholder={
+              isCategoriesLoading ? "Memuat kategori..." : "Pilih Kategori"
+            }
+            disabled={isCategoriesLoading}
           />
 
           <InputField
@@ -183,8 +241,11 @@ const NewsEdit = () => {
 
           <RichTextEditor
             label="Deskripsi / Isi Berita"
-            name="description"
-            value={formData.description}
+            name="content"
+            value={formData.content}
+            onChange={(event) =>
+              setFormData((prev) => ({ ...prev, content: event.target.value }))
+            }
             placeholder="Masukkan deskripsi berita Anda di sini"
             required
             height="400px"
@@ -195,17 +256,20 @@ const NewsEdit = () => {
           <label className="flex items-center gap-2 cursor-pointer select-none inter text-[13px] text-[#8B8B8B80] font-medium">
             <input
               type="checkbox"
-              checked={formData.publish}
-              onChange={(e) =>
-                setFormData((prev) => ({ ...prev, publish: !prev.publish }))
+              checked={!formData.is_published}
+              onChange={() =>
+                setFormData((prev) => ({
+                  ...prev,
+                  is_published: !prev.is_published,
+                }))
               }
               className="hidden"
             />
             <span className="text-xl">
-              {formData.publish ? (
-                <IoSquareOutline className="text-[#D2D2D2]" />
-              ) : (
+              {!formData.is_published ? (
                 <FaCheckSquare className="text-primary-red" />
+              ) : (
+                <IoSquareOutline className="text-[#D2D2D2]" />
               )}
             </span>
             Jangan Publikasikan Berita Saya
@@ -213,15 +277,18 @@ const NewsEdit = () => {
 
           <div className="flex gap-3 self-end sm:self-auto">
             <Button
+              type="button"
               onClick={() => navigate(-1)}
               className="bg-[#8B8B8B] text-[13px] font-bold rounded-lg hover:bg-gray-500 text-white"
             >
               Batal
             </Button>
             <Button
-              className="bg-[#AA494E] text-[13px] font-bold rounded-lg hover:bg-[#B21E1E] text-white"
+              type="submit"
+              disabled={isSubmitting}
+              className="bg-[#AA494E] text-[13px] font-bold rounded-lg hover:bg-[#B21E1E] text-white disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              Simpan
+              {isSubmitting ? "Menyimpan..." : "Simpan"}
             </Button>
           </div>
         </div>
