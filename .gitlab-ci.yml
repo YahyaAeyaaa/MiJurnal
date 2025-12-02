@@ -45,8 +45,8 @@ build_dev:
       apk add --no-cache curl
       curl -v https://$REGISTRY_URL/v2/
       echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $REGISTRY_URL
-      docker build --network host -t $IMAGE_NAME-$APP_NAME:$TAG .
-      docker push $IMAGE_NAME-$APP_NAME:$TAG
+      docker build --network host -t $IMAGE_NAME:$TAG .
+      docker push $IMAGE_NAME:$TAG
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
 
@@ -92,11 +92,11 @@ deploy_dev:
       docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $REGISTRY_URL &&
       docker stop $APP_NAME || true &&
       docker rm $APP_NAME || true &&
-      docker pull $IMAGE_NAME-$APP_NAME:$TAG &&
+      docker pull $IMAGE_NAME:$TAG &&
       docker run -d --name $APP_NAME \
         --env-file $DEPLOY_DIR/.env \
         -v $DEPLOY_DIR/nginx:/etc/nginx/conf.d \
         -p $PORT:80 \
-        $IMAGE_NAME-$APP_NAME:$TAG
+        $IMAGE_NAME:$TAG
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'

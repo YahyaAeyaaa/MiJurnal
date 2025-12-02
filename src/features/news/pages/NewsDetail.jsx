@@ -1,22 +1,38 @@
 import React from "react";
 import { useParams } from "react-router-dom";
-import newsData from "../data/newsData.json"; 
 import { IoEyeSharp } from "react-icons/io5";
 import { FaCalendar, FaArrowLeft, FaArrowRight } from "react-icons/fa6";
 import HtmlText from "../../../utils/HtmlText";
 import Button from "../../../components/common/Button";
 import RelatedNews from "../components/RelatedNews";
+import { usePublicNewsDetail } from "../hooks/usePublicNewsDetail";
+import LoadingSpinner from "../../../components/LoadingSpinner";
 
 export default function NewsDetail() {
   const { slug } = useParams();
+  const { data: news, isLoading, error } = usePublicNewsDetail(slug);
 
-  const news = newsData.find((item) => item.slug === slug);
+  if (isLoading) {
+    return (
+      <div className="py-20">
+        <LoadingSpinner text="Memuat detail berita..." />
+      </div>
+    );
+  }
+
+  if (error || !news) {
+    return (
+      <div className="py-20 text-center text-gray-500">
+        {error || "Berita tidak ditemukan."}
+      </div>
+    );
+  }
 
   return (
     <section className="container mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-5 gap-10 max-w-7xl">
       <div className="md:col-span-3">
         <img
-          src={news.image}
+          src={news.thumbnail_url}
           alt={news.title}
           className="w-full rounded-[10px] mb-6 object-cover min-h-[415px]"
         />
@@ -26,7 +42,7 @@ export default function NewsDetail() {
             Oleh <span className="text-black">{news.author}</span>
           </span>
           <span className="flex items-center gap-1">
-            <FaCalendar /> {news.date}
+            <FaCalendar /> {news.dateFormatted}
           </span>
           <span className="flex items-center gap-1 normal-case">
             <IoEyeSharp /> DILIHAT: {news.views}x
@@ -37,16 +53,18 @@ export default function NewsDetail() {
           {news.title}
         </h1>
 
-        <div className="flex gap-2 flex-wrap my-2 mb-4">
-          {news.tags.map((tag, i) => (
-            <span key={i} className="text-sm md:text-lg text-primary-red">
-              #{tag}
-            </span>
-          ))}
-        </div>
+        {news.tagsArray?.length > 0 && (
+          <div className="flex gap-2 flex-wrap my-2 mb-4">
+            {news.tagsArray.map((tag, i) => (
+              <span key={i} className="text-sm md:text-lg text-primary-red">
+                #{tag}
+              </span>
+            ))}
+          </div>
+        )}
 
         <HtmlText
-          html={news.description}
+          html={news.content}
           className="text-black text-base md:text-lg leading-normal space-y-4"
         />
 

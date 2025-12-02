@@ -1,7 +1,7 @@
 import Button from "../../../../components/common/Button";
 import { BUTTON_STYLES } from '../constants/tentangConstants';
 
-const ActionButtons = ({ onCancel, onSave, cancelText = "Kembali", saveText = "Simpan" }) => {
+const ActionButtons = ({ onCancel, onSave, loading, cancelText = "Kembali", saveText = "Simpan" }) => {
     return (
         <div className="flex justify-end gap-3">
             <Button
@@ -15,8 +15,9 @@ const ActionButtons = ({ onCancel, onSave, cancelText = "Kembali", saveText = "S
                 type="button"
                 className={BUTTON_STYLES.SAVE}
                 onClick={onSave}
+                disabled={loading}
             >
-                {saveText}
+                {loading ? "Menyimpan..." : saveText}
             </Button>
         </div>
     );
