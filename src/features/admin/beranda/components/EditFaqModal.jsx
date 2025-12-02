@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import ModalWrapper from "../../../../components/ModalWrapper";
 import TextareaField from "../../../../components/common/TextareaField";
 import InputField from "../../../../components/common/InputField";
+import { Toasts } from "../../../../utils/Toast";
 
 export default function EditFaqModal({
   isOpen,
@@ -42,7 +43,12 @@ export default function EditFaqModal({
   const handleUpdate = async () => {
     if (isSubmitting) return;
     const { title, question, answer, cta_title, cta_description } = formData;
-    if (!question.trim() || !answer.trim()) return;
+
+    if (!question.trim() || !answer.trim()) {
+      Toasts("error", 3000, "Gagal", "Pertanyaan dan jawaban wajib diisi.");
+      return;
+    }
+
     const isSuccess = await onUpdate?.({
       ...faq,
       title,
