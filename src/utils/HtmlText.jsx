@@ -1,9 +1,11 @@
-const HtmlText = ({ 
-  html = "", 
-  limit, 
-  className = "", 
-  style = {} 
-}) => {
+const HtmlText = (props = {}) => {
+  const { 
+    html = "", 
+    limit, 
+    className = "", 
+    style = {} 
+  } = props;
+
   let content = html;
 
   if (limit && content.length > limit) {

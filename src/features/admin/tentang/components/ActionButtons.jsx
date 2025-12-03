@@ -12,7 +12,7 @@ const ActionButtons = ({ onCancel, onSave, loading, cancelText = "Kembali", save
                 {cancelText}
             </Button>
             <Button
-                type="submit"
+                type="button"
                 className={BUTTON_STYLES.SAVE}
                 onClick={onSave}
                 disabled={loading}

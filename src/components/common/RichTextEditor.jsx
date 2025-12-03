@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import ReactQuill from 'react-quill-new';
 import 'quill/dist/quill.snow.css';
 import clsx from 'clsx';
+import { IoAlertCircleOutline } from 'react-icons/io5';
 
 const RichTextEditor = ({
   label,
@@ -82,7 +83,7 @@ const RichTextEditor = ({
 
       {error && (
         <p className="text-red-500 text-xs flex items-center gap-1 mt-1">
-          {error}
+         <IoAlertCircleOutline /> {error}
         </p>
       )}
     </div>
