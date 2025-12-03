@@ -1,16 +1,20 @@
 import { useState } from "react";
 import { useHeroApi } from "../api/apiHero";
-import { heroSchema } from "../schemas/heroSchemas";
+import { heroSchemaLanding, heroSchemaBerita } from "../schemas/heroSchemas";
 import { Toasts } from "../../../../utils/Toast";
+import { SECTION_IDS } from "../../../../constants/sections";
 
 export function useHeroForm(initialData = {}, heroId = null, sectionId) {
   const api = useHeroApi(sectionId);
   const [formData, setFormData] = useState(initialData);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
+  const schema = sectionId === SECTION_IDS.LANDING_PAGE
+  ? heroSchemaLanding
+  : heroSchemaBerita;
 
   const validate = () => {
-    const result = heroSchema.safeParse(formData);
+    const result = schema.safeParse(formData);
     if (!result.success) {
       const newErr = {};
       result.error.issues.forEach((e) => {

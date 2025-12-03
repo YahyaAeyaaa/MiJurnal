@@ -91,7 +91,7 @@ export default function HeroEditModal({ isOpen, onClose, hero, onUpdate, section
         />
 
         <InputField
-          label="Tautan Tombol (CTA)"
+          label="Link Tombol Call-to-Action (CTA)"
           name="button_link"
           value={formData.button_link || ""}
           onChange={handleChange}
