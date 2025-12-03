@@ -4,8 +4,11 @@ export function validateAppForm(formData, options = {}) {
     const { requireImage = true } = options;
     const errors = {};
 
-    if (requireImage && !formData.image) {
-        errors.image = "Gambar aplikasi harus diisi";
+    if (requireImage) {
+        // Cek apakah image adalah File object, string (URL), atau null/undefined
+        if (!formData.image || (typeof formData.image === 'string' && formData.image.trim() === '')) {
+            errors.image = "Gambar aplikasi harus diisi";
+        }
     }
 
     if (!formData.name || !formData.name.trim()) {

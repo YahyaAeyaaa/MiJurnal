@@ -7,13 +7,28 @@ import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useApplications } from "../../features/applications/hooks/useApplications";
+import { highlightJurnal } from "../../utils/highlightMiJurnal";
 
 const Navbar = () => {
   const [openDropdown, setOpenDropdown] = useState(false);
   const location = useLocation();
+  const { applications, isLoading } = useApplications();
+  
   useEffect(() => {
     setOpenDropdown(false);
   }, [location]);
+
+  // Transform API applications to navbar format
+  // Gunakan lead_in_text sebagai label utama di navbar (bukan name),
+  // supaya teks yang tampil lebih marketing/description friendly.
+  const applicationItems = applications.map((app) => ({
+    id: app.id,
+    label: app.lead_in_text || app.name,
+    route: `/aplikasi/${app.slug}`,
+    description: app.description || app.lead_in_text || "",
+    image: "/logo.png", // Image default, tidak dari API
+  }));
 
   return (
     <nav className="w-full bg-white sticky top-0 z-[1000] relative">
@@ -26,6 +41,8 @@ const Navbar = () => {
           <NavbarDesktop
             openDropdown={openDropdown}
             setOpenDropdown={setOpenDropdown}
+            applications={applicationItems}
+            isLoading={isLoading}
           />
         </div>
 
@@ -40,7 +57,10 @@ const Navbar = () => {
           </div>
 
           <div className="md:hidden ml-3">
-            <NavbarDrawer />
+            <NavbarDrawer 
+              applications={applicationItems}
+              isLoading={isLoading}
+            />
           </div>
         </div>
       </div>
@@ -73,40 +93,51 @@ const Navbar = () => {
                   />
                 </div>
 
-                <div className="flex flex-col p-8 min-h-[300px] gap-2 flex-1">
-                  <div className="grid grid-cols-3 gap-6">
-                    {MENU_ITEMS.find((i) => i.id === "aplikasi").submenu
-                      .filter((item) => !item.isButton)
-                      .map((item) => (
-                        <Link
-                          key={item.id}
-                          to={item.route}
-                          className="hover:bg-[#FFEAEB] p-4 rounded-lg cursor-pointer"
-                        >
-                          <img
-                            src={item.image}
-                            alt={item.label}
-                            className="h-8 w-auto object-contain mb-4"
-                          />
-                          <p className="inter text-black">{item.description}</p>
-                        </Link>
-                      ))}
-                  </div>
+                <div className="flex flex-col p-8 min-h-[300px] gap-2 flex-1 min-w-0">
+                  {isLoading ? (
+                    <div className="flex items-center justify-center py-8">
+                      <p className="text-gray-500">Memuat aplikasi...</p>
+                    </div>
+                  ) : applicationItems.length > 0 ? (
+                    <>
+                      <div className="w-full overflow-x-auto overflow-y-hidden pb-2 -mx-2 px-2" style={{ WebkitOverflowScrolling: 'touch' }}>
+                        <div className="flex gap-4" style={{ display: 'inline-flex', flexWrap: 'nowrap', width: 'max-content' }}>
+                          {applicationItems.map((item) => (
+                            <Link
+                              key={item.id}
+                              to={item.route}
+                              className="hover:bg-[#FFEAEB] p-4 rounded-lg cursor-pointer flex flex-col gap-3 flex-shrink-0"
+                              style={{ minWidth: '280px', maxWidth: '280px' }}
+                            >
+                              <div className="flex items-center gap-4">
+                                <img
+                                  src={item.image}
+                                  alt={item.label}
+                                  className="h-12 w-12 object-contain flex-shrink-0"
+                                />
+                                <p className="inter text-black font-bold whitespace-nowrap text-xl">{highlightJurnal(item.label)}</p>
+                              </div>
+                              <p className="inter text-[#000000] text-base line-clamp-2" style={{ fontSize: '20px' }}>{item.description}</p>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
 
-                  <div className="mt-auto flex justify-end">
-                    {MENU_ITEMS.find((i) => i.id === "aplikasi").submenu
-                      .filter((item) => item.isButton)
-                      .map((item) => (
+                      <div className="mt-auto flex justify-end">
                         <Link
-                          key={item.id}
-                          to={item.route}
+                          to="/aplikasi"
                           className="px-5 py-2 text-xs border border-primary-red text-primary-red rounded-lg hover:bg-primary-red hover:text-white transition-colors flex items-center gap-2"
                         >
-                          <span>{item.label}</span>
+                          <span>Lihat Semua Aplikasi</span>
                           <ArrowRight className="w-3 h-3" />
                         </Link>
-                      ))}
-                  </div>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex items-center justify-center py-8">
+                      <p className="text-gray-500">Tidak ada aplikasi tersedia</p>
+                    </div>
+                  )}
                 </div>
               </div>
             </motion.div>

@@ -18,19 +18,33 @@ const EditAppModal = ({ isOpen, onClose, onSave, appData }) => {
     });
 
     const [errors, setErrors] = useState({});
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     // Populate form when appData changes
     useEffect(() => {
         if (appData && isOpen) {
-            // Parse color from "color1 ~ color2" format
-            const colorParts = appData.color ? appData.color.split(" ~ ") : ["", ""];
+            // Parse color from text_color (untuk edit, warna hanya satu)
+            // Atau dari format "color1 ~ color2" jika ada
+            let color1 = "";
+            let color2 = "";
+            
+            if (appData.textColor) {
+                // Jika ada textColor, gunakan sebagai color1
+                color1 = appData.textColor;
+                color2 = appData.textColor; // Default sama dengan color1
+            } else if (appData.color) {
+                // Jika ada format "color1 ~ color2"
+                const colorParts = appData.color.split(" ~ ");
+                color1 = colorParts[0] || "";
+                color2 = colorParts[1] || colorParts[0] || "";
+            }
             
             setFormData({
-                image: appData.image || null,
+                image: appData.image || null, // Bisa berupa URL string atau File
                 name: appData.name || "",
                 description: appData.description || "",
-                color1: colorParts[0] || "",
-                color2: colorParts[1] || ""
+                color1: color1,
+                color2: color2
             });
         }
     }, [appData, isOpen]);
@@ -67,13 +81,34 @@ const EditAppModal = ({ isOpen, onClose, onSave, appData }) => {
     };
 
     const handleFileChange = (e) => {
-        const file = e.target.files[0];
+        // FileInput mengirim event custom dengan format { target: { name, value, error } }
+        // Bukan event asli dari input file
+        let file = null;
+        
+        // Cek apakah ini event asli dari input file atau event custom dari FileInput
+        if (e.target?.files && e.target.files.length > 0) {
+            // Event asli dari input file
+            file = e.target.files[0];
+        } else if (e.target?.value !== undefined) {
+            // Event custom dari FileInput (value bisa berupa File object atau null)
+            file = e.target.value;
+        }
+        
+        const error = e.target?.error;
+        
         setFormData(prev => ({
             ...prev,
             image: file
         }));
         
-        if (errors.image) {
+        // Handle error dari FileInput
+        if (error) {
+            setErrors(prev => ({
+                ...prev,
+                image: error
+            }));
+        } else if (errors.image && file) {
+            // Clear error jika file berhasil dipilih
             setErrors(prev => ({
                 ...prev,
                 image: ""
@@ -87,9 +122,9 @@ const EditAppModal = ({ isOpen, onClose, onSave, appData }) => {
         description: formData.description,
         color1: formData.color1,
         color2: formData.color2,
-    }, { requireImage: true });
+    }, { requireImage: false }); // Untuk edit, image tidak wajib jika sudah ada
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         
         const newErrors = validateForm();
@@ -105,18 +140,28 @@ const EditAppModal = ({ isOpen, onClose, onSave, appData }) => {
             color: `${formData.color1} ~ ${formData.color2}`,
         };
         
-        onSave(updatedAppData);
+        setIsSubmitting(true);
         
-        // Reset form
-        setFormData({
-            image: null,
-            name: "",
-            description: "",
-            color1: "",
-            color2: ""
-        });
-        setErrors({});
-        onClose();
+        // Panggil onSave (bisa async)
+        try {
+            await onSave(updatedAppData);
+            
+            // Reset form hanya jika onSave berhasil
+            setFormData({
+                image: null,
+                name: "",
+                description: "",
+                color1: "",
+                color2: ""
+            });
+            setErrors({});
+            onClose();
+        } catch (error) {
+            // Error sudah dihandle di parent component
+            console.error('Error in handleSubmit:', error);
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     const handleClose = () => {
@@ -240,9 +285,10 @@ const EditAppModal = ({ isOpen, onClose, onSave, appData }) => {
                         </Button>
                         <Button
                             type="submit"
-                            className="bg-[#AA494E] text-white px-6 py-2 rounded-lg hover:bg-[#B01E1E] transition-colors"
+                            disabled={isSubmitting}
+                            className="bg-[#AA494E] text-white px-6 py-2 rounded-lg hover:bg-[#B01E1E] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            Simpan Perubahan
+                            {isSubmitting ? 'Menyimpan...' : 'Simpan Perubahan'}
                         </Button>
                     </div>
                 </form>

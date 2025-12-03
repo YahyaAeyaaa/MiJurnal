@@ -32,23 +32,23 @@ const FeatureCard = ({
   const IconComponent = circleIcon && LucideIcons[circleIcon] ? LucideIcons[circleIcon] : null;
 
   // Animation variants
-    // Menggunakan animasi dari file terpisah
-    const containerVariants = featureCardAnimations.container;
-    const imageVariants = reverse ? featureCardAnimations.imageReverse : featureCardAnimations.image;
-    const textVariants = reverse ? featureCardAnimations.textReverse : featureCardAnimations.text;
+  // Menggunakan animasi dari file terpisah
+  const containerVariants = featureCardAnimations.container;
+  const imageVariants = reverse ? featureCardAnimations.imageReverse : featureCardAnimations.image;
+  const textVariants = reverse ? featureCardAnimations.textReverse : featureCardAnimations.text;
 
   return (
-    <motion.div 
-      className={`w-full md:min-h-[75vh] bg-white p-4 sm:p-5 md:p-6 lg:p-8 flex flex-col md:flex-row items-center md:items-start justify-between overflow-hidden ${reverse ? "md:flex-row-reverse" : ""}`}
+      <motion.div 
+        className={`w-full md:min-h-[60vh] bg-white px-4 sm:px-5 md:px-6 lg:px-8 py-6 sm:py-6 md:py-6 lg:py-8 flex flex-col md:flex-row items-center md:items-start justify-between overflow-hidden ${reverse ? "md:flex-row-reverse" : ""}`}
       variants={containerVariants}
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, amount: 0.3 }}
     >
       
-      {/* Left Section - Circle & Phone Mockup */}
+      {/* Left Section - Circle & Phone Mockup (Component 1) */}
       <motion.div 
-        className="relative hidden w-full max-w-xs sm:max-w-sm md:w-96 md:h-96 h-64 sm:h-80 md:h-96 -mt-2 sm:mt-0 md:mb-0 md:flex items-center justify-center mx-auto md:mx-0 order-2 md:order-none"
+        className={`relative hidden w-full max-w-xs sm:max-w-sm md:w-96 md:h-96 h-64 sm:h-80 md:h-96 -mt-2 sm:mt-0 md:mb-0 md:flex items-center justify-center mx-auto md:mx-0 ${reverse ? 'order-2' : 'order-1'} md:order-none`}
         variants={imageVariants}
       >
         {/* Background Circle - warna dari backend */}
@@ -102,9 +102,9 @@ const FeatureCard = ({
         </div>
       </motion.div>
 
-      {/* Right Section - Text Content */}
+      {/* Right Section - Text Content (Component 2) */}
       <motion.div 
-        className={`flex items-start justify-start gap-2 sm:gap-3 md:gap-1.5 lg:gap-3 w-full md:w-1/2 order-1 md:order-none ${reverse ? 'flex-row-reverse md:text-right' : ''}`}
+        className={`flex items-start justify-start gap-2 sm:gap-3 md:gap-1.5 lg:gap-3 w-full md:w-1/2 ${reverse ? 'order-1' : 'order-2'} md:order-none`}
         variants={textVariants}
       >
         {/* Icon & Line */}
@@ -163,6 +163,7 @@ const FeatureCard = ({
           
         </div>
       </motion.div>
+
     </motion.div>
   );
 };
