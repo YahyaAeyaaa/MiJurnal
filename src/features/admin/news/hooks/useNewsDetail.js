@@ -4,11 +4,19 @@ import { getImageUrl } from "../../../../utils/image";
 
 const parseHashtags = (hashtags) => {
   if (!hashtags) return [];
-  return hashtags
+
+  // kalau array → langsung bersihin & return
+  if (Array.isArray(hashtags)) {
+    return hashtags.map(tag => tag.replace(/^#/, "").trim()).filter(Boolean);
+  }
+
+  // fallback: kalau string lama
+  return String(hashtags)
     .split(/\s+/)
-    .map((tag) => tag.trim())
+    .map(tag => tag.replace(/^#/, "").trim())
     .filter(Boolean);
 };
+
 
 export const useNewsDetail = (id) => {
   const [data, setData] = useState(null);

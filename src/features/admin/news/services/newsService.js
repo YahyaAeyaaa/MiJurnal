@@ -65,7 +65,11 @@ const buildNewsFormData = (payload) => {
 
   formData.append("title", payload.title || "");
   formData.append("category_id", payload.category_id || "");
-  formData.append("hashtags", payload.hashtags || "");
+  if (Array.isArray(payload.hashtags)) {
+    payload.hashtags.forEach((tag) => {
+      formData.append("hashtags[]", tag);
+    });
+  }
   formData.append("content", payload.content || "");
   formData.append("is_published", payload.is_published ? 1 : 0);
 
