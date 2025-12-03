@@ -6,7 +6,17 @@ import LoadingSpinner from '../LoadingSpinner';
 
 const Footer = () => {
   const { footer, loading: loadingFooter } = useFooter();
-  if (loadingFooter || !footer) return <LoadingSpinner />;
+
+  if (loadingFooter) return <LoadingSpinner />;
+
+  if (!footer) {
+    return (
+      <div className="p-16 text-center text-gray-500">
+        <p>Footer belum diatur.</p>
+      </div>
+    );
+  }
+
   return (
     <div className='p-16'>
       <FooterHeader footer={footer} />
@@ -17,7 +27,7 @@ const Footer = () => {
         <p>MiJurnal @ 2025. All rights reserved.</p>
       </div>
     </div>
-  )
-}
+  );
+};
 
 export default Footer

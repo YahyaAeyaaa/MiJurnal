@@ -1,10 +1,10 @@
 export const sortOptions = [
-  { value: "newest", label: "Terbaru" },
-  { value: "oldest", label: "Terlama" }
+  { value: "desc", label: "Terbaru" },   
+  { value: "asc", label: "Terlama" }     
 ];
 
 export const statusOptions = [
-  { value: "read", label: "Sudah dibaca" },
-  { value: "unread", label: "Belum dibaca" }
+  { value: "1", label: "Sudah dibaca" },
+  { value: "0", label: "Belum dibaca" }
 ];
 

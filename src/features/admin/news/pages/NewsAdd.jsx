@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import BreadCrumbs from "../../../../components/common/BreadCrumbs";
 import FormSectionWrapper from "../../../../components/FormSectionWrapper";
 import { Icon } from "@iconify/react";
-import { categoryOptions } from "../../../../constants/categoryOptions";
 import SelectField from "../../../../components/common/SelectField";
 import InputField from "../../../../components/common/InputField";
 import TagInput from "../../../../components/common/TagInput";
@@ -14,12 +13,7 @@ import { IoSquareOutline } from "react-icons/io5";
 import { createNews } from "../services/newsService";
 import { Toasts } from "../../../../utils/Toast";
 import { useNewsCategories } from "../hooks/useNewsCategories";
-
-const formatHashtags = (tags = []) =>
-  tags
-    .map((tag) => `#${tag.replace(/^#/, "")}`)
-    .join(" ")
-    .trim();
+import { validateForm } from "../helper/Validate";
 
 const NewsAdd = () => {
   const navigate = useNavigate();
@@ -71,13 +65,20 @@ const NewsAdd = () => {
     e.preventDefault();
     setIsSubmitting(true);
     setFormError(null);
+    const errorMessage = validateForm(formData, thumbnailFile);
+    if (errorMessage) {
+      setFormError(errorMessage);
+      Toasts("error", 3000, "Gagal", errorMessage);
+      setIsSubmitting(false);
+      return;
+    }
 
     try {
       await createNews({
         title: formData.title,
         category_id: formData.category_id,
         content: formData.content,
-        hashtags: formatHashtags(formData.tags),
+        hashtags: formData.tags,
         is_published: formData.is_published,
         thumbnail: thumbnailFile,
       });
