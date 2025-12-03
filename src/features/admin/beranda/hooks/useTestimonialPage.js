@@ -1,6 +1,6 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useTestimonialSection from "../controller/useTestimonialSection";
+import { useDeleteModal } from "../../../../store/useDeleteModal";
 
 export default function useTestimonialSectionPage() {
   const navigate = useNavigate();
@@ -13,8 +13,7 @@ export default function useTestimonialSectionPage() {
     loading,
   } = useTestimonialSection();
 
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [testimonialToDelete, setTestimonialToDelete] = useState(null);
+  const { openDeleteModal } = useDeleteModal(); 
 
   const handleSave = async () => {
     await updateLeadInText(leadInText);
@@ -27,20 +26,12 @@ export default function useTestimonialSectionPage() {
   };
 
   const handleDeleteClick = (testimonial) => {
-    setTestimonialToDelete(testimonial);
-    setIsDeleteModalOpen(true);
-  };
-
-  const confirmDeleteTestimonial = async () => {
-    const id = typeof testimonialToDelete === "object"
-      ? testimonialToDelete.id
-      : testimonialToDelete;
-
+    const id = typeof testimonial === "string" ? testimonial : testimonial.id;
     if (!id) return;
 
-    await deleteTestimonial(id);
-    setIsDeleteModalOpen(false);
-    setTestimonialToDelete(null);
+    openDeleteModal(id, async () => {
+      await deleteTestimonial(id); 
+    });
   };
 
   const handleView = (item) => {
@@ -59,13 +50,10 @@ export default function useTestimonialSectionPage() {
     leadInText,
     setLeadInText,
     loading,
-    isDeleteModalOpen,
     handleSave,
     handleAddTestimonial,
     handleDeleteClick,
-    confirmDeleteTestimonial,
     handleView,
     handleEditTestimonial,
-    setIsDeleteModalOpen,
   };
 }

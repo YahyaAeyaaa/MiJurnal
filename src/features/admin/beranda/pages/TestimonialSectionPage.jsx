@@ -12,14 +12,11 @@ export default function TestimonialSectionPage() {
     leadInText,
     setLeadInText,
     loading,
-    isDeleteModalOpen,
     handleSave,
     handleAddTestimonial,
     handleDeleteClick,
-    confirmDeleteTestimonial,
     handleView,
     handleEditTestimonial,
-    setIsDeleteModalOpen,
   } = useTestimonialSectionPage();
 
   return (
@@ -85,11 +82,7 @@ export default function TestimonialSectionPage() {
         </div>
       </div>
 
-      <DeleteConfirmModal
-        isOpen={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)}
-        onConfirm={confirmDeleteTestimonial}
-      />
+      <DeleteConfirmModal />
     </div>
   );
 }
