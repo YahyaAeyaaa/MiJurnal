@@ -7,6 +7,7 @@ export const useBenefitSection = () => {
   const [benefitId, setBenefitId] = useState(null);
   const [formData, setFormData] = useState({ deskripsi: "" });
   const [benefits, setBenefits] = useState([{ id: 1, value: "" }]);
+  const [errors, setErrors] = useState({});
 
   // GET
   const fetchBenefitSection = async () => {
@@ -16,7 +17,6 @@ export const useBenefitSection = () => {
 
       if (res.data) {
         const list = res.data.data;
-
         if (!list.length) return;
 
         const latest = list[list.length - 1];
@@ -42,7 +42,6 @@ export const useBenefitSection = () => {
       }
     } catch (error) {
       console.error(error);
-      Toasts("error", 3000, "Gagal memuat data benefit section.");
     } finally {
       setLoading(false);
     }
@@ -52,22 +51,36 @@ export const useBenefitSection = () => {
   const saveBenefitSection = async (onSuccess, payload) => {
     try {
       setLoading(true);
+      const newErrors = {};
 
+      // VALIDASI DESKRIPSI
       if (!payload.description.trim()) {
-        Toasts("warning", 3000, "Deskripsi belum diisi!");
+        newErrors.description = "Deskripsi wajib diisi!";
+      }
+
+      // VALIDASI BENEFIT
+      benefits.forEach((b, idx) => {
+        if (!b.value.trim()) {
+          newErrors[`benefits.${idx}.value`] =
+            `Benefit ${idx + 1} wajib diisi!`;
+        }
+      });
+
+      if (Object.keys(newErrors).length > 0) {
+        setErrors(newErrors);
+        setLoading(false);
         return;
       }
 
-      const hasEmpty = benefits.some((b) => !b.value.trim());
-      if (hasEmpty) {
-        Toasts("warning", 3000, "Semua benefit harus diisi!");
-        return;
-      }
+      setErrors({});
 
+      // PUT
       if (benefitId) {
         await apiClient.put(`/benefits/${benefitId}`, payload);
         Toasts("success", 3000, "Berhasil memperbarui Benefit Section!");
-      } else {
+      }
+      // POST
+      else {
         await apiClient.post(`/benefits`, payload);
         Toasts("success", 3000, "Berhasil menambahkan Benefit Section!");
       }
@@ -91,6 +104,7 @@ export const useBenefitSection = () => {
     setFormData,
     benefits,
     setBenefits,
+    errors,
     saveBenefitSection,
   };
 };
