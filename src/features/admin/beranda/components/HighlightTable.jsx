@@ -31,6 +31,11 @@ export default function HighlightTable({ rows, updateRow,updateRowArray, deleteP
     });
   };
 
+  const removeImage = (index) => {
+    const newRow = { ...rows[index], image: null, preview: null };
+    updateRow(index, newRow);
+  };
+
   const confirmDelete = (index) => {
     const row = rows[index];
 
@@ -97,7 +102,7 @@ export default function HighlightTable({ rows, updateRow,updateRowArray, deleteP
                           className="w-full h-full object-cover rounded-lg"
                         />
                         <button
-                          onClick={() => handleDelete(index)}
+                          onClick={() => removeImage(index)}
                           className="absolute -top-2 -right-2 bg-[#DE1B1B] text-white rounded-full p-1.5 z-10 transform transition-transform hover:scale-105"
                         >
                           <Icon
