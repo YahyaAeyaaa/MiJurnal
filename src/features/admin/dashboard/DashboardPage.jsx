@@ -7,11 +7,39 @@ import CustomAreaChart from './components/AreaChart';
 import CustomAppChart from './components/AppChart';
 import TeacherBarChart from './components/TeacherBarChart';
 import PopularAppsList from './components/PopularAppsList';
-import { dashboardCardsData } from './data/dashboardData';
-import { websiteVisitorsData, jumlahSiswaData, userData, appData, teacherData, popularAppsData } from './data/chartData';
+import TestimonialCard from './components/TestimonialCard';
+import LoadingSpinner from '../../../components/LoadingSpinner';
+import { useDashboard } from './hooks/useDashboard';
+import { useTestimonials } from './hooks/useTestimonials';
 import { ChevronLeft , ChevronRight } from 'lucide-react';
 
 export default function DashboardPage() {
+  // Dashboard data hook
+  const {
+    loading,
+    chartData,
+    dashboardCardsData,
+  } = useDashboard();
+  
+  // Testimonials with pagination
+  const {
+    testimonials,
+    isLoading: testimonialsLoading,
+    pagination: testimonialsPagination,
+    goToNextPage,
+    goToPrevPage,
+  } = useTestimonials(1, 2); // 2 items per page for dashboard display
+
+  if (loading) {
+    return (
+      <div className='min-h-screen'>
+        <div className='max-w-7xl mx-auto'>
+          <LoadingSpinner text="Memuat data dashboard..." />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className='min-h-screen'>
       <div className='max-w-7xl mx-auto'>
@@ -45,22 +73,22 @@ export default function DashboardPage() {
         {/* Charts Section */}
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2">
-            <CustomLineChart data={websiteVisitorsData} />
+            <CustomLineChart data={chartData.websiteVisitorsData} />
           </div>
           <div className="lg:col-span-1">
-            <CustomBarChart data={jumlahSiswaData} />
+            <CustomBarChart data={chartData.jumlahSiswaData} />
           </div>
         </div>
            <div className='mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6'>
-             <CustomAreaChart data={userData} />
-             <CustomAppChart data={appData} />
+             <CustomAreaChart data={chartData.userData} />
+             <CustomAppChart data={chartData.appData} />
            </div>
            <div className='mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6'>
              <div className="lg:col-span-2">
-               <TeacherBarChart data={teacherData} />
+               <TeacherBarChart data={chartData.teacherData} />
              </div>
              <div className="lg:col-span-1">
-               <PopularAppsList data={popularAppsData} />
+               <PopularAppsList data={chartData.popularAppsData} />
              </div>
            </div>
            <hr className='my-10 text-gray-300' />
@@ -70,86 +98,68 @@ export default function DashboardPage() {
            <p className='text-[12px] text-[#000405]'>Beberapa ulasan / testimoni terbaru yang baru ditambahkan.</p>
            </div>
            <div className='grid grid-cols-2 gap-3'>
-            <div className='bg-white w-[50px] h-[50px] rounded-lg flex items-center justify-center '>
-              <ChevronLeft className='text-[#00B074]' />
-            </div>
-            <div className='bg-white w-[50px] h-[50px] rounded-lg flex items-center justify-center '>
-              <ChevronRight className='text-[#00B074]' />
-            </div>
+            <button
+              onClick={goToPrevPage}
+              disabled={testimonialsPagination.currentPage === 1 || testimonialsLoading}
+              className={`bg-white w-[50px] h-[50px] rounded-lg flex items-center justify-center transition-colors ${
+                testimonialsPagination.currentPage === 1 || testimonialsLoading
+                  ? 'opacity-50 cursor-not-allowed'
+                  : 'hover:bg-gray-50 cursor-pointer'
+              }`}
+            >
+              <ChevronLeft className={`${
+                testimonialsPagination.currentPage === 1 || testimonialsLoading
+                  ? 'text-gray-400'
+                  : 'text-[#00B074]'
+              }`} />
+            </button>
+            <button
+              onClick={goToNextPage}
+              disabled={testimonialsPagination.currentPage === testimonialsPagination.lastPage || testimonialsLoading}
+              className={`bg-white w-[50px] h-[50px] rounded-lg flex items-center justify-center transition-colors ${
+                testimonialsPagination.currentPage === testimonialsPagination.lastPage || testimonialsLoading
+                  ? 'opacity-50 cursor-not-allowed'
+                  : 'hover:bg-gray-50 cursor-pointer'
+              }`}
+            >
+              <ChevronRight className={`${
+                testimonialsPagination.currentPage === testimonialsPagination.lastPage || testimonialsLoading
+                  ? 'text-gray-400'
+                  : 'text-[#00B074]'
+              }`} />
+            </button>
            </div>
            </div>
-           <div className='grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6'>
-                <div className='bg-white rounded-lg p-6 shadow-sm border border-gray-100'>
-                  <div className='flex items-start justify-between mb-4'>
-                    <div className='flex items-center gap-3'>
-                      <img 
-                        src="/images/catphoto.jpeg" 
-                        alt="User Avatar" 
-                        className='w-12 h-12 rounded-full object-cover'
-                      />
-                      <div>
-                        <h3 className='font-semibold text-gray-800'>Jons Sena</h3>
-                        <p className='text-xs text-gray-500'>2 hari yang lalu</p>
-                      </div>
-                    </div>
-                    <span className='bg-[#FFEAEB] text-[#CA2323] text-xs font-medium px-3 py-1 rounded-md'>
-                      Jurnal Mengajar
-                    </span>
-                  </div>
-                  
-                  <div className='grid grid-cols-2'>
-                    <div>
-                  <p className='text-gray-700 text-sm mb-4'>
-                    Dengan MiJurnal, belajar jadi lebih terarah. Saya bisa melihat jadwal pelajaran dan tugas dengan jelas.
-                  </p>
-                  <div className='flex items-center mt-10'>
-                    <span className='text-yellow-400'>⭐</span>
-                    <span className='text-yellow-400'>⭐</span>
-                    <span className='text-yellow-400'>⭐</span>
-                    <span className='text-yellow-400'>⭐</span>
-                    <span className='text-gray-300'>⭐</span>
-                    <span className='ml-2 text-gray-600 font-medium'>4 / 5</span>
-                  </div>
-                  </div>
-                    <img src="/images/phone/phone2.png" alt="" />
-                  </div>
-                </div>
-                <div className='bg-white rounded-lg p-6 shadow-sm border border-gray-100'>
-                  <div className='flex items-start justify-between mb-4'>
-                    <div className='flex items-center gap-3'>
-                      <img 
-                        src="/images/catphoto.jpeg" 
-                        alt="User Avatar" 
-                        className='w-12 h-12 rounded-full object-cover'
-                      />
-                      <div>
-                        <h3 className='font-semibold text-gray-800'>Jons Sena</h3>
-                        <p className='text-xs text-gray-500'>2 hari yang lalu</p>
-                      </div>
-                    </div>
-                    <span className='bg-orange-50 text-orange-600 text-xs font-medium px-3 py-1 rounded-md'>
-                      Jurnal Siswa
-                    </span>
-                  </div>
-                  
-                  <div className='grid grid-cols-2'>
-                    <div>
-                  <p className='text-gray-700 text-sm mb-4'>
-                    Dengan MiJurnal, belajar jadi lebih terarah. Saya bisa melihat jadwal pelajaran dan tugas dengan jelas.
-                  </p>
-                  <div className='flex items-center mt-10'>
-                    <span className='text-yellow-400'>⭐</span>
-                    <span className='text-yellow-400'>⭐</span>
-                    <span className='text-yellow-400'>⭐</span>
-                    <span className='text-yellow-400'>⭐</span>
-                    <span className='text-gray-300'>⭐</span>
-                    <span className='ml-2 text-gray-600 font-medium'>4 / 5</span>
-                  </div>
-                  </div>
-                    <img src="/images/phone/phone2.png" alt="" />
-                  </div>
-                </div>
-           </div>
+           {testimonialsLoading ? (
+             <div className='grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6'>
+               <div className='bg-white rounded-lg p-6 shadow-sm border border-gray-100'>
+                 <div className='animate-pulse'>
+                   <div className='h-4 bg-gray-200 rounded w-3/4 mb-4'></div>
+                   <div className='h-4 bg-gray-200 rounded w-full mb-2'></div>
+                   <div className='h-4 bg-gray-200 rounded w-5/6'></div>
+                 </div>
+               </div>
+               <div className='bg-white rounded-lg p-6 shadow-sm border border-gray-100'>
+                 <div className='animate-pulse'>
+                   <div className='h-4 bg-gray-200 rounded w-3/4 mb-4'></div>
+                   <div className='h-4 bg-gray-200 rounded w-full mb-2'></div>
+                   <div className='h-4 bg-gray-200 rounded w-5/6'></div>
+                 </div>
+               </div>
+             </div>
+           ) : testimonials.length > 0 ? (
+             <div className='grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6'>
+               {testimonials.map((testimonial) => (
+                 <TestimonialCard key={testimonial.id} testimonial={testimonial} />
+               ))}
+             </div>
+           ) : (
+             <div className='grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6'>
+               <div className='bg-white rounded-lg p-6 shadow-sm border border-gray-100 text-center text-gray-500'>
+                 Tidak ada ulasan pengguna
+               </div>
+             </div>
+           )}
       </div>
     </div>
   );
