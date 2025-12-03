@@ -24,7 +24,6 @@ export const useDashboard = () => {
         setTransformedData(transformed);
       }
     } catch (error) {
-      console.error("Error fetching dashboard data:", error);
       const errorMessage =
         error?.response?.data?.meta?.message || "Gagal memuat data dashboard";
       Toasts("error", 4000, "Error", errorMessage);

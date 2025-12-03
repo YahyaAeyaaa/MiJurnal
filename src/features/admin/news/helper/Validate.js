@@ -2,7 +2,6 @@ import { z } from "zod";
 
 const stripHtml = (value) => value.replace(/<[^>]*>/g, "").trim();
 
-// ini bener ga si impementasinya aku ????, hmmmmm
 const newsFormSchema = z
   .object({
     category_id: z
@@ -33,19 +32,30 @@ const newsFormSchema = z
     }
   });
   
+/**
+ * Validate form and return errors per field
+ * @param {Object} formData - Form data object
+ * @param {File} thumbnailFile - Thumbnail file
+ * @returns {Object} Object with field names as keys and error messages as values
+ */
 export const validateForm = (formData, thumbnailFile) => {
-  try {
-    newsFormSchema.parse({
-      ...formData,
-      thumbnailFile,
-    });
-    return null;
-  } catch (error) {
-    if (error instanceof z.ZodError) {
-      return error.issues[0]?.message || "Data formulir tidak valid.";
-    }
+  const result = newsFormSchema.safeParse({
+    ...formData,
+    thumbnailFile,
+  });
 
-    console.error("Unexpected validation error:", error);
-    return "Terjadi kesalahan saat memvalidasi formulir.";
+  if (result.success) {
+    return {};
   }
+
+  // Format errors per field
+  const errors = {};
+  result.error.issues.forEach((issue) => {
+    const field = issue.path[0];
+    if (field && !errors[field]) {
+      errors[field] = issue.message;
+    }
+  });
+
+  return errors;
 };

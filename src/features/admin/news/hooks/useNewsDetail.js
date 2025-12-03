@@ -36,7 +36,6 @@ export const useNewsDetail = (id) => {
       detail.tagsArray = parseHashtags(detail.hashtags);
       setData(detail);
     } catch (err) {
-      console.error(`Failed to fetch news detail (${id}):`, err);
       setError("Gagal memuat detail berita.");
       setData(null);
     } finally {
