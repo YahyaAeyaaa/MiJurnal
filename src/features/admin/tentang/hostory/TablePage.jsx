@@ -1,109 +1,95 @@
-import { useState } from 'react';
+import { useNavigate } from "react-router-dom";
 import BreadCrumbs from "../../../../components/common/BreadCrumbs";
+import HistoryTable from "./components/HistoryTable";
+import HistoryModalCreate from "./components/HistoryModalCreate";
+import HistoryModalEdit from "./components/HistoryModaEdit";
 import DeleteConfirmModal from "../../../../components/DeleteConfirmModal";
-import HistoryModal from './components/HistoryModal';
-import InfoSection from './components/InfoSection';
-import HistoryTable from './components/HistoryTable';
-import { TABLE_CONFIG } from './constants/tableConstants';
-import { historyData } from './data/historyData';
+import InfoSection from "./components/InfoSection";
+import ActionButtons from "../components/ActionButtons";
+import { useHistoryManager } from "./hooks/useTableManager";
+import { SECTION_IDS } from "../../../../constants/sections";
+import { CARD_STYLES } from "../constants/tentangConstants";
+import { useDeleteModal } from "../../../../store/useDeleteModal";
+
+const SECTION_ID = SECTION_IDS.TENTANG_KAMI;
 
 const TablePage = () => {
-    const [currentPage, setCurrentPage] = useState(1);
-    const itemsPerPage = TABLE_CONFIG.ITEMS_PER_PAGE;
-    
+  const navigate = useNavigate();
 
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [modalMode, setModalMode] = useState('add');
-    const [editingItem, setEditingItem] = useState(null);
-    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-    const [deletingItem, setDeletingItem] = useState(null);
+  const {
+    list,
+    serverList,
+    loading,
+    submitting,
+    hasChanges,
+    modals,
+    editingItem,
+    onCreate,
+    onEdit,
+    onDelete,
+    onSaveDrafts,
+  } = useHistoryManager(SECTION_ID);
 
-    const totalPages = Math.ceil(historyData.journeyItems.length / itemsPerPage);
-    const indexOfLastItem = currentPage * itemsPerPage;
-    const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-    const currentItems = historyData.journeyItems.slice(indexOfFirstItem, indexOfLastItem);
-    const handlePageChange = (pageNumber) => {
-        setCurrentPage(pageNumber);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
+  const handleCancel = () => {
+    if (hasChanges) {
+      const confirmed = window.confirm(
+        "Ada draft yang belum disimpan. Yakin ingin membatalkan?"
+      );
+      if (!confirmed) return;
+    }
+    navigate(-1);
+  };
 
-    const handleOpenAddModal = () => {
-        setModalMode('add');
-        setEditingItem(null);
-        setIsModalOpen(true);
-    };
+  const { openDeleteModal } = useDeleteModal();
+  return (
+    <div>
+      <BreadCrumbs
+        manual={[
+          { label: "Tentang", path: "/admin/tentang" },
+          { label: "History", path: "#" },
+        ]}
+      />
 
-    const handleOpenEditModal = (item) => {
-        setModalMode('edit');
-        setEditingItem(item);
-        setIsModalOpen(true);
-    };
+      <InfoSection onAddClick={modals.create.open} />
 
-    const handleCloseModal = () => {
-        setIsModalOpen(false);
-        setEditingItem(null);
-    };
+      {loading ? (
+        <div className="text-center py-8">Loading...</div>
+      ) : (
+        <HistoryTable
+          items={list}
+          onEdit={modals.edit.open}
+          onDelete={(item, index) =>
+            openDeleteModal(null, () => onDelete(item, index))
+          }
+          serverCount={serverList.length}
+        />
+      )}
 
-    const handleSubmit = (formData) => {
-        if (modalMode === 'add') {
-            console.log('Tambah data:', formData);
-        } else {
-            console.log('Edit data:', formData, 'Item:', editingItem);
-        }
-    };
+      <div className={`${CARD_STYLES.ACTION} mt-5`}>
+        <ActionButtons
+          onCancel={handleCancel}
+          loading={submitting}
+          onSave={onSaveDrafts}
+          disabled={!hasChanges}
+        />
+      </div>
 
-    const handleOpenDeleteModal = (item) => {
-        setDeletingItem(item);
-        setIsDeleteModalOpen(true);
-    };
+      <HistoryModalCreate
+        isOpen={modals.create.isOpen}
+        onClose={modals.create.close}
+        onSubmit={onCreate}
+      />
 
-    const handleCloseDeleteModal = () => {
-        setIsDeleteModalOpen(false);
-        setDeletingItem(null);
-    };
+      <HistoryModalEdit
+        isOpen={modals.edit.isOpen}
+        initialData={editingItem}
+        onClose={modals.edit.close}
+        onSubmit={onEdit}
+      />
 
-    const handleConfirmDelete = () => {
-        console.log('Hapus data:', deletingItem);
-        handleCloseDeleteModal();
-    };
-
-    return (
-        <div className="min-h-screen">
-            <BreadCrumbs 
-                manual={[
-                    { label: "Tentang", path: "/admin/tentang" },
-                    { label: "Section Tabel History", path: "#" }
-                ]} 
-            />
-            <InfoSection onAddClick={handleOpenAddModal} />
-            
-            <HistoryTable
-                currentItems={currentItems}
-                indexOfFirstItem={indexOfFirstItem}
-                indexOfLastItem={indexOfLastItem}
-                totalItems={historyData.journeyItems.length}
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={handlePageChange}
-                onEdit={handleOpenEditModal}
-                onDelete={handleOpenDeleteModal}
-            />
-
-            <HistoryModal
-                isOpen={isModalOpen}
-                onClose={handleCloseModal}
-                onSubmit={handleSubmit}
-                mode={modalMode}
-                initialData={editingItem}
-            />
-
-            <DeleteConfirmModal
-                isOpen={isDeleteModalOpen}
-                onClose={handleCloseDeleteModal}
-                onConfirm={handleConfirmDelete}
-            />
-        </div>
-    )
-}
+      <DeleteConfirmModal/>
+    </div>
+  );
+};
 
 export default TablePage;

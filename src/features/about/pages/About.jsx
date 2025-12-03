@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo } from 'react';
 import Button from '../../../components/common/Button';
 import JourneyCard from '../components/JourneyCard';
-import journeyData from '../data/journeyData.json';
 import TeamCircles from '../components/TeamCircles';
 import CompanyLogo from '../components/CompanyLogo';
 import { FiTrendingUp } from "react-icons/fi";
@@ -11,11 +10,12 @@ import LoadingSpinner from '../../../components/LoadingSpinner';
 import HtmlText from '../../../utils/HtmlText';
 import useAboutSection from '../../admin/tentang/tentang-kami/controller/useAboutSection';
 import { useParsedAbout } from '../hooks/useParsedAbout';
-
+import { useTableHistory } from '../../admin/tentang/hostory/hooks/useTableHistory';
 
 export default function MiJurnalAbout() {
   const { aboutData, fetchAbout, dataVersion } = useAboutSection();
   const { history, loading: loadingHistory } = useHistory(SECTION_IDS.TENTANG_KAMI);
+  const { list, loading } = useTableHistory(SECTION_IDS.TENTANG_KAMI);
   
   useEffect(() => {
     if (dataVersion > 0) {
@@ -193,9 +193,9 @@ export default function MiJurnalAbout() {
                   <img src="/svg/star.svg" alt="starr" className="mb-4" />
 
                   <div className="w-full">
-                    <div className="overflow-x-auto p-2">
+                    <div className="overflow-x-auto hide-scrollbar p-2">
                       <div className="flex gap-4 w-max">
-                        {journeyData.map((journey) => (
+                        {list.map((journey) => (
                           <JourneyCard
                             key={journey.id}
                             year={journey.year}

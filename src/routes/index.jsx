@@ -120,7 +120,7 @@ export const router = createBrowserRouter([
         element: <NewsDetailAdmin />
       },
       {
-        path: "ruang-berita",
+        path: "pengaturan-berita",
         element: <NewsPage />
       },
       {
