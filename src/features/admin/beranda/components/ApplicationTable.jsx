@@ -2,6 +2,7 @@ import { Trash2 } from "lucide-react";
 import { RiExchangeLine } from "react-icons/ri";
 import { FaEye } from "react-icons/fa";
 import ActionButton from "../../../../components/common/ActionButton";
+import { getImageUrl } from "../../../../utils/image";
 
 export default function ApplicationTable({ data, onView, onEdit, onDelete }) {
   return (
@@ -22,7 +23,7 @@ export default function ApplicationTable({ data, onView, onEdit, onDelete }) {
               <td className="px-6 py-5">
                 <div className="w-20 h-20 border border-[#8B8B8B70] rounded-lg flex items-center justify-center overflow-hidden bg-white">
                   <img
-                    src={item.image}
+                    src={getImageUrl(item.image)}
                     alt={item.name}
                     className="w-full h-full object-contain"
                   />

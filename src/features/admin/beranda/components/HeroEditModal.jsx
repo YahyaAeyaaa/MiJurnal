@@ -53,10 +53,10 @@ export default function HeroEditModal({ isOpen, onClose, hero, onUpdate, section
     <ModalWrapper
       isOpen={isOpen}
       onClose={onClose}
-      icon="material-symbols:edit"
+      icon="material-symbols:star-shine-rounded"
       iconBg="#E45E14"
-      title="Edit Hero Slide"
-      description="Ubah data hero banner yang ditampilkan di halaman utama."
+      title="Edit Slide Hero Section "
+      description="Edit (maksimal 5) slide yang akan ditampilkan di halaman awal landing."
       confirmText={loading ? "Menyimpan..." : "Simpan"}
       confirmColor="bg-[#E45E14]"
       onConfirm={handleSubmit}

@@ -1,15 +1,9 @@
 import { Pencil, Trash2 } from 'lucide-react';
 import ActionButton from "../../../../../components/common/ActionButton";
-import Pagination from "../../../../../components/Pagination";
 
-const HistoryTable = ({ 
-    currentItems, 
-    indexOfFirstItem, 
-    indexOfLastItem, 
-    totalItems,
-    currentPage,
-    totalPages,
-    onPageChange,
+const HistoryTable = ({
+    items = [], 
+    indexOfFirstItem = 0,
     onEdit,
     onDelete
 }) => {
@@ -26,25 +20,35 @@ const HistoryTable = ({
                                 <th className="px-4 py-3 text-left text-sm font-medium">Aksi</th>
                             </tr>
                         </thead>
+
                         <tbody className="bg-white divide-y divide-gray-200">
-                            {currentItems.map((item, index) => (
-                                <tr key={item.id} className={`hover:bg-gray-50 ${index === currentItems.length - 1 ? 'border-b border-gray-200' : ''}`}>
+                            {items.map((item, index) => (
+                                <tr 
+                                    key={item.id ?? index}
+                                    className={`hover:bg-gray-50 ${
+                                        index === items.length - 1 ? "border-b border-gray-200" : ""
+                                    }`}
+                                >
                                     <td className="px-4 py-3 text-sm text-gray-900">
                                         {indexOfFirstItem + index + 1}
                                     </td>
+
                                     <td className="px-4 py-3 text-sm text-gray-900">{item.year}</td>
                                     <td className="px-4 py-3 text-sm text-gray-900">{item.description}</td>
+
                                     <td className="px-4 py-3 text-sm text-gray-900">
                                         <div className="flex gap-2">
+
                                             <ActionButton
-                                                onClick={() => onEdit(item)}
+                                                onClick={() => onEdit(item, index)}
                                                 icon={Pencil}
                                                 color="#F0A206"
                                                 size={16}
                                                 className="w-8 h-8"
                                             />
+
                                             <ActionButton
-                                                onClick={() => onDelete(item)}
+                                                onClick={() => onDelete(item, index)}
                                                 icon={Trash2}
                                                 color="#DC2626"
                                                 hoverBg="#FEF2F2"
@@ -57,21 +61,11 @@ const HistoryTable = ({
                             ))}
                         </tbody>
                     </table>
-                </div>
-                
-                <div className="mt-6 flex justify-between items-center">
-                    <p className="text-xs text-gray-600">
-                        Menampilkan {indexOfFirstItem + 1} - {Math.min(indexOfLastItem, totalItems)} dari {totalItems} data
-                    </p>
-                    <Pagination 
-                        currentPage={currentPage}
-                        totalPages={totalPages}
-                        onPageChange={onPageChange}
-                    />
-                </div>
+                </div>               
             </div>
         </div>
     );
 };
 
 export default HistoryTable;
+

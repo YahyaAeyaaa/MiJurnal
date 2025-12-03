@@ -6,7 +6,7 @@ export function useFooterApi() {
   const SECTION_ID = SECTION_IDS.LANDING_PAGE;
   
   return {
-    get: () => api.get("/footers"),
+    get: () => api.get(`/sections/${SECTION_ID}/footers`),
     create: (data) => api.post(`/sections/${SECTION_ID}/footers`, data),
     update: (id, data) =>
       api.post(`/sections/${SECTION_ID}/footers/${id}`, data),

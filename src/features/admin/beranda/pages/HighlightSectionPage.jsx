@@ -1,25 +1,32 @@
-import React, { useState } from 'react'
+import React from 'react'
 import FormSectionWrapper from '../../../../components/FormSectionWrapper'
 import InputField from '../../../../components/common/InputField'
 import TextareaField from '../../../../components/common/TextareaField'
 import BreadCrumbs from '../../../../components/common/BreadCrumbs'
 import HighlightTable from '../components/HighlightTable'
 import Button from '../../../../components/common/Button'
+import DeleteConfirmModal from '../../../../components/DeleteConfirmModal'
+import { useHighlightForm } from '../hooks/useHighlightForm'
 import { useNavigate } from 'react-router-dom'
 
 const HighlightSectionPage = () => {
   const navigate = useNavigate();
-  const [formData, setFormData] = useState({
-    judul_section: "",
-    deskripsi: "",
-  });
+  const { 
+    highlightForm, 
+    handleChange, 
+    handleSubmit, 
+    loading, 
+    updateRow,
+    updateRowArray,
+    deletePoint,
+    errors
+  } = useHighlightForm();
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+  const onSubmit = async () => {
+    const success = await handleSubmit(); 
+    if (success) {
+      navigate("/admin/beranda"); 
+    }
   };
 
   return (
@@ -34,19 +41,21 @@ const HighlightSectionPage = () => {
                 label="Masukkan Judul Section"
                 name="judul_section"
                 placeholder="Masukkan judul section landing page"
-                value={formData.judul_section}
+                value={highlightForm.judul_section}
                 onChange={handleChange}
                 required
+                error={errors?.judul_section}
             />
 
             <TextareaField
                 label="Masukkan Deskripsi"
                 name="deskripsi"
                 placeholder="Masukkan deskripsi sebagai pendukung judul yang Anda buat"
-                value={formData.deskripsi}
+                value={highlightForm.deskripsi}
                 onChange={handleChange}
                 inputStyle='!mb-0'
                 required
+                error={errors?.deskripsi}
             />
         </FormSectionWrapper>
 
@@ -54,7 +63,13 @@ const HighlightSectionPage = () => {
             title="List Point Highlight Section"
             description="Kustomisasi point yang menjadi highlight untuk aplikasi-aplikasi yang ada di MiJurnal."
         >
-            <HighlightTable/>
+            <HighlightTable 
+            rows={highlightForm.rows} 
+            updateRow={updateRow}
+            updateRowArray={updateRowArray}
+            deletePoint={deletePoint}
+            errors={errors?.rows} 
+            />
         </FormSectionWrapper>
 
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center p-5 bg-white rounded-[10px] gap-3">
@@ -70,12 +85,17 @@ const HighlightSectionPage = () => {
                     Kembali
                 </Button>
                 <Button
-                    className="bg-[#AA494E] text-[13px] font-bold rounded-lg hover:bg-[#B21E1E] text-white"
+                    onClick={onSubmit}
+                    disabled={loading}
+                    className={`bg-[#AA494E] text-[13px] font-bold rounded-lg text-white ${
+                    loading ? "opacity-70 cursor-not-allowed" : "hover:bg-[#B21E1E]"
+                    }`}
                 >
-                    Simpan
+                    {loading ? "Menyimpan..." : "Simpan"}
                 </Button>
             </div>
         </div>
+        <DeleteConfirmModal />
     </div>
   )
 }

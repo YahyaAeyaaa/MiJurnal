@@ -1,20 +1,47 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Undo, Trash2, Send, Type, Bold, Link2, Smile, Image as ImageIcon, ArrowRight } from "lucide-react";
+import { Undo, Trash2, Type, Bold, Link2, Smile, Image, ArrowRight, Loader2 } from "lucide-react";
 import BreadCrumbs from "../../../../components/common/BreadCrumbs";
-import Button from "../../../../components/common/Button";
-import { contactMessagesData } from "../data/contactMessagesData";
-import { getOriginalMessageDetail, existingReplies, currentUser } from "../data/kontakBalasPesanData";
+import { useMessage } from "../hooks/useMessage";
+import { useDeleteModal } from "../../../../store/useDeleteModal";
+import DeleteConfirmModal from "../../../../components/DeleteConfirmModal";
+import { formatDate } from "../../../../utils/formatDate";
+import { getGlobalColor, getInitials } from "../../../../utils/avatarGenerator";
+import RichTextEditor from "../components/RichTextEditor";
+import "../style/quill.css"
+import LoadingSpinner from "../../../../components/LoadingSpinner";
+import { currentUser } from "../data/currentUser"
 
 const KontakBalasPesanPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { show, remove } = useMessage();
+  const { openDeleteModal } = useDeleteModal();
+  
   const [replyText, setReplyText] = useState("");
+  const [messageData, setMessageData] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  // Find original message by id
-  const originalMessage = contactMessagesData.find((item) => item.id === parseInt(id));
+  useEffect(() => {
+    const fetchMessage = async () => {
+      setLoading(true);
+      const data = await show(id);
+      setMessageData(data);
+      setLoading(false);
+    };
 
-  if (!originalMessage) {
+    if (id) {
+      fetchMessage();
+    }
+  }, [id]);
+
+  if (loading) {
+    return (
+      <LoadingSpinner />
+    );
+  }
+
+  if (!messageData) {
     return (
       <div className="flex flex-col gap-6">
         <BreadCrumbs manual={[{ label: "Detail Pesan" }]} />
@@ -25,15 +52,14 @@ const KontakBalasPesanPage = () => {
     );
   }
 
-  //   detail pesan
-  const originalMessageDetail = getOriginalMessageDetail(originalMessage);
+  const originalMessageDetail = messageData;
+  const existingReplies = messageData.replies || [];
+
+  const { formattedDate, daysAgo } = formatDate(originalMessageDetail.created_at);
 
   const handleSend = () => {
     if (!replyText.trim()) return;
     
-    // send reply nanti dari backend
-    console.log("Sending reply:", replyText);
-    // kembali ke detail pesan
     navigate(`/admin/kontak/${id}`);
   };
 
@@ -41,9 +67,11 @@ const KontakBalasPesanPage = () => {
     setReplyText("");
   };
 
-  const handleDelete = (replyId) => {
-    // Logic delete reply nanti dari backend
-    console.log("Delete reply:", replyId);
+  const handleDelete = () => {
+    openDeleteModal(id, async () => {
+      await remove(id);
+      navigate("/admin/kontak/pesan-masuk");
+    });
   };
 
   const handleBack = () => {
@@ -61,39 +89,30 @@ const KontakBalasPesanPage = () => {
       />
 
       <div className="flex flex-col gap-4">
-        {/* pesan */}
         <div className="bg-white rounded-[10px] p-6 md:p-8">
           <div className="flex items-start justify-between mb-6">
             <div className="flex items-start gap-4 flex-1">
-              <div className="flex-shrink-0">
-                <img
-                  src={originalMessageDetail.avatar}
-                  alt={originalMessageDetail.senderName}
-                  className="w-16 h-16 rounded-full object-cover"
-                  onError={(e) => {
-                    e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(originalMessageDetail.senderName)}&background=random`;
-                  }}
-                />
+              <div
+                className="w-16 h-16 rounded-full flex items-center justify-center text-white font-bold text-xl flex-shrink-0"
+                style={{ backgroundColor: getGlobalColor() }}
+              >
+                {getInitials(originalMessageDetail.name, originalMessageDetail.email)}
               </div>
 
               <div className="flex-1">
                 <h3 className="font-semibold text-[#000405] text-base mb-1">
-                  {originalMessageDetail.senderName}
+                  {originalMessageDetail.name}
                 </h3>
                 <p className="text-sm text-[#8B8B8B]">
-                  {originalMessageDetail.senderEmail}
+                  {originalMessageDetail.email}
                 </p>
               </div>
             </div>
 
             <div className="flex items-start gap-4 flex-shrink-0">
-              <div className="text-right">
-                <p className="text-sm text-[#8B8B8B]">
-                  {originalMessageDetail.sentDate}
-                </p>
-                <p className="text-xs text-[#8B8B8B]">
-                  ({originalMessageDetail.daysAgo})
-                </p>
+              <div className="flex items-center gap-1 text-[#8B8B8B]">
+                <p className="text-sm">{formattedDate}</p>
+                <p className="text-xs">({daysAgo})</p>
               </div>
 
               <div className="flex items-center gap-2">
@@ -105,7 +124,7 @@ const KontakBalasPesanPage = () => {
                   <Undo size={20} className="text-[#8B8B8B]" />
                 </button>
                 <button
-                  onClick={() => handleDelete(originalMessageDetail.id)}
+                  onClick={() => remove(id, () => navigate("/admin/kontak/pesan-masuk"))}
                   className="p-2 hover:bg-red-50 rounded-lg transition-colors"
                   title="Hapus"
                 >
@@ -120,159 +139,82 @@ const KontakBalasPesanPage = () => {
           </h2>
 
           <div className="text-[#000405] text-sm md:text-base leading-relaxed whitespace-pre-wrap">
-            {originalMessageDetail.fullMessage}
+            {originalMessageDetail.message}
           </div>
         </div>
 
-        {/* balasan */}
-        {existingReplies.map((reply) => (
-          <div key={reply.id} className="bg-white rounded-[10px] p-6 md:p-8 ml-8 md:ml-12">
-            <div className="flex items-start justify-between mb-4">
-              <div className="flex items-start gap-4 flex-1">
-                <div className="flex-shrink-0">
-                  <img
-                    src={reply.avatar}
-                    alt={reply.senderName}
-                    className="w-16 h-16 rounded-full object-cover"
-                    onError={(e) => {
-                      e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(reply.senderName)}&background=random`;
-                    }}
-                  />
+        {existingReplies && existingReplies.length > 0 && existingReplies.map((reply) => {
+          const replyDate = formatDate(reply.created_at);         
+          return (
+            <div key={reply.id} className="bg-white rounded-[10px] p-6 md:p-8 ml-8 md:ml-12">
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex items-start gap-4 flex-1">
+                  <div
+                    className="w-16 h-16 rounded-full flex items-center justify-center text-white font-bold text-xl flex-shrink-0"
+                    style={{ backgroundColor: getGlobalColor() }}
+                  >
+                    {getInitials(reply.name, reply.email)}
+                  </div>
+
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-[#000405] text-base mb-1">
+                      {reply.name}
+                    </h3>
+                    <p className="text-sm text-[#8B8B8B]">
+                      {reply.email}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="flex-1">
-                  <h3 className="font-semibold text-[#000405] text-base mb-1">
-                    {reply.senderName}
-                  </h3>
-                  <p className="text-sm text-[#8B8B8B]">
-                    {reply.senderEmail}
-                  </p>
+                <div className="flex items-start gap-4 flex-shrink-0">
+                  <div className="flex items-center gap-1 text-[#8B8B8B]">
+                    <p className="text-sm">{replyDate.formattedDate}</p>
+                    <p className="text-xs">({replyDate.daysAgo})</p>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={handleBack}
+                      className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                      title="Kembali"
+                    >
+                      <Undo size={20} className="text-[#8B8B8B]" />
+                    </button>
+                  </div>
                 </div>
               </div>
 
-              <div className="flex items-start gap-4 flex-shrink-0">
-                <div className="text-right">
-                  <p className="text-sm text-[#8B8B8B]">
-                    {reply.sentDate}
-                  </p>
-                  <p className="text-xs text-[#8B8B8B]">
-                    ({reply.daysAgo})
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={handleBack}
-                    className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                    title="Kembali"
-                  >
-                    <Undo size={20} className="text-[#8B8B8B]" />
-                  </button>
-                  <button
-                    onClick={() => handleDelete(reply.id)}
-                    className="p-2 hover:bg-red-50 rounded-lg transition-colors"
-                    title="Hapus"
-                  >
-                    <Trash2 size={20} className="text-[#8B8B8B] hover:text-red-500" />
-                  </button>
-                </div>
+              <div className="text-[#000405] text-sm md:text-base leading-relaxed whitespace-pre-wrap">
+                {reply.message}
               </div>
             </div>
-
-            <div className="text-[#000405] text-sm md:text-base leading-relaxed whitespace-pre-wrap">
-              {reply.message}
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
-      {/* form balasan */}
-      <div className="bg-white rounded-[10px] p-6 md:p-8">
-        <div className="flex items-start gap-4 mb-4">
-          <div className="flex-shrink-0">
-            <img
-              src={currentUser.avatar}
-              alt={currentUser.name}
-              className="w-16 h-16 rounded-full object-cover"
-              onError={(e) => {
-                e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.name)}&background=random`;
-              }}
-            />
+      <div className="rounded-[10px] p-6 md:p-8">
+        <div className="flex items-start gap-4">
+          <div
+            className="w-16 h-16 rounded-full flex items-center justify-center text-white font-bold text-xl flex-shrink-0"
+            style={{ backgroundColor: getGlobalColor() }}
+          >
+            {getInitials(currentUser.name, currentUser.email)}
           </div>
 
           <div className="flex-1">
-            <textarea
+            <RichTextEditor
               value={replyText}
-              onChange={(e) => setReplyText(e.target.value)}
+              onChange={setReplyText}
+              onSend={handleSend}
+              onDiscard={handleDiscard}
               placeholder="Ketikkan balasan Anda."
-              rows={6}
-              className="w-full border border-[#EBF1F6] rounded-[10px] px-4 py-3 text-sm text-black placeholder:text-[#8B8B8B]/70 placeholder:font-light focus:outline-none focus:ring-2 focus:ring-primary-orange/10 focus:border-primary-orange resize-y"
             />
           </div>
         </div>
-
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Button
-              onClick={handleSend}
-              className="bg-[#AA494E] text-white text-[13px] font-bold rounded-lg hover:bg-[#B21E1E] flex items-center gap-2"
-              rightIcon={<ArrowRight size={16} />}
-            >
-              Kirim Pesan
-            </Button>
-
-            {/* Formatting Icons */}
-            <div className="flex items-center gap-2 ml-4">
-              <button
-                type="button"
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                title="Font"
-              >
-                <Type size={18} className="text-[#8B8B8B]" />
-              </button>
-              <button
-                type="button"
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                title="Bold"
-              >
-                <Bold size={18} className="text-[#8B8B8B]" />
-              </button>
-              <button
-                type="button"
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                title="Link"
-              >
-                <Link2 size={18} className="text-[#8B8B8B]" />
-              </button>
-              <button
-                type="button"
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                title="Emoji"
-              >
-                <Smile size={18} className="text-[#8B8B8B]" />
-              </button>
-              <button
-                type="button"
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                title="Image"
-              >
-                <ImageIcon size={18} className="text-[#8B8B8B]" />
-              </button>
-            </div>
-          </div>
-
-          <button
-            onClick={handleDiscard}
-            className="p-2 hover:bg-red-50 rounded-lg transition-colors"
-            title="Hapus Draft"
-          >
-            <Trash2 size={18} className="text-[#8B8B8B] hover:text-red-500" />
-          </button>
-        </div>
       </div>
+      <DeleteConfirmModal />
     </div>
   );
 };
 
 export default KontakBalasPesanPage;
-

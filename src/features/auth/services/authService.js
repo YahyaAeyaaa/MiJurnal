@@ -71,30 +71,9 @@ export const getStoredUser = () => {
 };
 
 export const getCurrentUser = async () => {
-  try {
-    const response = await apiClient.get("/auth/me");
-    const userData = response?.data?.data || response?.data;
-    if (!userData) {
-      return getStoredUser();
-    }
-
-    const storedUser = getStoredUser();
-    const mergedUser = {
-      ...(storedUser || {}),
-      ...userData,
-      token: userData.token || storedUser?.token,
-    };
-
-    if (mergedUser) {
-      writeSessionData(mergedUser);
-    }
-
-    return mergedUser;
-  } catch (error) {
-    console.error("Failed to fetch current user", error);
-    // Fallback ke stored user jika API gagal
-    return getStoredUser();
-  }
+  // Saat ini backend belum menyediakan endpoint /auth/me,
+  // jadi kita ambil data user dari storage yang di-set saat login.
+  return getStoredUser();
 };
 
 export const subscribeToSessionUser = (callback) => {
@@ -168,10 +147,18 @@ export const logout = async () => {
 
     return { success: true, message };
   } catch (error) {
+    const status = error?.response?.status;
+    const isUnauthorized = status === 401;
     const message = extractErrorMessage(error);
-    Toasts("error", 4000, "Logout Berhasil", message);
+
+    Toasts(
+      isUnauthorized ? "success" : "error",
+      3000,
+      isUnauthorized ? "Sesi berakhir" : "Logout gagal",
+      isUnauthorized ? "Sesi kamu sudah tidak aktif. Silakan login kembali." : message
+    );
     clearSession();
-    return { success: false, message };
+    return { success: isUnauthorized ? true : false, message };
   }
 };
 

@@ -1,19 +1,45 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Undo, Trash2 } from "lucide-react";
 import BreadCrumbs from "../../../../components/common/BreadCrumbs";
 import Button from "../../../../components/common/Button";
-import { contactMessagesData } from "../data/contactMessagesData";
-import { getOriginalMessageDetail } from "../data/kontakBalasPesanData";
+import { useMessage } from "../hooks/useMessage";
+import DeleteConfirmModal from "../../../../components/DeleteConfirmModal";
+import { formatDate } from "../../../../utils/formatDate";
+import { getGlobalColor, getInitials } from "../../../../utils/avatarGenerator";
 
 const ContactByIdPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { show, remove } = useMessage();
+  const [messageDetail, setMessageDetail] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  // Find message by id (nanti diubah ini sementara aja yaa)
-  const message = contactMessagesData.find((item) => item.id === parseInt(id));
+  useEffect(() => {
+    const fetchDetail = async () => {
+      setLoading(true);
+      const data = await show(id);
+      setMessageDetail(data);
+      setLoading(false);
+    };
+    fetchDetail();
+  }, [id]);
 
-  if (!message) {
+  const handleReply = () => navigate(`/admin/kontak/${id}/balas`);
+  const handleBack = () => navigate("/admin/kontak/pesan-masuk");
+
+  if (loading) {
+    return (
+      <div className="flex flex-col gap-6">
+        <BreadCrumbs manual={[{ label: "Detail Pesan" }]} />
+        <div className="p-8 text-center text-gray-500 bg-white rounded-[10px]">
+          Memuat pesan...
+        </div>
+      </div>
+    );
+  }
+
+  if (!messageDetail) {
     return (
       <div className="flex flex-col gap-6">
         <BreadCrumbs manual={[{ label: "Detail Pesan" }]} />
@@ -24,100 +50,66 @@ const ContactByIdPage = () => {
     );
   }
 
-  // Get message detail with additional data
-  const messageDetail = getOriginalMessageDetail(message);
-
-  const handleReply = () => {
-    navigate(`/admin/kontak/${id}/balas`);
-  };
-
-  const handleDelete = () => {
-    // Logic delete nanti dari backend
-    console.log("Delete message:", id);
-    // Navigate back after delete
-    navigate("/admin/kontak/masuk");
-  };
-
-  const handleBack = () => {
-    navigate("/admin/kontak/masuk");
-  };
+  const { formattedDate, daysAgo } = formatDate(messageDetail.created_at);
 
   return (
     <div className="flex flex-col gap-6">
-      <BreadCrumbs 
+      <BreadCrumbs
         manual={[
-          { label: "Kotak Masuk", path: "/admin/kontak/masuk" },
-          { label: "Detail Pesan" }
-        ]} 
+          { label: "Kotak Masuk", path: "/admin/kontak/pesan-masuk" },
+          { label: "Detail Pesan" },
+        ]}
       />
 
       <div className="bg-white rounded-[10px] p-6 md:p-8">
         <div className="flex items-start justify-between mb-6">
           <div className="flex items-start gap-4 flex-1">
-            <div className="flex-shrink-0">
-              <img
-                src={messageDetail.avatar}
-                alt={messageDetail.senderName}
-                className="w-16 h-16 rounded-full object-cover"
-                onError={(e) => {
-                  e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(messageDetail.senderName)}&background=random`;
-                }}
-              />
+            <div
+              className="w-16 h-16 rounded-full flex items-center justify-center text-white font-bold text-xl"
+              style={{ backgroundColor: getGlobalColor(messageDetail.name) }}
+            >
+              {getInitials(messageDetail.name, messageDetail.email)}
             </div>
 
-            
-            <div className="flex-1">
-              <h3 className="font-semibold text-[#000405] text-base mb-1">
-                {messageDetail.senderName}
-              </h3>
-              <p className="text-sm text-[#8B8B8B]">
-                {messageDetail.senderEmail}
-              </p>
+            <div>
+              <h3 className="font-semibold">{messageDetail.name}</h3>
+              <p className="text-sm text-[#8B8B8B]">{messageDetail.email}</p>
             </div>
           </div>
 
-          
-          <div className="flex items-start gap-4 flex-shrink-0">
-            <div className="text-right">
-              <p className="text-sm text-[#8B8B8B]">
-                {messageDetail.sentDate}
-              </p>
-              <p className="text-xs text-[#8B8B8B]">
-                ({messageDetail.daysAgo})
-              </p>
-            </div>      
-
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleBack}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                title="Kembali"
-              >
-                <Undo size={20} className="text-[#8B8B8B]" />
-              </button>
-              <button
-                onClick={handleDelete}
-                className="p-2 hover:bg-red-50 rounded-lg transition-colors"
-                title="Hapus"
-              >
-                <Trash2 size={20} className="text-[#8B8B8B] hover:text-red-500" />
-              </button>
+          <div className="flex items-center gap-4 flex-shrink-0">
+            <div className="flex items-center gap-1 text-[#8B8B8B]">
+              <p className="text-sm">{formattedDate}</p>
+              <p className="text-xs">({daysAgo})</p>
             </div>
+
+            <button
+              onClick={handleBack}
+              className="p-2 hover:bg-gray-100 rounded-lg"
+              title="Kembali"
+            >
+              <Undo size={20} className="text-[#8B8B8B]" />
+            </button>
+
+            <button
+              onClick={() => remove(id, () => navigate("/admin/kontak/pesan-masuk"))} 
+              className="p-2 hover:bg-red-50 rounded-lg"
+              title="Hapus"
+            >
+              <Trash2 size={20} className="text-[#8B8B8B] hover:text-red-500" />
+            </button>
           </div>
         </div>
 
-       
-        <h2 className="font-bold text-[#000405] text-lg md:text-xl mb-4">
+        <h2 className="font-bold text-lg md:text-xl mb-4">
           {messageDetail.subject}
         </h2>
 
-        
-        <div className="text-[#000405] text-sm md:text-base leading-relaxed whitespace-pre-wrap">
-          {messageDetail.fullMessage}
+        <div className="text-sm md:text-base whitespace-pre-wrap leading-relaxed">
+          {messageDetail.message}
         </div>
       </div>
 
-     
       <div className="flex justify-start">
         <Button
           onClick={handleReply}
@@ -127,9 +119,10 @@ const ContactByIdPage = () => {
           Balas Pesan
         </Button>
       </div>
+
+      <DeleteConfirmModal />
     </div>
   );
 };
 
 export default ContactByIdPage;
-

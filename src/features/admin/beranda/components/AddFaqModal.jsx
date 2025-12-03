@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import InputField from "../../../../components/common/InputField";
 import ModalWrapper from "../../../../components/ModalWrapper";
 import TextareaField from "../../../../components/common/TextareaField";
+import { Toasts } from "../../../../utils/Toast";
 
 export default function AddFaqModal({ isOpen, onClose, onSave }) {
   const [formData, setFormData] = useState({
@@ -26,7 +27,12 @@ export default function AddFaqModal({ isOpen, onClose, onSave }) {
 
   const handleSave = () => {
     const { question, answer } = formData;
-    if (!question.trim() || !answer.trim()) return;
+
+    if (!question.trim() || !answer.trim()) {
+      Toasts("error", 3000, "Gagal", "Pertanyaan dan jawaban wajib diisi.");
+      return;
+    }
+
     onSave(formData);
     setFormData({ question: "", answer: "" });
     onClose();

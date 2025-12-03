@@ -78,7 +78,14 @@ export default function InfoSection() {
             <div className="absolute bottom-20 md:bottom-30 left-0 bg-white shadow-lg rounded-sm px-4 py-1 md:px-6 md:py-2 text-xs md:text-sm flex items-center gap-2 md:gap-3 z-20 animate-[float_3.2s_ease-in-out_infinite] min-w-[130px] md:min-w-[170px]">
               <img src={usersIcon} alt="users" className="w-5 h-5 md:w-6 md:h-6" />
               <div className="flex flex-col inter text-[#414141]">
-                <p className="font-bold text-sm md:text-lg">1250+</p>
+                <p className="font-bold text-sm md:text-lg">
+                  {inView ? (
+                <CountUp end={Number(formData.active_user || 0)} duration={2} />
+              ) : (
+                "0"
+              )}
+              +
+                </p>
                 <p className="text-[10px] md:text-sm">User Aktif</p>
               </div>
             </div>

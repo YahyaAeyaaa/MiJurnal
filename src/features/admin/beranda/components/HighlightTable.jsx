@@ -3,47 +3,55 @@ import { Trash2 } from "lucide-react";
 import InputField from "../../../../components/common/InputField";
 import { Icon } from "@iconify/react";
 import ActionButton from "../../../../components/common/ActionButton";
-import DeleteConfirmModal from "../../../../components/DeleteConfirmModal";
+import { useDeleteModal } from "../../../../store/useDeleteModal";
 
-export default function HighlightTable() {
-  const [rows, setRows] = useState([
-    { image: null, text: "" },
-    { image: null, text: "" },
-    { image: null, text: "" },
-    { image: null, text: "" },
-  ]);
+export default function HighlightTable({ rows, updateRow,updateRowArray, deletePoint, errors }) {
+  const { openDeleteModal } = useDeleteModal();
 
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [selectedIndex, setSelectedIndex] = useState(null);
+  const handleDelete = (index) => {
+    openDeleteModal(index, () => confirmDelete(index));
+  };
 
   const handleImageChange = (index, file) => {
+    if (!file) return;
+    const newRow = { ...rows[index], image: file };
+
     const reader = new FileReader();
     reader.onload = () => {
-      const newRows = [...rows];
-      newRows[index].image = reader.result;
-      setRows(newRows);
+      newRow.preview = reader.result;
+      updateRow(index, newRow);
     };
     reader.readAsDataURL(file);
   };
 
   const handleTextChange = (index, value) => {
-    const newRows = [...rows];
-    newRows[index].text = value;
-    setRows(newRows);
+    updateRow(index, {
+      ...rows[index],
+      text: value,
+    });
   };
 
-  const openDeleteModal = (index) => {
-    setSelectedIndex(index);
-    setIsDeleteModalOpen(true);
+  const removeImage = (index) => {
+    const newRow = { ...rows[index], image: null, preview: null };
+    updateRow(index, newRow);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = (index) => {
+    const row = rows[index];
+
+    if (row.id && deletePoint) deletePoint(row.id);
+
     const newRows = [...rows];
-    newRows[selectedIndex] = { image: null, text: "" };
-    setRows(newRows);
-    setIsDeleteModalOpen(false);
-    setSelectedIndex(null);
+    newRows[index] = {
+      ...newRows[index],
+      text: "",
+      image: null,
+      preview: null,
+    };
+
+    updateRowArray(newRows);
   };
+
 
   return (
     <>
@@ -89,12 +97,12 @@ export default function HighlightTable() {
                     {row.image ? (
                       <>
                         <img
-                          src={row.image}
+                          src={row.preview || row.image || "/images/photo.png"}
                           alt="icon"
                           className="w-full h-full object-cover rounded-lg"
                         />
                         <button
-                          onClick={() => openDeleteModal(index)} 
+                          onClick={() => removeImage(index)}
                           className="absolute -top-2 -right-2 bg-[#DE1B1B] text-white rounded-full p-1.5 z-10 transform transition-transform hover:scale-105"
                         >
                           <Icon
@@ -108,7 +116,7 @@ export default function HighlightTable() {
                       <label className="flex flex-col items-center text-[#8B8B8B] text-sm cursor-pointer z-10">
                         <span className="text-xl">
                           <img
-                            src="/images/photo.png"
+                            src={row.preview || row.image || "/images/photo.png"}
                             alt="Tambah Gambar"
                             className="w-[50px] h-[50px] mb-1"
                           />
@@ -127,21 +135,31 @@ export default function HighlightTable() {
                       </label>
                     )}
                   </div>
+                  {errors?.rows?.[index]?.image && (
+                    <p className="text-red-500 text-xs text-center mt-2">
+                      {errors.rows[index].image}
+                    </p>
+                  )}
                 </td>
 
                 <td className="py-5 px-3 align-middle ">
                   <InputField
                     inputStyle="!mb-0"
-                    name="judul_section"
+                    name={`rows_${index}_text`}
                     placeholder="Masukkan keterangan"
                     value={row.text}
                     onChange={(e) => handleTextChange(index, e.target.value)}
                   />
+                  {errors?.rows?.[index]?.text && (
+                    <p className="text-red-500 text-xs mt-1">
+                      {errors.rows[index].text}
+                    </p>
+                  )}
                 </td>
 
                 <td className="py-5 px-3 text-center align-middle">
                   <ActionButton
-                    onClick={() => openDeleteModal(index)} 
+                    onClick={() => handleDelete(index)}
                     icon={Trash2}
                     color="#AA494E"
                     hoverBg="#FFF1F1"
@@ -153,12 +171,6 @@ export default function HighlightTable() {
           </tbody>
         </table>
       </div>
-
-      <DeleteConfirmModal
-        isOpen={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)}
-        onConfirm={confirmDelete}
-      />
     </>
   );
 }

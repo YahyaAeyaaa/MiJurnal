@@ -3,7 +3,7 @@ import TestimonialCard from "../components/TestimonialCard";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Autoplay } from "swiper/modules";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import testimonials from "../data/dummyTestimonials.json";
+import useTestimonialSection from "../../admin/beranda/controller/useTestimonialSection";
 import "swiper/css";
 import "swiper/css/navigation";
 import { highlightMiJurnal } from "../../../utils/highlightMiJurnal";
@@ -11,28 +11,41 @@ import { highlightMiJurnal } from "../../../utils/highlightMiJurnal";
 export default function TestimonialSection() {
   const [activeIndex, setActiveIndex] = useState(0);
 
-  if (!testimonials || testimonials.length === 0) {
-    return null; 
+  const { testimonials, leadInText, loading } = useTestimonialSection();
+
+  const normalized = (testimonials || []).map((item) => ({
+    id: item.id,
+    name: item.name,
+    review: item.comment,
+    app: item.application,
+    rating: item.rating,
+    image: item.photo ?? item.image ?? item.image_url ?? null,
+  }));
+
+  if (loading) return null;
+
+  if (!normalized || normalized.length === 0) {
+    return null;
   }
 
-  let displayTestimonials = testimonials;
+  let displayTestimonials = normalized;
   let enableLoop = false;
 
-  if (testimonials.length === 1) {
+  if (normalized.length === 1) {
     return (
       <section className="py-12 bg-[#FFF3E850] relative">
         <h2 className="text-3xl font-bold text-center mb-10">
-         {highlightMiJurnal('Dari Pengguna MiJurnal untuk Anda')}
+          {highlightMiJurnal(leadInText || "Dari Pengguna MiJurnal untuk Anda")}
         </h2>
         <div className="flex justify-center">
-          <TestimonialCard testimonial={testimonials[0]} />
+          <TestimonialCard testimonial={normalized[0]} />
         </div>
       </section>
     );
-  } else if (testimonials.length <= 3) {
+  } else if (normalized.length <= 3) {
     enableLoop = false;
-  } else if (testimonials.length <= 5) {
-    displayTestimonials = [...testimonials, ...testimonials];
+  } else if (normalized.length <= 5) {
+    displayTestimonials = [...normalized, ...normalized];
     enableLoop = true;
   } else {
     enableLoop = true;
@@ -41,14 +54,14 @@ export default function TestimonialSection() {
   return (
     <section className="py-12 md:py-24 bg-[#FFF3E850] relative">
       <h2 className="text-3xl md:text-5xl font-extrabold text-center mb-10">
-        {highlightMiJurnal('Dari Pengguna MiJurnal untuk Anda')}
+        {highlightMiJurnal(leadInText || "Dari Pengguna MiJurnal untuk Anda")}
       </h2>
 
       <div className="relative md:max-w-7xl md:mx-auto px-6">
-       <Swiper
+        <Swiper
           modules={[Navigation, Autoplay]}
           spaceBetween={30}
-          slidesPerView={1.3} 
+          slidesPerView={1.3}
           centeredSlides={true}
           loop={enableLoop}
           speed={700}
@@ -61,27 +74,17 @@ export default function TestimonialSection() {
             prevEl: ".custom-prev",
           }}
           onSlideChange={(swiper) =>
-            setActiveIndex(swiper.realIndex % testimonials.length)
+            setActiveIndex(swiper.realIndex % normalized.length)
           }
           breakpoints={{
-            0: {
-              slidesPerView: 1,     
-              centeredSlides: true, 
-              spaceBetween: 0,      
-            },
-            768: {
-              slidesPerView: 1,     
-              centeredSlides: true,
-            },
-            1024: {
-              slidesPerView: 3,     
-              centeredSlides: true,
-            },
+            0: { slidesPerView: 1, centeredSlides: true, spaceBetween: 0 },
+            768: { slidesPerView: 1, centeredSlides: true },
+            1024: { slidesPerView: 3, centeredSlides: true },
           }}
           className="!px-4 !py-4"
         >
           {displayTestimonials.map((testimonial, idx) => {
-            const realIdx = idx % testimonials.length;
+            const realIdx = idx % normalized.length;
             const isActive = realIdx === activeIndex;
 
             return (
@@ -99,7 +102,7 @@ export default function TestimonialSection() {
           })}
         </Swiper>
 
-        {testimonials.length > 1 && (
+        {normalized.length > 1 && (
           <button
             className="custom-prev absolute left-2 top-1/2 -translate-y-1/2 
                       bg-primary-red text-white p-1 md:p-2 rounded-full z-10 
@@ -111,7 +114,7 @@ export default function TestimonialSection() {
           </button>
         )}
 
-        {testimonials.length > 1 && (
+        {normalized.length > 1 && (
           <button
             className="custom-next absolute right-2 top-1/2 -translate-y-1/2 
                       bg-primary-red text-white p-1 md:p-2 rounded-full z-10 

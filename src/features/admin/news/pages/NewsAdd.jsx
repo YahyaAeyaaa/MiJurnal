@@ -2,43 +2,48 @@ import React, { useState } from "react";
 import BreadCrumbs from "../../../../components/common/BreadCrumbs";
 import FormSectionWrapper from "../../../../components/FormSectionWrapper";
 import { Icon } from "@iconify/react";
-import { categoryOptions } from "../../../../constants/categoryOptions";
 import SelectField from "../../../../components/common/SelectField";
 import InputField from "../../../../components/common/InputField";
-import TagInput from "../../../../components/common/TagInput"; 
+import TagInput from "../../../../components/common/TagInput";
 import RichTextEditor from "../../../../components/common/RichTextEditor";
 import Button from "../../../../components/common/Button";
 import { useNavigate } from "react-router-dom";
 import { FaCheckSquare } from "react-icons/fa";
 import { IoSquareOutline } from "react-icons/io5";
+import { createNews } from "../services/newsService";
+import { Toasts } from "../../../../utils/Toast";
+import { useNewsCategories } from "../hooks/useNewsCategories";
+import { validateForm } from "../helper/Validate";
 
 const NewsAdd = () => {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
-    judul_berita: "",
-    description: "",
-    kategori: "",
-    image: null,
+    title: "",
+    content: "",
+    category_id: "",
     tags: [],
-    publish: ""
+    is_published: true,
   });
+  const [thumbnailFile, setThumbnailFile] = useState(null);
+  const [thumbnailPreview, setThumbnailPreview] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState(null);
+  const {
+    options: categoryOptions,
+    isLoading: isCategoriesLoading,
+    error: categoryError,
+  } = useNewsCategories();
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
-    if (file) {
-      const imageURL = URL.createObjectURL(file);
-      setFormData((prev) => ({
-        ...prev,
-        image: imageURL,
-      }));
-    }
+    if (!file) return;
+    setThumbnailFile(file);
+    setThumbnailPreview(URL.createObjectURL(file));
   };
 
   const handleClearImage = () => {
-    setFormData((prev) => ({
-      ...prev,
-      image: null,
-    }));
+    setThumbnailFile(null);
+    setThumbnailPreview(null);
   };
 
   const handleChange = (e) => {
@@ -49,13 +54,6 @@ const NewsAdd = () => {
     }));
   };
 
-  const handleCategoryChange = (e) => {
-    setFormData((prev) => ({
-      ...prev,
-      kategori: e.target.value,
-    }));
-  };
-
   const handleTagsChange = (tags) => {
     setFormData((prev) => ({
       ...prev,
@@ -63,8 +61,45 @@ const NewsAdd = () => {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setIsSubmitting(true);
+    setFormError(null);
+    const errorMessage = validateForm(formData, thumbnailFile);
+    if (errorMessage) {
+      setFormError(errorMessage);
+      Toasts("error", 3000, "Gagal", errorMessage);
+      setIsSubmitting(false);
+      return;
+    }
+
+    try {
+      await createNews({
+        title: formData.title,
+        category_id: formData.category_id,
+        content: formData.content,
+        hashtags: formData.tags,
+        is_published: formData.is_published,
+        thumbnail: thumbnailFile,
+      });
+
+      Toasts("success", 3000, "Berhasil", "Berita berhasil dibuat.");
+      navigate("/admin/berita");
+    } catch (error) {
+      const backendErrors = error.response?.data?.errors;
+      if (backendErrors) {
+        const firstError = Object.values(backendErrors)[0]?.[0];
+        setFormError(firstError || "Validasi gagal.");
+        Toasts("error", 3000, "Gagal", firstError || "Validasi gagal.");
+      } else {
+        const message =
+          error.response?.data?.message || "Gagal membuat berita.";
+        setFormError(message);
+        Toasts("error", 3000, "Gagal", message);
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -75,11 +110,16 @@ const NewsAdd = () => {
         <FormSectionWrapper
           title="Buat Berita"
           description="Buat dan publikasi sebuah berita yang menarik untuk dibaca."
-        >        
+        >
+          {formError && (
+            <p className="text-red-500 text-sm mb-4">{formError}</p>
+          )}
+          {categoryError && (
+            <p className="text-red-500 text-sm mb-4">{categoryError}</p>
+          )}
           <div className="w-full mb-8">
             <label className="block text-[13px] inter text-black mb-3 flex items-center gap-2">
-              Unggah Gambar Thumbnail{" "}
-              <span className="text-primary-orange">*</span>
+              Unggah Gambar Thumbnail <span className="text-primary-orange">*</span>
             </label>
             <div className="relative p-1 w-[500px] h-[282px] rounded-lg flex items-center justify-center bg-[#F9FAFB] cursor-pointer hover:bg-gray-100 transition">
               <svg
@@ -100,14 +140,15 @@ const NewsAdd = () => {
                 />
               </svg>
 
-              {formData.image ? (
+              {thumbnailPreview ? (
                 <>
                   <img
-                    src={formData.image}
+                    src={thumbnailPreview}
                     alt="preview"
                     className="w-full h-full object-cover rounded-lg"
                   />
                   <button
+                    type="button"
                     onClick={handleClearImage}
                     className="absolute -top-2 -right-2 bg-[#DE1B1B] text-white rounded-full p-1.5 z-10 transform transition-transform hover:scale-110"
                   >
@@ -121,7 +162,7 @@ const NewsAdd = () => {
                       src="/images/photo.png"
                       alt="Tambah Gambar"
                       className="w-[100px] h-[100px]"
-                    />{" "}
+                    />
                   </span>
                   <span className="text-xl font-medium inter">Unggah Gambar</span>
                   <input
@@ -138,18 +179,21 @@ const NewsAdd = () => {
           <SelectField
             label="Kategori Berita"
             required
-            name="kategori"
-            value={formData.kategori}
-            onChange={handleCategoryChange}
+            name="category_id"
+            value={formData.category_id}
+            onChange={handleChange}
             options={categoryOptions}
-            placeholder="- Pilih Kategori Berita - "
+            placeholder={
+              isCategoriesLoading ? "Memuat kategori..." : "- Pilih Kategori Berita -"
+            }
+            disabled={isCategoriesLoading}
           />
 
           <InputField
             label="Judul Berita"
-            name="judul_berita"
+            name="title"
             placeholder="Masukkan judul berita Anda"
-            value={formData.judul_berita}
+            value={formData.title}
             onChange={handleChange}
             required
           />
@@ -163,29 +207,35 @@ const NewsAdd = () => {
 
           <RichTextEditor
             label="Deskripsi / Isi Berita"
-            name="description"
-            value={formData.description}
+            name="content"
+            value={formData.content}
+            onChange={(event) =>
+              setFormData((prev) => ({ ...prev, content: event.target.value }))
+            }
             placeholder="Masukkan deskripsi berita Anda di sini"
             required
             height="400px"
-          />          
+          />
         </FormSectionWrapper>
 
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center p-5 bg-white rounded-[10px] gap-3">
           <label className="flex items-center gap-2 cursor-pointer select-none inter text-[13px] text-[#8B8B8B80] font-medium">
             <input
               type="checkbox"
-              checked={formData.publish}
-              onChange={(e) =>
-                setFormData((prev) => ({ ...prev, publish: !prev.publish }))
+              checked={!formData.is_published}
+              onChange={() =>
+                setFormData((prev) => ({
+                  ...prev,
+                  is_published: !prev.is_published,
+                }))
               }
               className="hidden"
             />
             <span className="text-xl">
-              {formData.publish ? (
-                <IoSquareOutline className="text-[#D2D2D2]" />
-              ) : (
+              {!formData.is_published ? (
                 <FaCheckSquare className="text-primary-red" />
+              ) : (
+                <IoSquareOutline className="text-[#D2D2D2]" />
               )}
             </span>
             Jangan Publikasikan Berita Saya
@@ -193,15 +243,18 @@ const NewsAdd = () => {
 
           <div className="flex gap-3 self-end sm:self-auto">
             <Button
+              type="button"
               onClick={() => navigate(-1)}
               className="bg-[#8B8B8B] text-[13px] font-bold rounded-lg hover:bg-gray-500 text-white"
             >
               Batal
             </Button>
             <Button
-              className="bg-[#AA494E] text-[13px] font-bold rounded-lg hover:bg-[#B21E1E] text-white"
+              type="submit"
+              disabled={isSubmitting}
+              className="bg-[#AA494E] text-[13px] font-bold rounded-lg hover:bg-[#B21E1E] text-white disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              Buat Berita
+              {isSubmitting ? "Menyimpan..." : "Buat Berita"}
             </Button>
           </div>
         </div>

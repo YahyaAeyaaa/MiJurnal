@@ -1,30 +1,16 @@
-import React, { useState } from "react";
+import React from "react";
+import { useNavigate } from "react-router-dom";
 import BreadCrumbs from "../../../../components/common/BreadCrumbs";
-import { IoMdStar } from "react-icons/io";
 import InputField from "../../../../components/common/InputField";
 import FileInput from "../../../../components/common/FileInput";
-import Button from "../../../../components/common/Button";
-import { useNavigate } from "react-router-dom";
 import TextareaField from "../../../../components/common/TextareaField";
+import Button from "../../../../components/common/Button";
+import { IoMdStar } from "react-icons/io";
+import useAddTestimonial from "../hooks/useAddTestimonial";
 
 const AddTestimonialPage = () => {
   const navigate = useNavigate();
-  const [rating, setRating] = useState(0);
-  const [formData, setFormData] = useState({
-    user_name: "",
-    review: "",
-    app_name: "",
-    gambar_profile: null,
-  });
-
-  const handleChange = (e) => {
-    const { name, value, files } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: files ? files[0] : value,
-    }));
-  };
-
+  const { formData, rating, loading, handleChange, handleSubmit, setRating, errors } = useAddTestimonial();
 
   return (
     <div className="flex flex-col gap-6 max-w-7xl">
@@ -35,7 +21,7 @@ const AddTestimonialPage = () => {
         ]}
       />
 
-      <form>
+      <form onSubmit={(e) => handleSubmit(e, navigate)}>
         <div className="bg-white p-7.5 rounded-[10px]">
           <FileInput
             label="Gambar Profile"
@@ -43,6 +29,7 @@ const AddTestimonialPage = () => {
             required
             accept="image/*"
             onChange={handleChange}
+            error={errors.gambar_profile}
           />
 
           <InputField
@@ -53,6 +40,7 @@ const AddTestimonialPage = () => {
             onChange={handleChange}
             required
             note="Nama yang akan tampil di testimoni"
+            error={errors.user_name}
           />
 
           <TextareaField
@@ -63,6 +51,7 @@ const AddTestimonialPage = () => {
             onChange={handleChange}
             required
             note="Alasan pengguna memberikan testimoni"
+            error={errors.review}
           />
 
           <InputField
@@ -73,6 +62,7 @@ const AddTestimonialPage = () => {
             onChange={handleChange}
             required
             note="Judul atau Nama Aplikasi"
+            error={errors.app_name}
           />
 
           <div className="flex flex-col items-start gap-2">
@@ -93,6 +83,10 @@ const AddTestimonialPage = () => {
               ))}
             </div>
 
+            {errors.rating && (
+              <p className="text-red-500 text-[11px] mt-1">{errors.rating}</p>
+            )}
+
             <p className="text-[10px] text-[#8B8B8B50] inter">
               Pilih rating yang mewakili tingkat kepuasan pengguna terhadap layanan atau aplikasi.
             </p>
@@ -110,9 +104,12 @@ const AddTestimonialPage = () => {
             </Button>
             <Button
               type="submit"
-              className="bg-[#AA494E] text-[13px] font-bold rounded-lg hover:bg-[#B21E1E] text-white"
+              disabled={loading}
+              className={`bg-[#AA494E] text-[13px] font-bold rounded-lg text-white ${
+                loading ? "opacity-70 cursor-not-allowed" : "hover:bg-[#B21E1E]"
+              }`}
             >
-              Tambah
+              {loading ? "Menambah..." : "Tambah"}
             </Button>
           </div>
         </div>

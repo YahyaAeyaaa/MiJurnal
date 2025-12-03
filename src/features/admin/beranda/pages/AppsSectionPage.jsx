@@ -1,84 +1,53 @@
-import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+
 import BreadCrumbs from "../../../../components/common/BreadCrumbs";
 import FormSectionWrapper from "../../../../components/FormSectionWrapper";
 import InputField from "../../../../components/common/InputField";
 import ApplicationTable from "../components/ApplicationTable";
 import Button from "../../../../components/common/Button";
-import { useNavigate } from "react-router-dom";
-import { Toasts } from "../../../../utils/Toast";
+import LoadingSpinner from "../../../../components/LoadingSpinner";
+import DeleteConfirmModal from "../../../../components/DeleteConfirmModal";
+
 import ChooseAppModal from "../components/ChooseAppModal";
 import EditAppModal from "../components/EditAppModal";
-import DeleteConfirmModal from "../../../../components/DeleteConfirmModal";
-import data from "../data/appsData.json"
+
+import { useAppsSection } from "../hooks/useAppsSection";
+import { useAppsSectionForm } from "../hooks/useAppsSectionForm";
+import { SECTION_IDS } from "../../../../constants/sections";
 
 const AppsSectionPage = () => {
   const navigate = useNavigate();
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [selectedApp, setSelectedApp] = useState(null);
-  const [formData, setFormData] = useState({ teks_pengantar: "" });
-  const [apps, setApps] = useState(data.apps);
-  const appOptions = data.appOptions;
+  const SECTION_ID = SECTION_IDS.LANDING_PAGE;
 
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [selectedToDelete, setSelectedToDelete] = useState(null);
+  const {
+    apps,
+    recordMap,
+    appOptions,
+    leadInText,
+    isLoading,
+    isModalOpen,
+    setIsModalOpen,
+    isEditModalOpen,
+    setIsEditModalOpen,
+    selectedApp,
+    handleAddApp,
+    handleConfirmAdd,
+    handleEdit,
+    handleConfirmEdit,
+    handleDelete,
+  } = useAppsSection(SECTION_ID);
 
-  const handleDelete = (item) => {
-    setSelectedToDelete(item);
-    setIsDeleteModalOpen(true);
-  };
+  const {
+    formData,
+    setFormData,
+    errors,
+    loading,
+    submit,
+  } = useAppsSectionForm(leadInText, apps, recordMap);
 
-  const confirmDelete = () => {
-    setApps((prev) => prev.filter((app) => app.name !== selectedToDelete.name));
-    setIsDeleteModalOpen(false);
-    setSelectedToDelete(null);
-  };
-
-  const handleAddApp = () => {
-    if (apps.length >= 3) {
-      Toasts("warning", 3000, "Maksimal Aplikasi tercapai!", "Kamu hanya bisa menambahkan 3 Aplikasi.");
-      return;
-    }
-    setIsModalOpen(true);
-  };
-
-  const handleConfirmAdd = (selected) => {
-    setIsModalOpen(false);
-    const chosen = appOptions.find((opt) => opt.value === selected);
-    if (chosen) {
-      setApps((prev) => [
-        ...prev,
-        { name: chosen.label, description: "Deskripsi default.", image: "/img/default.png" },
-      ]);
-    }
-  };
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const handleEdit = (item) => {
-    setSelectedApp(item);
-    setIsEditModalOpen(true);
-  };
-
-  const handleConfirmEdit = (selectedValue) => {
-    const chosen = appOptions.find((opt) => opt.value === selectedValue);
-    if (chosen) {
-      setApps((prev) =>
-        prev.map((app) =>
-          app.name === selectedApp.name
-            ? { ...app, name: chosen.label }
-            : app
-        )
-      );
-    }
-    setIsEditModalOpen(false);
-  };
+  if (isLoading) {
+    return <LoadingSpinner />;
+  }
 
   return (
     <div className="flex flex-col gap-6 max-w-7xl">
@@ -86,37 +55,57 @@ const AppsSectionPage = () => {
 
       <FormSectionWrapper
         title="Lead-in Text Apps Section"
-        description="Lead-in text / Teks pengantar akan tampil sebagai judul utama untuk bagian testimoni"
+        description="Lead-in text akan tampil sebagai judul utama"
       >
         <InputField
           label="Masukkan Teks Pengantar"
-          name="teks_pengantar"
+          name="lead_in_text"
           placeholder="Masukkan teks pengantar"
-          value={formData.teks_pengantar}
-          onChange={handleChange}
-          required
+          value={formData.lead_in_text}
+          onChange={(e) =>
+            setFormData((prev) => ({ ...prev, lead_in_text: e.target.value }))
+          }
+          error={errors.lead_in_text}
         />
       </FormSectionWrapper>
 
       <FormSectionWrapper
         title="List Aplikasi"
-        description="Kustomisasi aplikasi-aplikasi apa saja yang ingin Anda tampilkan di halaman terdepan landing page (<span class='text-red-500'>maksimal 3 aplikasi</span>)"
+        description="Maksimal 3 aplikasi"
         showButton
         onButtonClick={handleAddApp}
         buttonText="Pilih Aplikasi"
       >
-        <ApplicationTable data={apps} onEdit={handleEdit} onDelete={handleDelete} />
+        <ApplicationTable
+          data={apps}
+          onEdit={handleEdit}
+          onDelete={handleDelete}
+        />
       </FormSectionWrapper>
 
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center p-5 bg-white rounded-[10px] gap-3">
-        <p className="text-[13px] font-medium inter text-[#8B8B8B] text-left">
-          Aplikasi yang Ditambahkan: {apps.length} / 3 Slide
+      <div className="flex justify-between items-center bg-white p-5 rounded-lg">
+        <p className="text-[13px] text-[#8B8B8B]">
+          Aplikasi ditambahkan: {apps.length} / 3
         </p>
-        <div className="flex gap-3 self-end sm:self-auto">
-          <Button onClick={() => navigate(-1)} className="text-[13px] font-bold bg-[#8B8B8B] rounded-lg hover:bg-gray-500 text-white">
+
+        <div className="flex gap-3">
+          <Button
+            onClick={() => navigate(-1)}
+            className="bg-gray-500 rounded-[8px] text-white"
+          >
             Kembali
           </Button>
-          <Button className="bg-[#AA494E] text-[13px] font-bold rounded-lg hover:bg-[#B21E1E] text-white">Simpan</Button>
+
+          <Button
+            onClick={async () => {
+              const saved = await submit(apps, recordMap);
+              if (saved) navigate(-1);
+            }}
+            disabled={loading || apps.length === 0}
+            className="bg-[#AA494E] text-white rounded-[8px] disabled:opacity-50"
+          >
+            {loading ? "Menyimpan..." : "Simpan"}
+          </Button>
         </div>
       </div>
 
@@ -132,17 +121,12 @@ const AppsSectionPage = () => {
         onClose={() => setIsEditModalOpen(false)}
         onConfirm={handleConfirmEdit}
         defaultValue={
-          appOptions.find(
-            (opt) => opt.label === selectedApp?.name
-          )?.value || ""
+          appOptions.find((opt) => opt.label === selectedApp?.name)?.value || ""
         }
         options={appOptions}
       />
-      <DeleteConfirmModal
-        isOpen={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)}
-        onConfirm={confirmDelete}
-      />
+
+      <DeleteConfirmModal />
     </div>
   );
 };
