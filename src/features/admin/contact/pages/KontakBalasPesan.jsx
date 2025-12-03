@@ -10,6 +10,7 @@ import { getGlobalColor, getInitials } from "../../../../utils/avatarGenerator";
 import RichTextEditor from "../components/RichTextEditor";
 import "../style/quill.css"
 import LoadingSpinner from "../../../../components/LoadingSpinner";
+import { currentUser } from "../data/currentUser"
 
 const KontakBalasPesanPage = () => {
   const { id } = useParams();
@@ -53,11 +54,6 @@ const KontakBalasPesanPage = () => {
 
   const originalMessageDetail = messageData;
   const existingReplies = messageData.replies || [];
-  const currentUser = {
-    name: "Admin",
-    email: "admin@example.com",
-    avatar: "https://ui-avatars.com/api/?name=Admin&background=random"
-  };
 
   const { formattedDate, daysAgo } = formatDate(originalMessageDetail.created_at);
 

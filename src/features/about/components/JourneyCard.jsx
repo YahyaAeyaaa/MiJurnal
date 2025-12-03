@@ -4,7 +4,7 @@ const JourneyCard = ({ year, description }) => {
   return (
     <div
       className="
-        w-full max-w-[350px] 
+        w-full min-w-[350px] min-h-[200px]
         rounded-2xl shadow-sm 
         p-4 sm:p-5 
         transition-all duration-300 
