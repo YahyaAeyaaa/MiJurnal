@@ -96,8 +96,13 @@ export const useHighlight = () => {
       }
 
       for (let i = 0; i < form.rows.length; i++) {
-        const row = form.rows[i];
-        if (!row.id && !row.text.trim() && !row.image) continue;
+      const row = form.rows[i];
+
+      const text = row?.text?.trim() ?? "";
+      const hasImg = Boolean(row?.image || row?.preview);
+      if (!row.id && text === "" && !row.image && !row.preview) {
+        continue;
+      }
 
         const fd = new FormData();
         fd.append("section_id", sectionId);
@@ -106,7 +111,9 @@ export const useHighlight = () => {
         fd.append("is_main", 0);
         fd.append("is_active", 1);
 
-        if (row.image instanceof File) fd.append("icon", row.image);
+        if (row.image instanceof File) {
+          fd.append("icon", row.image);
+        }
 
         if (!row.id) {
           fd.append("slug", generateSlug(form.judul_section, i));
