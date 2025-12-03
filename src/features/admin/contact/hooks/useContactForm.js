@@ -1,7 +1,7 @@
 import { Toasts } from "../../../../utils/Toast";
 import { useContactApi } from "../api/apiContact";
 import { useState } from "react";
-import { contactSchema } from "../schemas/ContactSchema";
+import { contactSchema } from "../schemas/contactSchema";
 
 export function useContactForm(initialData = {}, contactId = null) {
     const api = useContactApi()
