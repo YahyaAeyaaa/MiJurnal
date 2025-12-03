@@ -4,10 +4,23 @@ import { useNewsCategories } from "../../admin/news/hooks/useNewsCategories";
 
 const parseHashtags = (hashtags) => {
   if (!hashtags) return [];
-  return hashtags
-    .split(/\s+/)
-    .map((tag) => tag.replace(/^#/, "").trim())
-    .filter(Boolean);
+
+  // Backend sekarang mengirimkan hashtags sebagai array (lihat admin newsService)
+  // tapi tetap dukung format string lama sebagai fallback.
+  if (Array.isArray(hashtags)) {
+    return hashtags
+      .map((tag) => (tag || "").toString().replace(/^#/, "").trim())
+      .filter(Boolean);
+  }
+
+  if (typeof hashtags === "string") {
+    return hashtags
+      .split(/\s+/)
+      .map((tag) => tag.replace(/^#/, "").trim())
+      .filter(Boolean);
+  }
+
+  return [];
 };
 
 const formatDate = (dateString) => {
