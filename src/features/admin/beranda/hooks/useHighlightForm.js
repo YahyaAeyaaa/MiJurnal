@@ -93,12 +93,14 @@ export const useHighlightForm = () => {
 
   const updateRow = (index, newRow) => {
     setHighlightForm((prev) => {
-      const copy = [...prev.rows];
+      const currentRows = Array.isArray(prev.rows) ? prev.rows : [];
+      const copy = [...currentRows];
       copy[index] = newRow;
       return { ...prev, rows: copy };
     });
     setErrors((prev) => {
-      const copyRows = [...prev.rows];
+      const currentRows = Array.isArray(prev.rows) ? prev.rows : [];
+      const copyRows = [...currentRows];
       copyRows[index] = { text: null, image: null };
       return { ...prev, rows: copyRows };
     });
