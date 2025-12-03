@@ -20,10 +20,11 @@ const Navbar = () => {
   }, [location]);
 
   // Transform API applications to navbar format
-  // Hanya ambil name dan description dari API, image tetap default
+  // Gunakan lead_in_text sebagai label utama di navbar (bukan name),
+  // supaya teks yang tampil lebih marketing/description friendly.
   const applicationItems = applications.map((app) => ({
     id: app.id,
-    label: app.name,
+    label: app.lead_in_text || app.name,
     route: `/aplikasi/${app.slug}`,
     description: app.description || app.lead_in_text || "",
     image: "/logo.png", // Image default, tidak dari API

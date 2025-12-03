@@ -39,7 +39,8 @@ const HeroSection = ({
       imageAlt={imageAlt}
       reverse={reverse}
       extraActions={googlePlayButton}
-      buttonClassName="px-5 sm:px-6 md:px-8 rounded-xl font-semibold text-white border-0"
+      // Perbesar ukuran tombol utama (padding & font-size) tanpa mengubah text
+      buttonClassName="px-8 sm:px-10 md:px-12 py-3 sm:py-3 md:py-3 rounded-xl font-semibold text-sm sm:text-base md:text-lg text-white border-0"
       buttonStyle={{ backgroundColor: primaryButtonColor }}
     />
   );

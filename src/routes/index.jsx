@@ -1,8 +1,6 @@
 import { createBrowserRouter } from "react-router-dom";
 import Home from "../features/home/pages/Home";
 import MainLayout from "../layout/MainLayout";
-import JurnalMengajar from "../features/applications/pages/JurnalMengajar";
-import JurnalSiswa from "../features/applications/pages/JurnalSiswa";
 import News from "../features/news/pages/News";
 import About from "../features/about/pages/About";
 import ProtectedLayout from "../layout/ProtectedLayout";
@@ -43,9 +41,10 @@ import EditTestimonialPage from "../features/admin/beranda/pages/EditTestimonial
 import HeroSection from "../features/admin/application/pages/HerooSection";
 import AppsSection from '../features/admin/application/pages/AppsSection'
 import FeatureSection from "../features/admin/application/pages/featureSection";
-import DetailAplikasi from "../features/admin/application/pages/DetailAplikasi";
+import DetailAplikasiAdmin from "../features/admin/application/pages/DetailAplikasi";
 import HeroSectionById from "../features/admin/application/pages/HeroSectionById";
 import HomePageTentang from "../features/admin/tentang/HomePageTentang/page";
+import DetailAplikasi from "../features/applications/pages/detailAplikasi";
 
 export const router = createBrowserRouter([
   {
@@ -64,16 +63,8 @@ export const router = createBrowserRouter([
             element: <ListAplikasi />
           },
           {
-            path: "jurnal-mengajar",
-            element: <JurnalMengajar />
-          },
-          {
-            path: "jurnal-siswa",
-            element: <JurnalSiswa />
-          },
-          {
-            path: "jurnal-kehadiran",
-            element: <JurnalSiswa />
+            path: ":slug",
+            element: <DetailAplikasi />
           }
         ]
       },
@@ -205,7 +196,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'aplikasi/detail/:id',
-        element: <DetailAplikasi />
+        element: <DetailAplikasiAdmin />
       },
       {
         path: 'aplikasi/feature-section',

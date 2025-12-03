@@ -1,12 +1,6 @@
-export const HERO_SLUGS = {
-  JURNAL_SISWA:
-    "belajar-lebih-teratur-dan-menyenangkan-dengan-jurnal-siswa-di-mijurnal",
-  JURNAL_MENGAJAR:
-    "mijurnal-banner",
-};
+// File ini sudah tidak digunakan lagi karena slug aplikasi sekarang
+// diambil langsung dari API dan URL dinamis `/aplikasi/:slug`.
+// Disimpan sementara sebagai placeholder agar import lama tidak error
+// sebelum seluruh kode lama dibersihkan.
 
-// peringatan ini buat sementara doang, sementara slugnya hardcode, maaf ya, nanti di ubah kok
-// alasan kenapa slugnya hardcode karena di halaman daftar aplikasi belum selesai, jadi kalo klik lihat aplikasi belum by slug, intinya gitu deh
-// pokoknya nanti ini di ganti kok, tenang aja
-
-
+export const HERO_SLUGS = {};
