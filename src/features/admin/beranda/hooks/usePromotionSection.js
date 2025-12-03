@@ -15,16 +15,16 @@ export const usePromotionSection = () => {
     app_rate: "",
   });
 
+  const [errors, setErrors] = useState({});
+
   // GET
   const fetchPromotion = async () => {
     try {
       setLoading(true);
 
-      // GET
       const res = await apiClient.get("/promotions");
 
       if (res.data) {
-        // antisipasi response API
         const list =
           res.data.data?.data ||
           res.data.data ||
@@ -35,7 +35,6 @@ export const usePromotionSection = () => {
           return;
         }
 
-        // Ambil data terakhir
         const latest = list[list.length - 1];
 
         setPromotionId(latest.id);
@@ -57,19 +56,26 @@ export const usePromotionSection = () => {
     }
   };
 
-  // SAVE
+  // SAVE + VALIDASI MANUAL
   const savePromotion = async (onSuccess, payload) => {
     try {
       setLoading(true);
 
-      const empty = Object.values(payload).some(
-        (v) => typeof v === "string" && v.trim() === ""
-      );
+      const newErrors = {};
 
-      if (empty) {
-        Toasts("warning", 3000, "Semua field harus diisi!");
+      Object.entries(payload).forEach(([key, val]) => {
+        if (typeof val === "string" && val.trim() === "") {
+          newErrors[key] = "Field ini wajib diisi!";
+        }
+      });
+
+      if (Object.keys(newErrors).length > 0) {
+        setErrors(newErrors);
+        setLoading(false);
         return;
       }
+
+      setErrors({});
 
       const formattedPayload = {
         title: payload.judul_section,
@@ -81,7 +87,7 @@ export const usePromotionSection = () => {
         app_rating: payload.app_rate,
       };
 
-      // PUT or POST
+      // PUT atau POST
       if (promotionId) {
         await apiClient.put(`/promotions/${promotionId}`, formattedPayload);
         Toasts("success", 3000, "Berhasil memperbarui Promotion Section!");
@@ -107,6 +113,7 @@ export const usePromotionSection = () => {
     loading,
     formData,
     setFormData,
+    errors,
     savePromotion,
   };
 };

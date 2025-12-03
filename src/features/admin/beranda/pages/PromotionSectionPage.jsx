@@ -1,25 +1,74 @@
-import React from 'react';
+import React, { useState } from 'react';
 import BreadCrumbs from '../../../../components/common/BreadCrumbs';
 import InputField from '../../../../components/common/InputField';
 import FormSectionWrapper from '../../../../components/FormSectionWrapper';
 import Button from '../../../../components/common/Button';
 import { useNavigate } from 'react-router-dom';
 import { usePromotionSection } from '../hooks/usePromotionSection';
+import { Toasts } from "../../../../utils/Toast";
 
 const PromotionSectionPage = () => {
   const navigate = useNavigate();
   const { loading, formData, setFormData, savePromotion } = usePromotionSection();
 
+  const [errors, setErrors] = useState({});
+
   const handleChange = (e) => {
     const { name, value } = e.target;
+
+    const numericFields = ["active_user", "app_user", "app_rate"];
+    if (numericFields.includes(name)) {
+      if (!/^[0-9]*$/.test(value)) return; // Tolak input selain angka
+    }
+
     setFormData((prev) => ({
       ...prev,
       [name]: value,
     }));
+
+    setErrors((prev) => ({
+      ...prev,
+      [name]: "",
+    }));
+  };
+
+  const validateInputs = () => {
+    let newErrors = {};
+
+    // field wajib
+    if (!formData.judul_section.trim()) newErrors.judul_section = "Judul wajib diisi!";
+    if (!formData.subjudul_section.trim()) newErrors.subjudul_section = "Subjudul wajib diisi!";
+    if (!formData.label_tombol.trim()) newErrors.label_tombol = "Label tombol wajib diisi!";
+
+    // validasi angka
+    const numericFields = [
+      { key: "active_user", label: "Pengguna aktif" },
+      { key: "app_user", label: "Pengguna aplikasi" },
+      { key: "app_rate", label: "Rating aplikasi" },
+    ];
+
+    numericFields.forEach((field) => {
+      const value = formData[field.key];
+
+      if (!value.trim()) {
+        newErrors[field.key] = `${field.label} wajib diisi!`;
+      } else if (!/^[0-9]+$/.test(value)) {
+        newErrors[field.key] = `${field.label} harus berupa angka!`;
+      }
+    });
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0;
   };
 
   // Submit
   const handleSubmit = () => {
+    if (!validateInputs()) {
+      Toasts("warning", 3000, "Masih ada field yang tidak valid!");
+      return;
+    }
+
     const payload = {
       judul_section: formData.judul_section,
       subjudul_section: formData.subjudul_section,
@@ -44,8 +93,9 @@ const PromotionSectionPage = () => {
           value={formData.judul_section}
           onChange={handleChange}
           required
-          note="Teks akan tampil sebagai judul utama untuk promosi"
+          error={errors.judul_section}
         />
+
         <InputField
           label="Masukkan Subjudul Promotion Section"
           name="subjudul_section"
@@ -53,8 +103,7 @@ const PromotionSectionPage = () => {
           value={formData.subjudul_section}
           onChange={handleChange}
           required
-          note="Teks akan tampil sebagai textarea atau deskripsi singkat"
-          inputStyle="!mb-0"
+          error={errors.subjudul_section}
         />
       </div>
 
@@ -65,8 +114,7 @@ const PromotionSectionPage = () => {
           placeholder="Masukkan teks dalam tombol"
           value={formData.label_tombol}
           onChange={handleChange}
-          note="Contoh: “Download Aplikasi Sekarang”"
-          inputStyle="!mb-0"
+          error={errors.label_tombol}
         />
       </FormSectionWrapper>
 
@@ -74,46 +122,46 @@ const PromotionSectionPage = () => {
         <InputField
           label="Pengguna Aktif"
           name="active_user"
-          placeholder="Masukkan teks nominal angka pengguna aktif"
+          placeholder="Masukkan nominal pengguna aktif"
           value={formData.active_user}
           onChange={handleChange}
-          note="Akan menampilkan nominal angka"
+          error={errors.active_user}
         />
+
         <InputField
           label="Pengguna Aplikasi"
           name="app_user"
-          placeholder="Masukkan teks nominal angka pengguna aplikasi"
+          placeholder="Masukkan nominal pengguna aplikasi"
           value={formData.app_user}
           onChange={handleChange}
-          note="Akan menampilkan nominal angka"
+          error={errors.app_user}
         />
+
         <InputField
           label="Rating Aplikasi"
           name="app_rate"
-          placeholder="Masukkan teks nominal angka rating aplikasi"
+          placeholder="Masukkan rating aplikasi"
           value={formData.app_rate}
           onChange={handleChange}
-          note="Akan menampilkan nominal angka"
-          inputStyle="!mb-0"
+          error={errors.app_rate}
         />
       </FormSectionWrapper>
 
-      <div className="flex flex-col sm:flex-row justify-end items-start sm:items-center p-5 bg-white rounded-[10px] gap-3">
-        <div className="flex gap-3 self-end sm:self-auto">
-          <Button
-            onClick={() => navigate(-1)}
-            className="bg-[#8B8B8B] text-[13px] font-bold rounded-lg hover:bg-gray-500 text-white"
-          >
-            Kembali
-          </Button>
-          <Button
-            disabled={loading}
-            onClick={handleSubmit}
-            className="bg-[#AA494E] text-[13px] font-bold rounded-lg hover:bg-[#B21E1E] text-white"
-          >
-            {loading ? "Menyimpan..." : "Simpan"}
-          </Button>
-        </div>
+      <div className="flex justify-end p-5 bg-white rounded-[10px] gap-3">
+        <Button
+          onClick={() => navigate(-1)}
+          className="bg-[#8B8B8B] text-[13px] font-bold rounded-lg hover:bg-gray-500 text-white"
+        >
+          Kembali
+        </Button>
+
+        <Button
+          disabled={loading}
+          onClick={handleSubmit}
+          className="bg-[#AA494E] text-[13px] font-bold rounded-lg hover:bg-[#B21E1E] text-white"
+        >
+          {loading ? "Menyimpan..." : "Simpan"}
+        </Button>
       </div>
     </div>
   );
