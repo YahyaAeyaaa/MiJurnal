@@ -19,7 +19,7 @@ export default function ContactInfo({ data }) {
         </div>
         <div>
           <p className="font-bold text-[#0A033C] text-sm md:text-[15px]">No. Telp</p>
-          <p className="text-[#0A033C80] text-[10px] md:text-xs">{data.phone}</p>
+          <p className="text-[#0A033C80] text-[10px] md:text-xs">{data.phone_number}</p>
         </div>
       </div>
 
@@ -29,7 +29,7 @@ export default function ContactInfo({ data }) {
         </div>
         <div>
           <p className="font-bold text-[#0A033C] text-sm md:text-[15px]">Alamat Kantor</p>
-          <p className="text-[#0A033C80] text-[10px] md:text-xs">{data.address}</p>
+          <p className="text-[#0A033C80] text-[10px] md:text-xs">{data.office_address}</p>
         </div>
       </div>
     </div>

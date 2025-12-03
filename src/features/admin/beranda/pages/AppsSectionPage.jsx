@@ -13,9 +13,11 @@ import EditAppModal from "../components/EditAppModal";
 
 import { useAppsSection } from "../hooks/useAppsSection";
 import { useAppsSectionForm } from "../hooks/useAppsSectionForm";
+import { SECTION_IDS } from "../../../../constants/sections";
 
 const AppsSectionPage = () => {
   const navigate = useNavigate();
+  const SECTION_ID = SECTION_IDS.LANDING_PAGE;
 
   const {
     apps,
@@ -33,7 +35,7 @@ const AppsSectionPage = () => {
     handleEdit,
     handleConfirmEdit,
     handleDelete,
-  } = useAppsSection();
+  } = useAppsSection(SECTION_ID);
 
   const {
     formData,
