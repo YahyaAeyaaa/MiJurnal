@@ -36,20 +36,31 @@ const DetailAplikasi = () => {
     );
   }
 
+ 
+  const banners = application.section?.banners || [];
+  const primaryBanner =
+    banners.find((banner) => banner.published) || banners[0] || null;
+
   const heroData = {
-    title: application.name,
-    description: application.description,
-    primaryButtonText: application.button_text || "Selengkapnya",
+    title:
+      primaryBanner?.title ||
+      application.lead_in_text ||
+      application.name,
+    description:
+      primaryBanner?.description || application.description,
+    primaryButtonText:
+      primaryBanner?.button_text ||
+      application.button_text ||
+      "Selengkapnya",
     primaryButtonColor: application.text_color || "#E45E14",
     showGooglePlayButton: true,
-    imageSrc: application.image,
-    imageAlt: application.name,
+    imageSrc: primaryBanner?.image || application.image,
+    imageAlt: primaryBanner?.title || application.name,
     reverse: true,
   };
 
   const featuresData =
     application.features?.map((feature) => ({
-      // Heading card: "Fitur {lead_in_text} {feature.name}"
       title: feature.name,
       description: feature.description || application.description,
       appName: application.lead_in_text || application.name,

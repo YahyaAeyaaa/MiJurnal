@@ -4,6 +4,8 @@ import ApplicationSection from "../../home/sections/ApplicationSection";
 import TestimonialSection from "../../home/sections/TestimonialSection";
 import FAQSection from "../../home/sections/FAQSection";
 import { heroAnimations } from "../animations/heroAnimations";
+import { SECTION_IDS } from "../../../constants/sections";
+import { useBannerById } from "../hooks/useBannerById";
 
 // Section scroll animation
 const fadeInUp = {
@@ -11,7 +13,27 @@ const fadeInUp = {
   show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
 };
 
+// Banner ID hero untuk halaman daftar aplikasi (diset dari backend)
+const LIST_APPS_BANNER_ID = "a081446f-7452-4740-be16-63f1f3a675a0";
+
 export default function ListAplikasi() {
+  const { data: banner } = useBannerById({
+    sectionId: SECTION_IDS.APPLICATION_HERO_SECTION,
+    bannerId: LIST_APPS_BANNER_ID,
+  });
+
+  const title =
+    banner?.title ||
+    "MiJurnal menghadirkan beragam aplikasi untuk hidup, kerja, dan belajar lebih teratur dalam satu tempat.";
+
+  const description =
+    banner?.description ||
+    "Di MiJurnal, Anda bisa menemukan berbagai aplikasi mulai dari belajar, kerja, hingga aktivitas sehari-hari. Semua terhubung dalam satu platform agar hidup lebih teratur dan efisien.";
+
+  const buttonText = banner?.button_text || "Kembali ke Beranda";
+  const buttonLink = banner?.button_link || "/";
+  const heroImage = banner?.image || "/images/komputers.png";
+
   return (
     <>
       <motion.div
@@ -39,10 +61,10 @@ export default function ListAplikasi() {
                 variants={heroAnimations.text}
               >
                 <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-3xl font-bold leading-tight sm:leading-snug">
-                  MiJurnal menghadirkan beragam aplikasi untuk hidup, kerja, dan belajar lebih teratur dalam satu tempat.
+                  {title}
                 </h1>
                 <p className="text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl leading-relaxed opacity-90">
-                  Di MiJurnal, Anda bisa menemukan berbagai aplikasi mulai dari belajar, kerja, hingga aktivitas sehari-hari. Semua terhubung dalam satu platform agar hidup lebih teratur dan efisien.
+                  {description}
                 </p>
 
                 <motion.div
@@ -50,10 +72,10 @@ export default function ListAplikasi() {
                   variants={heroAnimations.button}
                 >
                   <Button
-                    to="/"
+                    to={buttonLink}
                     className="border-2 border-white text-white hover:bg-white hover:text-red-600 transition-all duration-300 px-4 py-2 sm:px-6 sm:py-2.5 md:px-8 md:py-3 text-sm sm:text-base md:text-lg font-medium w-full sm:w-auto"
                   >
-                    Kembali ke Beranda
+                    {buttonText}
                   </Button>
                 </motion.div>
               </motion.div>
@@ -65,7 +87,7 @@ export default function ListAplikasi() {
               >
                 <div className="relative">
                   <img
-                    src='/images/komputers.png'
+                    src={heroImage}
                     alt="MiJurnal Applications"
                     className="w-full h-auto max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg xl:max-w-2xl mx-auto md:mx-0 mt-10"
                   />
