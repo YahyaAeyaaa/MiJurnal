@@ -1,85 +1,21 @@
-import React, { useState } from 'react';
+import React from 'react';
 import BreadCrumbs from '../../../../components/common/BreadCrumbs';
 import InputField from '../../../../components/common/InputField';
 import FormSectionWrapper from '../../../../components/FormSectionWrapper';
 import Button from '../../../../components/common/Button';
 import { useNavigate } from 'react-router-dom';
 import { usePromotionSection } from '../hooks/usePromotionSection';
-import { Toasts } from "../../../../utils/Toast";
 
 const PromotionSectionPage = () => {
   const navigate = useNavigate();
-  const { loading, formData, setFormData, savePromotion } = usePromotionSection();
 
-  const [errors, setErrors] = useState({});
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    const numericFields = ["active_user", "app_user", "app_rate"];
-    if (numericFields.includes(name)) {
-      if (!/^[0-9]*$/.test(value)) return; // Tolak input selain angka
-    }
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-
-    setErrors((prev) => ({
-      ...prev,
-      [name]: "",
-    }));
-  };
-
-  const validateInputs = () => {
-    let newErrors = {};
-
-    // field wajib
-    if (!formData.judul_section.trim()) newErrors.judul_section = "Judul wajib diisi!";
-    if (!formData.subjudul_section.trim()) newErrors.subjudul_section = "Subjudul wajib diisi!";
-    if (!formData.label_tombol.trim()) newErrors.label_tombol = "Label tombol wajib diisi!";
-
-    // validasi angka
-    const numericFields = [
-      { key: "active_user", label: "Pengguna aktif" },
-      { key: "app_user", label: "Pengguna aplikasi" },
-      { key: "app_rate", label: "Rating aplikasi" },
-    ];
-
-    numericFields.forEach((field) => {
-      const value = formData[field.key];
-
-      if (!value.trim()) {
-        newErrors[field.key] = `${field.label} wajib diisi!`;
-      } else if (!/^[0-9]+$/.test(value)) {
-        newErrors[field.key] = `${field.label} harus berupa angka!`;
-      }
-    });
-
-    setErrors(newErrors);
-
-    return Object.keys(newErrors).length === 0;
-  };
-
-  // Submit
-  const handleSubmit = () => {
-    if (!validateInputs()) {
-      Toasts("warning", 3000, "Masih ada field yang tidak valid!");
-      return;
-    }
-
-    const payload = {
-      judul_section: formData.judul_section,
-      subjudul_section: formData.subjudul_section,
-      label_tombol: formData.label_tombol,
-      active_user: formData.active_user,
-      app_user: formData.app_user,
-      app_rate: formData.app_rate,
-    };
-
-    savePromotion(() => navigate(-1), payload);
-  };
+  const {
+    loading,
+    formData,
+    handleChange,
+    handleSubmit,
+    errors,
+  } = usePromotionSection(navigate);
 
   return (
     <div className="flex flex-col gap-6 max-w-7xl">
