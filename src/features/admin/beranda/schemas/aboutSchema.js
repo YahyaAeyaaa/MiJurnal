@@ -1,0 +1,36 @@
+import { z } from "zod";
+import { cleanHTML } from "../../../../helper/cleanHtml";
+
+export const aboutSchema = (mode = "add") =>
+  z
+    .object({
+      deskripsiHalaman1: z
+        .string()
+        .refine((v) => cleanHTML(v).length > 0, "Deskripsi Halaman 1 wajib diisi"),
+      gambarHalaman1: z.any().nullable(),
+      deskripsiHalaman2: z
+        .string()
+        .refine((v) => cleanHTML(v).length > 0, "Deskripsi Halaman 2 wajib diisi"),
+      gambarHalaman2: z.any().nullable(),
+      deskripsiPencapaian: z
+        .string()
+        .refine((v) => cleanHTML(v).length > 0, "Deskripsi Pencapaian wajib diisi"),
+    })
+    .superRefine((data, ctx) => {
+      if (mode === "add") {
+        if (!(data.gambarHalaman1 instanceof File)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["gambarHalaman1"],
+            message: "Gambar Halaman 1 wajib diupload",
+          });
+        }
+        if (!(data.gambarHalaman2 instanceof File)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["gambarHalaman2"],
+            message: "Gambar Halaman 2 wajib diupload",
+          });
+        }
+      }
+    });
