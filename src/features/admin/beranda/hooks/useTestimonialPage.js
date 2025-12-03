@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import useTestimonialSection from "../controller/useTestimonialSection";
 import { useDeleteModal } from "../../../../store/useDeleteModal";
+import { Toasts } from "../../../../utils/Toast";
 
 export default function useTestimonialSectionPage() {
   const navigate = useNavigate();
@@ -16,8 +17,11 @@ export default function useTestimonialSectionPage() {
   const { openDeleteModal } = useDeleteModal(); 
 
   const handleSave = async () => {
+    if (!leadInText.trim()) {
+      Toasts("error", 3000, "Gagal Simpan", "Lead-in text wajib diisi"); 
+      return;
+    }
     await updateLeadInText(leadInText);
-    setLeadInText("");
     navigate("/admin/beranda");
   };
 
