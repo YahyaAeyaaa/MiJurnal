@@ -3,8 +3,8 @@ import { Toasts } from "../../../../utils/Toast";
 import { useDeleteModal } from "../../../../store/useDeleteModal";
 import { useAppsApi } from "../api/apiApps";
 
-export const useAppsSection = () => {
-  const api = useAppsApi();
+export const useAppsSection = (sectionId) => {
+  const api = useAppsApi(sectionId);
 
   const [apps, setApps] = useState([]);
   const [recordMap, setRecordMap] = useState({});
