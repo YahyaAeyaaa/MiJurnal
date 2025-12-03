@@ -17,11 +17,6 @@ import { Toasts } from "../../../../utils/Toast";
 import { useNewsCategories } from "../hooks/useNewsCategories";
 import LoadingSpinner from "../../../../components/LoadingSpinner";
 
-const formatHashtags = (tags = []) =>
-  tags
-    .map((tag) => `#${tag.replace(/^#/, "")}`)
-    .join(" ")
-    .trim();
 
 const NewsEdit = () => {
   const navigate = useNavigate();
@@ -98,7 +93,7 @@ const NewsEdit = () => {
         title: formData.title,
         category_id: formData.category_id,
         content: formData.content,
-        hashtags: formatHashtags(formData.tags),
+        hashtags: formData.tags,
         is_published: formData.is_published,
         thumbnail: thumbnailFile,
         removeThumbnail,
