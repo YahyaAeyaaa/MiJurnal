@@ -88,6 +88,7 @@ export const useHighlightForm = () => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setHighlightForm((prev) => ({ ...prev, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: null }));
   };
 
   const updateRow = (index, newRow) => {
@@ -96,6 +97,11 @@ export const useHighlightForm = () => {
       copy[index] = newRow;
       return { ...prev, rows: copy };
     });
+    setErrors((prev) => {
+      const copyRows = [...prev.rows];
+      copyRows[index] = { text: null, image: null };
+      return { ...prev, rows: copyRows };
+    });
   };
 
   const updateRowArray = (newRows) => {
@@ -103,15 +109,28 @@ export const useHighlightForm = () => {
   };
 
   const handleSubmit = async () => {
-    if (!highlightForm.judul_section?.trim() && !highlightForm.deskripsi?.trim()) {
+    if (!highlightForm.judul_section?.trim() || !highlightForm.deskripsi?.trim()) {
+      setErrors({
+        judul_section: !highlightForm.judul_section?.trim() ? "Judul section wajib diisi" : null,
+        deskripsi: !highlightForm.deskripsi?.trim() ? "Deskripsi wajib diisi" : null,
+        rows: Array.from({ length: 4 }, () => ({ text: null, image: null })),
+      });
+
       Toasts("error", 3000, "Validasi Gagal", "Judul section dan deskripsi wajib diisi");
       return false;
     }
     const allRowsEmpty = highlightForm.rows.every(
-      (r) => (!r.text?.trim() && !r.image && !r.preview)
+      (r) => !r.text?.trim() && !r.image && !r.preview
     );
 
     if (allRowsEmpty) {
+      const rowErrors = highlightForm.rows.map(() => ({
+        text: "Minimal isi 1 poin highlight",
+        image: "Minimal isi 1 poin highlight",
+      }));
+
+      setErrors((prev) => ({ ...prev, rows: rowErrors }));
+
       Toasts("error", 3000, "Validasi Gagal", "Minimal isi 1 poin highlight (keterangan & gambar)");
       return false;
     }
