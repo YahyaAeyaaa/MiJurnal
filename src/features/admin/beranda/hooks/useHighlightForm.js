@@ -1,8 +1,11 @@
 import { useState, useEffect } from "react";
 import useHighlight from "../controller/useHighlight";
+import { highlightSchema } from "../schemas/highlightSchemas";
+import { Toasts } from "../../../../utils/Toast";
 
 export const useHighlightForm = () => {
-  const { highlight, points, loading, submitHighlight, deletePoint } = useHighlight();
+  const { highlight, points, loading, submitHighlight, deletePoint } =
+    useHighlight();
 
   const [highlightForm, setHighlightForm] = useState({
     judul_section: "",
@@ -15,6 +18,38 @@ export const useHighlightForm = () => {
     })),
   });
 
+  const [errors, setErrors] = useState({}); 
+
+  const formatZodErrors = (issues) => {
+    const formatted = {
+      judul_section: null,
+      deskripsi: null,
+      rows: Array.from({ length: 4 }, () => ({
+        text: null,
+        image: null,
+      })),
+    };
+
+    issues.forEach((err) => {
+      const path = err.path;
+
+      if (path.length === 1) {
+        formatted[path[0]] = err.message;
+      }
+
+      if (path[0] === "rows" && path.length === 3) {
+        const index = path[1];
+        const field = path[2];
+        if (formatted.rows[index]) {
+          formatted.rows[index][field] = err.message;
+        }
+      }
+    });
+
+    return formatted;
+  };
+
+  
 
   // MAP HEADER
   useEffect(() => {
@@ -26,7 +61,6 @@ export const useHighlightForm = () => {
       }));
     }
   }, [highlight]);
-
 
   // MAP POINTS
   useEffect(() => {
@@ -51,7 +85,6 @@ export const useHighlightForm = () => {
     setHighlightForm((prev) => ({ ...prev, rows: mapped }));
   }, [points]);
 
-
   const handleChange = (e) => {
     const { name, value } = e.target;
     setHighlightForm((prev) => ({ ...prev, [name]: value }));
@@ -69,8 +102,44 @@ export const useHighlightForm = () => {
     setHighlightForm((prev) => ({ ...prev, rows: newRows }));
   };
 
-
   const handleSubmit = async () => {
+    if (!highlightForm.judul_section?.trim() && !highlightForm.deskripsi?.trim()) {
+      Toasts("error", 3000, "Validasi Gagal", "Judul section dan deskripsi wajib diisi");
+      return false;
+    }
+    const allRowsEmpty = highlightForm.rows.every(
+      (r) => (!r.text?.trim() && !r.image && !r.preview)
+    );
+
+    if (allRowsEmpty) {
+      Toasts("error", 3000, "Validasi Gagal", "Minimal isi 1 poin highlight (keterangan & gambar)");
+      return false;
+    }
+
+    const validation = highlightSchema.safeParse(highlightForm);
+
+    if (!validation.success) {
+      const issues = validation.error.issues;
+      const firstError = issues?.[0]?.message || "Validasi gagal";
+
+      Toasts("error", 3000, "Validasi Gagal", firstError);
+
+      const formattedErrors = formatZodErrors(issues);
+
+      setErrors(formattedErrors);
+
+      return false;
+    }
+
+    setErrors({
+      judul_section: null,
+      deskripsi: null,
+      rows: Array.from({ length: 4 }, () => ({
+        text: null,
+        image: null,
+      })),
+    });
+
     return await submitHighlight(highlightForm);
   };
 
@@ -82,5 +151,7 @@ export const useHighlightForm = () => {
     handleSubmit,
     deletePoint,
     loading,
+    errors,
+    setErrors,
   };
 };

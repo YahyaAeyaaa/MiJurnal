@@ -5,6 +5,7 @@ import TextareaField from '../../../../components/common/TextareaField'
 import BreadCrumbs from '../../../../components/common/BreadCrumbs'
 import HighlightTable from '../components/HighlightTable'
 import Button from '../../../../components/common/Button'
+import DeleteConfirmModal from '../../../../components/DeleteConfirmModal'
 import { useHighlightForm } from '../hooks/useHighlightForm'
 import { useNavigate } from 'react-router-dom'
 
@@ -17,7 +18,8 @@ const HighlightSectionPage = () => {
     loading, 
     updateRow,
     updateRowArray,
-    deletePoint
+    deletePoint,
+    errors
   } = useHighlightForm();
 
   const onSubmit = async () => {
@@ -42,6 +44,7 @@ const HighlightSectionPage = () => {
                 value={highlightForm.judul_section}
                 onChange={handleChange}
                 required
+                error={errors?.judul_section}
             />
 
             <TextareaField
@@ -52,6 +55,7 @@ const HighlightSectionPage = () => {
                 onChange={handleChange}
                 inputStyle='!mb-0'
                 required
+                error={errors?.deskripsi}
             />
         </FormSectionWrapper>
 
@@ -64,6 +68,7 @@ const HighlightSectionPage = () => {
             updateRow={updateRow}
             updateRowArray={updateRowArray}
             deletePoint={deletePoint}
+            errors={errors?.rows} 
             />
         </FormSectionWrapper>
 
@@ -90,6 +95,7 @@ const HighlightSectionPage = () => {
                 </Button>
             </div>
         </div>
+        <DeleteConfirmModal />
     </div>
   )
 }

@@ -3,13 +3,16 @@ import { Trash2 } from "lucide-react";
 import InputField from "../../../../components/common/InputField";
 import { Icon } from "@iconify/react";
 import ActionButton from "../../../../components/common/ActionButton";
-import DeleteConfirmModal from "../../../../components/DeleteConfirmModal";
+import { useDeleteModal } from "../../../../store/useDeleteModal";
 
-export default function HighlightTable({ rows, updateRow,updateRowArray, deletePoint }) {
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [selectedIndex, setSelectedIndex] = useState(null);
+export default function HighlightTable({ rows, updateRow,updateRowArray, deletePoint, errors }) {
+  const { openDeleteModal } = useDeleteModal();
 
-   const handleImageChange = (index, file) => {
+  const handleDelete = (index) => {
+    openDeleteModal(index, () => confirmDelete(index));
+  };
+
+  const handleImageChange = (index, file) => {
     if (!file) return;
     const newRow = { ...rows[index], image: file };
 
@@ -22,32 +25,26 @@ export default function HighlightTable({ rows, updateRow,updateRowArray, deleteP
   };
 
   const handleTextChange = (index, value) => {
-    const newRows = { ...rows[index], text: value };
-    updateRow(index, newRows);
+    updateRow(index, {
+      ...rows[index],
+      text: value,
+    });
   };
 
-  const confirmDelete = () => {
-    const row = rows[selectedIndex];
+  const confirmDelete = (index) => {
+    const row = rows[index];
 
-    if (row.id && deletePoint) {
-      deletePoint(row.id); 
-    }
+    if (row.id && deletePoint) deletePoint(row.id);
 
     const newRows = [...rows];
-    newRows[selectedIndex] = {
-      ...newRows[selectedIndex],
+    newRows[index] = {
+      ...newRows[index],
       text: "",
       image: null,
       preview: null,
     };
-    setSelectedIndex(null);
-    setIsDeleteModalOpen(false);
-    updateRowArray(newRows); 
-  };
 
-  const openDeleteModal = (index) => {
-    setSelectedIndex(index);
-    setIsDeleteModalOpen(true);
+    updateRowArray(newRows);
   };
 
 
@@ -100,7 +97,7 @@ export default function HighlightTable({ rows, updateRow,updateRowArray, deleteP
                           className="w-full h-full object-cover rounded-lg"
                         />
                         <button
-                          onClick={() => openDeleteModal(index)} 
+                          onClick={() => handleDelete(index)}
                           className="absolute -top-2 -right-2 bg-[#DE1B1B] text-white rounded-full p-1.5 z-10 transform transition-transform hover:scale-105"
                         >
                           <Icon
@@ -133,21 +130,31 @@ export default function HighlightTable({ rows, updateRow,updateRowArray, deleteP
                       </label>
                     )}
                   </div>
+                  {errors?.rows?.[index]?.image && (
+                    <p className="text-red-500 text-xs text-center mt-2">
+                      {errors.rows[index].image}
+                    </p>
+                  )}
                 </td>
 
                 <td className="py-5 px-3 align-middle ">
                   <InputField
                     inputStyle="!mb-0"
-                    name="judul_section"
+                    name={`rows_${index}_text`}
                     placeholder="Masukkan keterangan"
                     value={row.text}
                     onChange={(e) => handleTextChange(index, e.target.value)}
                   />
+                  {errors?.rows?.[index]?.text && (
+                    <p className="text-red-500 text-xs mt-1">
+                      {errors.rows[index].text}
+                    </p>
+                  )}
                 </td>
 
                 <td className="py-5 px-3 text-center align-middle">
                   <ActionButton
-                    onClick={() => openDeleteModal(index)} 
+                    onClick={() => handleDelete(index)}
                     icon={Trash2}
                     color="#AA494E"
                     hoverBg="#FFF1F1"
@@ -159,12 +166,6 @@ export default function HighlightTable({ rows, updateRow,updateRowArray, deleteP
           </tbody>
         </table>
       </div>
-
-      <DeleteConfirmModal
-        isOpen={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)}
-        onConfirm={confirmDelete}
-      />
     </>
   );
 }
