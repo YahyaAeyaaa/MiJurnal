@@ -46,6 +46,7 @@ import FeatureSection from "../features/admin/application/pages/featureSection";
 import DetailAplikasi from "../features/admin/application/pages/DetailAplikasi";
 import HeroSectionById from "../features/admin/application/pages/HeroSectionById";
 import HomePageTentang from "../features/admin/tentang/HomePageTentang/page";
+import TransaksiPage from "../features/admin/rebuild/transaksi/pages/TransaksiPage";
 
 export const router = createBrowserRouter([
   {
@@ -250,6 +251,10 @@ export const router = createBrowserRouter([
       {
         path: "kontak/:id/balas",
         element: <KontakBalasPesanPage />
+      },
+      {
+        path: "transaksi",
+        element: <TransaksiPage />
       },
     ]
   },

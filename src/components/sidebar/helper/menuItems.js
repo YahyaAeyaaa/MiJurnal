@@ -81,6 +81,12 @@ export const NAV_ITEMS = [
           },
         ],
       },
+      {
+        label: "Transaksi",
+        icon: "fluent:receipt-16-filled",
+        to: "/admin/transaksi",
+        isParent: true,
+      },
     ],
   },
 ];
