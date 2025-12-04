@@ -1,93 +1,23 @@
 {
   "jurnalSiswa": {
-    "title": "Belajar lebih teratur dan menyenangkan dengan Jurnal Siswa di",
-    "highlightText": true,
+    "title": "Belajar lebih teratur dan menyenangkan dengan Jurnal Siswa di MiJurnal",
     "description": "Di MiJurnal, guru dan siswa bisa mengatur kelas, tugas, serta catatan pembelajaran dengan praktis. Semua jadi lebih teratur dan menyenangkan.",
     "primaryButtonText": "Jelajahi Aplikasi",
     "primaryButtonColor": "#E45E14",
     "showGooglePlayButton": true,
-    "backgroundImages": [
-      {
-        "src": "/images/backgrounds/Ellipse1.png",
-        "alt": "Background Ellipse",
-        "className": "absolute left-0 -top-25 blur-2xl w-[560px] h-[560px]"
-      },
-      {
-        "src": "/images/backgrounds/Rectangle4.png",
-        "alt": "Background Rectangle",
-        "className": "absolute -left-2 -top-10 w-[178px] h-[120px] -rotate-8"
-      },
-      {
-        "src": "/images/backgrounds/Rectangle5.png",
-        "alt": "Background Rectangle",
-        "className": "absolute left-215 top-25 rotate-45 w-30 blur-lg"
-      },
-      {
-        "src": "/images/backgrounds/Ellipse3.png",
-        "alt": "Background Ellipse",
-        "className": "absolute left-0 w-[200px] h-[200px] bottom-25 blur-2xl"
-      },
-      {
-        "src": "/images/backgrounds/Ellipse2.png",
-        "alt": "Background Ellipse",
-        "className": "absolute left-254 bottom-0 w-[450px] h-[500px] blur-2xl"
-      },
-      {
-        "src": "/svg/photos1.svg",
-        "alt": "Photos Icon",
-        "className": "absolute left-185 top-15"
-      },
-      {
-        "src": "/svg/HeroItems.svg",
-        "alt": "Hero Items",
-        "className": "absolute right-40 bottom-0 rotate-45 w-[110px] h-[110px] hidden md:block"
-      }
-    ]
+    "imageSrc": "/svg/photos1.svg",
+    "imageAlt": "Ilustrasi siswa MiJurnal",
+    "reverse": true
   },
   "jurnalMengajar": {
-    "title": "Serunya belajar dan mengajar dalam satu aplikasi",
-    "highlightText": true,
+    "title": "Serunya belajar dan mengajar dalam satu aplikasi MiJurnal mengajar",
     "description": "Di MiJurnal, guru dan siswa bisa mengatur kelas, tugas, serta catatan pembelajaran dengan praktis. Semua jadi lebih teratur dan menyenangkan.",
     "primaryButtonText": "Jelajahi Aplikasi",
     "primaryButtonColor": "#E45E14",
     "showGooglePlayButton": true,
-    "backgroundImages": [
-      {
-        "src": "/images/backgrounds/Ellipse1.png",
-        "alt": "Background Ellipse",
-        "className": "absolute left-0 -top-25 blur-2xl w-[560px] h-[560px]"
-      },
-      {
-        "src": "/images/backgrounds/Rectangle4.png",
-        "alt": "Background Rectangle",
-        "className": "absolute -left-2 -top-10 w-[178px] h-[120px] -rotate-8"
-      },
-      {
-        "src": "/images/backgrounds/Rectangle5.png",
-        "alt": "Background Rectangle",
-        "className": "absolute left-215 top-25 rotate-45 w-30 blur-lg"
-      },
-      {
-        "src": "/images/backgrounds/Ellipse3.png",
-        "alt": "Background Ellipse",
-        "className": "absolute left-0 w-[200px] h-[200px] bottom-25 blur-2xl"
-      },
-      {
-        "src": "/images/backgrounds/Ellipse2.png",
-        "alt": "Background Ellipse",
-        "className": "absolute left-254 bottom-0 w-[450px] h-[500px] blur-2xl"
-      },
-      {
-        "className": "absolute left-185 top-20",
-        "src": "/svg/teach.svg",
-        "alt": "Teaching Icon"
-      },
-      {
-        "src": "/svg/HeroItems.svg",
-        "alt": "Hero Items",
-        "className": "absolute right-30 bottom-0 rotate-45 w-[110px] h-[110px] hidden md:block"
-      }
-    ]
+    "imageSrc": "/svg/teach.svg",
+    "imageAlt": "Guru mengajar di kelas",
+    "reverse": true
   }
 }
 

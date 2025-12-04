@@ -18,6 +18,7 @@ const AddAppModal = ({ isOpen, onClose, onSave }) => {
     });
 
     const [errors, setErrors] = useState({});
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -51,13 +52,34 @@ const AddAppModal = ({ isOpen, onClose, onSave }) => {
     };
 
     const handleFileChange = (e) => {
-        const file = e.target.files[0];
+        // FileInput mengirim event custom dengan format { target: { name, value, error } }
+        // Bukan event asli dari input file
+        let file = null;
+        
+        // Cek apakah ini event asli dari input file atau event custom dari FileInput
+        if (e.target?.files && e.target.files.length > 0) {
+            // Event asli dari input file
+            file = e.target.files[0];
+        } else if (e.target?.value !== undefined) {
+            // Event custom dari FileInput (value bisa berupa File object atau null)
+            file = e.target.value;
+        }
+        
+        const error = e.target?.error;
+        
         setFormData(prev => ({
             ...prev,
             image: file
         }));
         
-        if (errors.image) {
+        // Handle error dari FileInput
+        if (error) {
+            setErrors(prev => ({
+                ...prev,
+                image: error
+            }));
+        } else if (errors.image && file) {
+            // Clear error jika file berhasil dipilih
             setErrors(prev => ({
                 ...prev,
                 image: ""
@@ -67,7 +89,7 @@ const AddAppModal = ({ isOpen, onClose, onSave }) => {
 
     const validateForm = () => validateAppForm(formData, { requireImage: true });
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         
         const newErrors = validateForm();
@@ -76,25 +98,34 @@ const AddAppModal = ({ isOpen, onClose, onSave }) => {
             return;
         }
         
+        setIsSubmitting(true);
+        
         // Prepare data for saving
         const appData = {
             ...formData,
             color: `${formData.color1} ~ ${formData.color2}`,
-            id: Date.now() // Generate temporary ID
         };
         
-        onSave(appData);
-        
-        // Reset form
-        setFormData({
-            image: null,
-            name: "",
-            description: "",
-            color1: "",
-            color2: ""
-        });
-        setErrors({});
-        onClose();
+        // Panggil onSave (bisa async)
+        try {
+            await onSave(appData);
+            
+            // Reset form hanya jika onSave berhasil
+            setFormData({
+                image: null,
+                name: "",
+                description: "",
+                color1: "",
+                color2: ""
+            });
+            setErrors({});
+            onClose();
+        } catch (error) {
+            // Error sudah dihandle di parent component
+            console.error('Error in handleSubmit:', error);
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     const handleClose = () => {
@@ -217,9 +248,10 @@ const AddAppModal = ({ isOpen, onClose, onSave }) => {
                         </Button>
                         <Button
                             type="submit"
-                            className="bg-[#AA494E] text-white px-6 py-2 rounded-lg hover:bg-[#B01E1E] transition-colors"
+                            disabled={isSubmitting}
+                            className="bg-[#AA494E] text-white px-6 py-2 rounded-lg hover:bg-[#B01E1E] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                            Tambah
+                            {isSubmitting ? 'Menyimpan...' : 'Tambah'}
                         </Button>
                     </div>
                 </form>

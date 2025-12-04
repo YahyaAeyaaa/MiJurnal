@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import BreadCrumbs from "../../../../components/common/BreadCrumbs";
 import FormSectionWrapper from "../../../../components/FormSectionWrapper";
 import { Icon } from "@iconify/react";
@@ -7,100 +7,32 @@ import InputField from "../../../../components/common/InputField";
 import TagInput from "../../../../components/common/TagInput";
 import RichTextEditor from "../../../../components/common/RichTextEditor";
 import Button from "../../../../components/common/Button";
-import { useNavigate } from "react-router-dom";
 import { FaCheckSquare } from "react-icons/fa";
 import { IoSquareOutline } from "react-icons/io5";
-import { createNews } from "../services/newsService";
-import { Toasts } from "../../../../utils/Toast";
+import { IoAlertCircleOutline } from "react-icons/io5";
 import { useNewsCategories } from "../hooks/useNewsCategories";
-import { validateForm } from "../helper/Validate";
+import { useNewsForm } from "../hooks/useNewsForm";
 
 const NewsAdd = () => {
-  const navigate = useNavigate();
-  const [formData, setFormData] = useState({
-    title: "",
-    content: "",
-    category_id: "",
-    tags: [],
-    is_published: true,
-  });
-  const [thumbnailFile, setThumbnailFile] = useState(null);
-  const [thumbnailPreview, setThumbnailPreview] = useState(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [formError, setFormError] = useState(null);
   const {
     options: categoryOptions,
     isLoading: isCategoriesLoading,
     error: categoryError,
   } = useNewsCategories();
 
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    setThumbnailFile(file);
-    setThumbnailPreview(URL.createObjectURL(file));
-  };
-
-  const handleClearImage = () => {
-    setThumbnailFile(null);
-    setThumbnailPreview(null);
-  };
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const handleTagsChange = (tags) => {
-    setFormData((prev) => ({
-      ...prev,
-      tags,
-    }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    setFormError(null);
-    const errorMessage = validateForm(formData, thumbnailFile);
-    if (errorMessage) {
-      setFormError(errorMessage);
-      Toasts("error", 3000, "Gagal", errorMessage);
-      setIsSubmitting(false);
-      return;
-    }
-
-    try {
-      await createNews({
-        title: formData.title,
-        category_id: formData.category_id,
-        content: formData.content,
-        hashtags: formData.tags,
-        is_published: formData.is_published,
-        thumbnail: thumbnailFile,
-      });
-
-      Toasts("success", 3000, "Berhasil", "Berita berhasil dibuat.");
-      navigate("/admin/berita");
-    } catch (error) {
-      const backendErrors = error.response?.data?.errors;
-      if (backendErrors) {
-        const firstError = Object.values(backendErrors)[0]?.[0];
-        setFormError(firstError || "Validasi gagal.");
-        Toasts("error", 3000, "Gagal", firstError || "Validasi gagal.");
-      } else {
-        const message =
-          error.response?.data?.message || "Gagal membuat berita.";
-        setFormError(message);
-        Toasts("error", 3000, "Gagal", message);
-      }
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  const {
+    formData,
+    thumbnailPreview,
+    errors,
+    isSubmitting,
+    handleImageChange,
+    handleClearImage,
+    handleChange,
+    handleTagsChange,
+    handleContentChange,
+    handleTogglePublish,
+    handleSubmit,
+  } = useNewsForm();
 
   return (
     <div className="flex flex-col gap-6">
@@ -111,9 +43,6 @@ const NewsAdd = () => {
           title="Buat Berita"
           description="Buat dan publikasi sebuah berita yang menarik untuk dibaca."
         >
-          {formError && (
-            <p className="text-red-500 text-sm mb-4">{formError}</p>
-          )}
           {categoryError && (
             <p className="text-red-500 text-sm mb-4">{categoryError}</p>
           )}
@@ -121,6 +50,11 @@ const NewsAdd = () => {
             <label className="block text-[13px] inter text-black mb-3 flex items-center gap-2">
               Unggah Gambar Thumbnail <span className="text-primary-orange">*</span>
             </label>
+            {errors.thumbnailFile && (
+              <p className="text-red-500 text-xs flex items-center gap-1 mb-2">
+                <IoAlertCircleOutline /> {errors.thumbnailFile}
+              </p>
+            )}
             <div className="relative p-1 w-[500px] h-[282px] rounded-lg flex items-center justify-center bg-[#F9FAFB] cursor-pointer hover:bg-gray-100 transition">
               <svg
                 className="absolute inset-0 w-full h-full pointer-events-none rounded-lg"
@@ -187,6 +121,7 @@ const NewsAdd = () => {
               isCategoriesLoading ? "Memuat kategori..." : "- Pilih Kategori Berita -"
             }
             disabled={isCategoriesLoading}
+            error={errors.category_id}
           />
 
           <InputField
@@ -196,25 +131,30 @@ const NewsAdd = () => {
             value={formData.title}
             onChange={handleChange}
             required
+            error={errors.title}
           />
 
           <div className="mb-6">
             <label className="block mb-2 font-semibold">
               Hashtag Berita (#) <span className="text-primary-orange">*</span>
             </label>
-            <TagInput value={formData.tags} onChange={handleTagsChange} />
+            <TagInput 
+              value={formData.tags} 
+              onChange={handleTagsChange}
+              error={errors.tags}
+            />
+            <p className="text-xs text-[#8B8B8B]/70 inter">tekan <span className="font-bold">enter</span> setelah menginputkan hashtag</p>
           </div>
 
           <RichTextEditor
             label="Deskripsi / Isi Berita"
             name="content"
             value={formData.content}
-            onChange={(event) =>
-              setFormData((prev) => ({ ...prev, content: event.target.value }))
-            }
+            onChange={handleContentChange}
             placeholder="Masukkan deskripsi berita Anda di sini"
             required
             height="400px"
+            error={errors.content}
           />
         </FormSectionWrapper>
 
@@ -223,12 +163,7 @@ const NewsAdd = () => {
             <input
               type="checkbox"
               checked={!formData.is_published}
-              onChange={() =>
-                setFormData((prev) => ({
-                  ...prev,
-                  is_published: !prev.is_published,
-                }))
-              }
+              onChange={handleTogglePublish}
               className="hidden"
             />
             <span className="text-xl">

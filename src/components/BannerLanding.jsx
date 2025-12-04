@@ -9,8 +9,17 @@ export default function BannerLanding({
   buttonText,
   onButtonClick,
   imageSrc,
+  imageAlt = "Hero Image",
   reverse = false,
+  extraActions = null,
+  buttonClassName = "",
+  buttonStyle,
 }) {
+  const buttonClasses = clsx(
+    "bg-primary-red text-white px-8 rounded-2xl shadow hover:bg-red-600 transition",
+    buttonClassName
+  );
+
   return (
     <section className="relative overflow-hidden md:h-screen h-[400px] flex items-center justify-center">
       <div className="md:hidden">
@@ -32,7 +41,13 @@ export default function BannerLanding({
       <div className="absolute inset-0 z-10 pointer-events-none  backdrop-blur-[250px]  bg-gradient-to-b from-[#CA2323]/10 to-[#FFFFFF]/0"></div>
 
       <div className="container relative z-30 mx-auto grid grid-cols-1 md:grid-cols-2 items-center px-6">       
-        <div className="relative hidden md:flex justify-center mt-14">
+        <div
+          className={clsx(
+            "relative hidden md:flex justify-center mt-14",
+            reverse ? "md:order-2" : "md:order-1"
+          )}
+          style={reverse ? { transform: "scaleX(-1)" } : undefined}
+        >
           <div className="relative w-full max-w-md">
             <svg width="0" height="0">
               <defs>
@@ -51,7 +66,7 @@ export default function BannerLanding({
             > 
               <img  
                 src={imageSrc}  
-                alt="Mockup"  
+                alt={imageAlt}  
                 className="w-126 h-148 object-cover object-center" 
                 style={{ 
                   transform: 'rotate(25deg) scale(1.4)', 
@@ -62,11 +77,19 @@ export default function BannerLanding({
           
             <div 
               className="absolute w-27.5 h-27.5 bg-gradient-to-br from-orange-500 to-red-500 rounded-[30px]" 
-              style={{
-                left: '8%',
-                bottom: '3%',
-                transform: 'rotate(-20deg)',
-              }}
+              style={
+                reverse
+                  ? {
+                      left: "8%",
+                      bottom: "3%",
+                      transform: "rotate(20deg)",
+                    }
+                  : {
+                      left: "8%",
+                      bottom: "3%",
+                      transform: "rotate(-20deg)",
+                    }
+              }
             /> 
           </div>
         </div>
@@ -74,20 +97,33 @@ export default function BannerLanding({
         <div
           className={clsx(
             "text-center space-y-4 mx-auto max-w-2xl",
-            reverse ? "md:order-1 md:text-left" : "md:text-right md:order-2"
+            reverse
+              ? "md:order-1 md:text-left md:items-start"
+              : "md:text-right md:order-2 md:items-end"
           )}
         >
           <h2 className="text-3xl md:text-5xl font-bold leading-snug">
             {highlightMiJurnal(title)}
           </h2>
           <p className="text-[#2C1F35] text-base md:text-[22px]">{description}</p>
-          {buttonText && (
-            <Button
-              onClick={onButtonClick}
-              className="bg-primary-red text-white px-8 rounded-2xl shadow hover:bg-red-600 transition"
+          {(buttonText || extraActions) && (
+            <div
+              className={clsx(
+                "flex flex-col sm:flex-row gap-3 sm:gap-4 items-center justify-center",
+                reverse ? "md:justify-start md:items-start" : "md:justify-end md:items-end"
+              )}
             >
-              {buttonText}
-            </Button>
+              {buttonText && (
+                <Button
+                  onClick={onButtonClick}
+                  className={buttonClasses}
+                  style={buttonStyle}
+                >
+                  {buttonText}
+                </Button>
+              )}
+              {extraActions}
+            </div>
           )}
         </div>
       </div>

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
+import { IoAlertCircleOutline } from "react-icons/io5";
 
-const TagInput = ({ value = [], onChange }) => {
+const TagInput = ({ value = [], onChange, error }) => {
   const [inputValue, setInputValue] = useState("");
 
   const handleKeyDown = (e) => {
@@ -21,31 +22,41 @@ const TagInput = ({ value = [], onChange }) => {
   };
 
   return (
-    <div className="border border-[#D2D2D2]  rounded-lg p-2 flex flex-wrap items-center gap-2">
-      {value.map((tag, i) => (
-        <span
-          key={i}
-          className="bg-gray-100 text-gray-800 text-sm px-2 py-1 rounded-md flex items-center gap-1"
-        >
-          #{tag}
-          <button
-            type="button"
-            className="text-gray-500 hover:text-red-500"
-            onClick={() => handleRemoveTag(tag)}
+    <div>
+      <div className={`border rounded-lg p-2 flex flex-wrap items-center gap-2 ${
+        error ? "border-red-500" : "border-[#D2D2D2]"
+      }`}>
+        {value.map((tag, i) => (
+          <span
+            key={i}
+            className="bg-gray-100 text-gray-800 text-sm px-2 py-1 rounded-md flex items-center gap-1"
           >
-            &times;
-          </button>
-        </span>
-      ))}
+            #{tag}
+            <button
+              type="button"
+              className="text-gray-500 hover:text-red-500"
+              onClick={() => handleRemoveTag(tag)}
+            >
+              &times;
+            </button>
+          </span>
+        ))}
 
-      <input
-        type="text"
-        className="flex-1 outline-none text-sm px-1"
-        placeholder={value.length === 0 ? "Masukkan hashtag berita Anda" : ""}
-        value={inputValue}
-        onChange={(e) => setInputValue(e.target.value.replace(/^#/, ""))}
-        onKeyDown={handleKeyDown}
-      />
+        <input
+          type="text"
+          className="flex-1 outline-none text-sm px-1"
+          placeholder={value.length === 0 ? "Masukkan hashtag berita Anda" : ""}
+          value={inputValue}
+          onChange={(e) => setInputValue(e.target.value.replace(/^#/, ""))}
+          onKeyDown={handleKeyDown}
+        />
+      </div>
+      
+      {error && (
+        <p className="text-red-500 text-xs flex items-center gap-1 mt-1">
+          <IoAlertCircleOutline /> {error}
+        </p>
+      )}
     </div>
   );
 };

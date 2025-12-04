@@ -10,7 +10,11 @@ import { getGlobalColor, getInitials } from "../../../../utils/avatarGenerator";
 import RichTextEditor from "../components/RichTextEditor";
 import "../style/quill.css"
 import LoadingSpinner from "../../../../components/LoadingSpinner";
+<<<<<<< HEAD
 import { useReplyMessage } from "../hooks/useReplyMessage";
+=======
+import { currentUser } from "../data/currentUser"
+>>>>>>> main
 
 const KontakBalasPesanPage = () => {
   const { id } = useParams();
@@ -57,14 +61,10 @@ const KontakBalasPesanPage = () => {
 
   const originalMessageDetail = messageData;
   const existingReplies = messageData.replies || [];
-  const currentUser = {
-    name: "Admin",
-    email: "admin@example.com",
-    avatar: "https://ui-avatars.com/api/?name=Admin&background=random"
-  };
 
   const { formattedDate, daysAgo } = formatDate(originalMessageDetail.created_at);
 
+<<<<<<< HEAD
    const handleSend = async () => {
   if (!replyText.trim()) return;
 
@@ -82,6 +82,13 @@ const KontakBalasPesanPage = () => {
   }
 };
 
+=======
+  const handleSend = () => {
+    if (!replyText.trim()) return;
+    
+    navigate(`/admin/pesan-masuk/${id}`);
+  };
+>>>>>>> main
 
   const handleDiscard = () => {
     setReplyText("");
@@ -90,20 +97,20 @@ const KontakBalasPesanPage = () => {
   const handleDelete = () => {
     openDeleteModal(id, async () => {
       await remove(id);
-      navigate("/admin/kontak/pesan-masuk");
+      navigate("/admin/pesan-masuk");
     });
   };
 
   const handleBack = () => {
-    navigate(`/admin/kontak/${id}`);
+    navigate(`/admin/pesan-masuk/${id}`);
   };
 
   return (
     <div className="flex flex-col gap-6">
       <BreadCrumbs 
         manual={[
-          { label: "Kotak Masuk", path: "/admin/kontak/masuk" },
-          { label: "Detail Pesan", path: `/admin/kontak/${id}` },
+          { label: "Kotak Masuk", path: "/admin/pesan-masuk" },
+          { label: "Detail Pesan", path: `/admin/pesan-masuk/${id}` },
           { label: "Balas Pesan" }
         ]} 
       />

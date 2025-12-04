@@ -85,7 +85,7 @@ export default function HeroAddModal({ isOpen, onClose, onSave, sectionId }) {
 
         <InputField
           name="button_link"
-          label="Tombol CTA"
+          label="Link Tombol Call-to-Action (CTA)"
           value={formData.button_link}
           onChange={handleChange}
           placeholder="Masukkan teks tombol ajakan (misal: Lihat Selengkapnya)"

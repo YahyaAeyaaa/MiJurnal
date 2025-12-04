@@ -76,7 +76,7 @@ export default function FAQSection() {
                   className="flex justify-between items-center"
                   onClick={() => toggleFAQ(index)}
                 >
-                  <h3 className="font-extrabold text-lg md:text-2xl">
+                  <h3 className="font-extrabold text-[22px] md:text-2xl">
                     {faq.question}
                   </h3>
 
