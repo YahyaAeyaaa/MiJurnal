@@ -38,7 +38,7 @@ const RichTextEditor = ({
   const formats = [
     'bold', 'italic', 'underline', 'strike',
     'link', 'image',
-    'list', 'bullet',
+    'list',
     'align'
   ];
 
