@@ -52,11 +52,11 @@ export const NAV_ITEMS = [
         children: [
           {
             label: "Pengaturan Berita",
-            to: "/admin/berita",
+            to: "/admin/pengaturan-berita",
           },
           {
             label: "Ruang Berita",
-            to: "/admin/ruang-berita",
+            to: "/admin/berita",
           },
         ],
       },
@@ -73,11 +73,11 @@ export const NAV_ITEMS = [
         children: [
           {
             label: "Pengaturan Kontak",
-            to: "/admin/kontak/pengaturan-kontak",
+            to: "/admin/pengaturan-kontak",
           },
           {
             label: "Kotak Masuk",
-            to: "/admin/kontak/pesan-masuk",
+            to: "/admin/pesan-masuk",
           },
         ],
       },

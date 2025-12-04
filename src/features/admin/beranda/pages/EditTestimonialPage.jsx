@@ -19,6 +19,7 @@ const EditTestimonialPage = () => {
     setRating,
     handleChange,
     handleSubmit,
+    errors,
   } = useEditTestimonial(id, navigate);
 
   return (
@@ -38,14 +39,9 @@ const EditTestimonialPage = () => {
             required
             accept="image/*"
             onChange={handleChange}
+            value={formData.gambar_profile || preview}
+            error={errors.gambar_profile}
           />
-          {preview && (
-            <img
-              src={preview}
-              alt="Preview"
-              className="w-32 h-32 object-cover rounded-md mt-3"
-            />
-          )}
 
           <InputField
             label="Nama User"
@@ -54,6 +50,7 @@ const EditTestimonialPage = () => {
             value={formData.user_name}
             onChange={handleChange}
             required
+            error={errors.user_name}
           />
 
           <TextareaField
@@ -63,6 +60,7 @@ const EditTestimonialPage = () => {
             value={formData.review}
             onChange={handleChange}
             required
+            error={errors.review}
           />
 
           <InputField
@@ -72,6 +70,7 @@ const EditTestimonialPage = () => {
             value={formData.app_name}
             onChange={handleChange}
             required
+            error={errors.app_name}
           />
 
           <div className="flex flex-col items-start gap-2">
@@ -83,13 +82,23 @@ const EditTestimonialPage = () => {
                 <IoMdStar
                   key={star}
                   size={30}
-                  onClick={() => setRating(star)}
+                  onClick={() => {
+                    setRating(prev => {
+                      if (prev === star) return 0; 
+                      return star; 
+                    });
+                  }}
                   className={`cursor-pointer transition-colors ${
                     star <= rating ? "text-[#FFAD33]" : "text-[#D2D2D2]"
                   }`}
                 />
               ))}
             </div>
+
+            {errors.rating && (
+              <p className="text-red-500 text-[11px] mt-1">{errors.rating}</p>
+            )}
+
             <p className="text-[10px] text-[#8B8B8B50] inter">
               Pilih rating yang sesuai dengan tingkat kepuasan pengguna.
             </p>

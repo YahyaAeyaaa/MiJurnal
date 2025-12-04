@@ -2,7 +2,7 @@ import { NavLink } from "react-router-dom";
 import { MENU_ITEMS } from "../helper/NavItems";
 import { FiChevronDown } from "react-icons/fi";
 
-const NavbarDesktop = ({ openDropdown, setOpenDropdown }) => {
+const NavbarDesktop = ({ openDropdown, setOpenDropdown, applications = [], isLoading = false }) => {
   return (
     <div className="hidden md:flex items-center space-x-10">
       {MENU_ITEMS.map((item) =>

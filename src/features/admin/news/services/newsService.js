@@ -27,7 +27,6 @@ export const getNewsList = async (params = {}) => {
       meta: payload.meta,
     };
   } catch (error) {
-    console.error("Failed to fetch news list:", error);
     throw error;
   }
 };
@@ -37,7 +36,6 @@ export const getNewsDetail = async (id) => {
     const response = await apiClient.get(`${BASE_ENDPOINT}/${id}`);
     return response.data?.data || null;
   } catch (error) {
-    console.error(`Failed to fetch news detail (${id}):`, error);
     throw error;
   }
 };
@@ -47,7 +45,6 @@ export const getNewsDetailBySlug = async (slug) => {
     const response = await apiClient.get(`${BASE_ENDPOINT}/slug/${slug}`);
     return response.data?.data || null;
   } catch (error) {
-    console.error(`Failed to fetch news detail by slug (${slug}):`, error);
     throw error;
   }
 };
@@ -82,7 +79,6 @@ export const createNews = async (payload) => {
     const response = await apiClient.post(BASE_ENDPOINT, formData);
     return response.data;
   } catch (error) {
-    console.error("Failed to create news:", error);
     throw error;
   }
 };
@@ -94,7 +90,6 @@ export const updateNews = async (id, payload) => {
     const response = await apiClient.post(`${BASE_ENDPOINT}/${id}`, formData);
     return response.data;
   } catch (error) {
-    console.error(`Failed to update news (${id}):`, error);
     throw error;
   }
 };
@@ -104,7 +99,6 @@ export const deleteNews = async (id) => {
     const response = await apiClient.delete(`${BASE_ENDPOINT}/${id}`);
     return response.data;
   } catch (error) {
-    console.error(`Failed to delete news (${id}):`, error);
     throw error;
   }
 };

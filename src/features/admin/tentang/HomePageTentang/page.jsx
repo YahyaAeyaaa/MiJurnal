@@ -34,7 +34,7 @@ const ApplicationPage = () => {
             <img 
               src="/svg/pana.svg" 
               alt="" 
-              className="w-full max-w-full h-auto"
+              className="w-full max-w-[250px] h-auto"
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4 md:gap-10 justify-items-center">
@@ -63,7 +63,7 @@ const ApplicationPage = () => {
             <img 
               src="/svg/rafiki.svg" 
               alt="" 
-              className="w-full max-w-full h-auto"
+              className="w-full max-w-[250px] h-auto"
             />
           </div>
         </div>

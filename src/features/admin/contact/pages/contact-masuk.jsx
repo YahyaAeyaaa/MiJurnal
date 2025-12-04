@@ -34,7 +34,7 @@ const ContactMasukPage = () => {
   };
 
   const handleMessageClick = (id) => {
-    navigate(`/admin/kontak/${id}`);
+    navigate(`/admin/pesan-masuk/${id}`);
   };
 
   return (

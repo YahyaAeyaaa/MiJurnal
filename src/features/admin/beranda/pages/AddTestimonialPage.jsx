@@ -10,7 +10,7 @@ import useAddTestimonial from "../hooks/useAddTestimonial";
 
 const AddTestimonialPage = () => {
   const navigate = useNavigate();
-  const { formData, rating, loading, handleChange, handleSubmit, setRating } = useAddTestimonial();
+  const { formData, rating, loading, handleChange, handleSubmit, setRating, errors } = useAddTestimonial();
 
   return (
     <div className="flex flex-col gap-6 max-w-7xl">
@@ -29,6 +29,7 @@ const AddTestimonialPage = () => {
             required
             accept="image/*"
             onChange={handleChange}
+            error={errors.gambar_profile}
           />
 
           <InputField
@@ -39,6 +40,7 @@ const AddTestimonialPage = () => {
             onChange={handleChange}
             required
             note="Nama yang akan tampil di testimoni"
+            error={errors.user_name}
           />
 
           <TextareaField
@@ -49,6 +51,7 @@ const AddTestimonialPage = () => {
             onChange={handleChange}
             required
             note="Alasan pengguna memberikan testimoni"
+            error={errors.review}
           />
 
           <InputField
@@ -59,6 +62,7 @@ const AddTestimonialPage = () => {
             onChange={handleChange}
             required
             note="Judul atau Nama Aplikasi"
+            error={errors.app_name}
           />
 
           <div className="flex flex-col items-start gap-2">
@@ -78,6 +82,10 @@ const AddTestimonialPage = () => {
                 />
               ))}
             </div>
+
+            {errors.rating && (
+              <p className="text-red-500 text-[11px] mt-1">{errors.rating}</p>
+            )}
 
             <p className="text-[10px] text-[#8B8B8B50] inter">
               Pilih rating yang mewakili tingkat kepuasan pengguna terhadap layanan atau aplikasi.

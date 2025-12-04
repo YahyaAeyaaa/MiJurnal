@@ -1,0 +1,43 @@
+import { useCallback, useEffect, useState } from "react";
+import { fetchApplicationBySlug } from "../services/applicationService";
+
+export const useApplicationDetail = ({ slug, enabled = true }) => {
+  const [data, setData] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  const loadApplication = useCallback(async () => {
+    if (!enabled || !slug) {
+      return null;
+    }
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const application = await fetchApplicationBySlug(slug);
+      setData(application);
+      return application;
+    } catch (err) {
+      console.error("Failed to fetch application detail:", err);
+      setError("Gagal memuat detail aplikasi.");
+      setData(null);
+      return null;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [enabled, slug]);
+
+  useEffect(() => {
+    loadApplication();
+  }, [loadApplication]);
+
+  return {
+    data,
+    isLoading,
+    error,
+    reload: loadApplication,
+  };
+};
+
+

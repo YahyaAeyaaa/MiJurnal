@@ -19,8 +19,9 @@ const Footer = () => {
 
   return (
     <div className='p-16'>
-      <FooterHeader footer={footer} />
       <hr className='border-t border-[#C1C7CD] my-6 md:my-12' />
+      <FooterHeader footer={footer} />
+      <hr className='my-6 md:my-6c border-none ' />
       <FooterContent footer={footer} />
       <hr className='border-t border-[#C1C7CD] my-6 md:my-12' />
       <div className="flex justify-center md:justify-start items-center text-sm inter">

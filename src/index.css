@@ -77,3 +77,12 @@ body {
   scrollbar-color: #cbd5e1 #f1f1f1;
 }
 
+/* Hide Scrollbar */
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none; /* IE & Edge */
+  scrollbar-width: none; /* Firefox */
+}
