@@ -10,11 +10,8 @@ import { getGlobalColor, getInitials } from "../../../../utils/avatarGenerator";
 import RichTextEditor from "../components/RichTextEditor";
 import "../style/quill.css"
 import LoadingSpinner from "../../../../components/LoadingSpinner";
-<<<<<<< HEAD
 import { useReplyMessage } from "../hooks/useReplyMessage";
-=======
 import { currentUser } from "../data/currentUser"
->>>>>>> main
 
 const KontakBalasPesanPage = () => {
   const { id } = useParams();
@@ -64,7 +61,6 @@ const KontakBalasPesanPage = () => {
 
   const { formattedDate, daysAgo } = formatDate(originalMessageDetail.created_at);
 
-<<<<<<< HEAD
    const handleSend = async () => {
   if (!replyText.trim()) return;
 
@@ -82,13 +78,6 @@ const KontakBalasPesanPage = () => {
   }
 };
 
-=======
-  const handleSend = () => {
-    if (!replyText.trim()) return;
-    
-    navigate(`/admin/pesan-masuk/${id}`);
-  };
->>>>>>> main
 
   const handleDiscard = () => {
     setReplyText("");
