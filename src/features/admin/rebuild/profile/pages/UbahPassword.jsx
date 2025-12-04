@@ -48,15 +48,6 @@ const UbahPassword = () => {
                 onChange={handleChange}
                 required
                 error={errors.old_password}
-                rightIcon={
-                <button
-                    type="button"
-                    onClick={() => toggleShow("old")}
-                    className="text-gray-500"
-                >
-                    {show.old ? "🙈" : "👁️"}
-                </button>
-                }
             />
 
             <InputField
@@ -68,15 +59,6 @@ const UbahPassword = () => {
                 onChange={handleChange}
                 required
                 error={errors.confirm_password}
-                rightIcon={
-                <button
-                    type="button"
-                    onClick={() => toggleShow("confirm")}
-                    className="text-gray-500"
-                >
-                    {show.confirm ? "🙈" : "👁️"}
-                </button>
-                }
             />
             
             <InputField
@@ -88,15 +70,6 @@ const UbahPassword = () => {
                 onChange={handleChange}
                 required
                 error={errors.new_password}
-                rightIcon={
-                    <button
-                    type="button"
-                    onClick={() => toggleShow("new")}
-                    className="text-gray-500"
-                    >
-                    {show.new ? "🙈" : "👁️"}
-                    </button>
-                }
             />
             </div>
         </div>
