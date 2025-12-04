@@ -17,7 +17,7 @@ import { SECTION_IDS } from "../../../../constants/sections";
 
 const AppsSectionPage = () => {
   const navigate = useNavigate();
-  const SECTION_ID = SECTION_IDS.LANDING_PAGE;
+  const SECTION_ID = SECTION_IDS.APPLICATION_HERO_SECTION;
 
   const {
     apps,

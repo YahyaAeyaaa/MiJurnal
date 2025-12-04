@@ -20,7 +20,6 @@ export const useNewsCategories = () => {
         const categories = await getNewsCategories();
         setOptions(categories.map(mapCategoryOption));
       } catch (err) {
-        console.error("Failed to fetch news categories:", err);
         setError("Gagal memuat kategori.");
         setOptions([]);
       } finally {

@@ -58,7 +58,7 @@ export default function CarouselSection() {
   };
 
   return (
-    <section className="relative w-full overflow-hidden">
+    <section className="relative w-full max-w-[1440px] mx-auto overflow-hidden">
       <div className="relative h-full">
         <AnimatePresence mode="wait" custom={direction}>
           <motion.div

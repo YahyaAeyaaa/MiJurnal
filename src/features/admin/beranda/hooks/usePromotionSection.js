@@ -104,7 +104,6 @@ export const usePromotionSection = (navigate) => {
 
   const handleSubmit = async () => {
     if (!validateInputs()) {
-      Toasts("warning", 3000, "Masih ada field yang tidak valid!");
       return;
     }
 

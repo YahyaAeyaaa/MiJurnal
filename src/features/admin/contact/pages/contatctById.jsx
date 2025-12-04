@@ -25,8 +25,8 @@ const ContactByIdPage = () => {
     fetchDetail();
   }, [id]);
 
-  const handleReply = () => navigate(`/admin/kontak/${id}/balas`);
-  const handleBack = () => navigate("/admin/kontak/pesan-masuk");
+  const handleReply = () => navigate(`/admin/pesan-masuk/${id}/balas`);
+  const handleBack = () => navigate("/admin/pesan-masuk");
 
   if (loading) {
     return (

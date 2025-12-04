@@ -17,7 +17,6 @@ export const getTestimonials = async ({ page = 1, per_page = 2 } = {}) => {
     });
     return response.data;
   } catch (error) {
-    console.error("Error fetching testimonials:", error);
     throw error;
   }
 };

@@ -28,6 +28,7 @@ const TablePage = () => {
     onEdit,
     onDelete,
     onSaveDrafts,
+    formErrors
   } = useHistoryManager(SECTION_ID);
 
   const handleCancel = () => {
@@ -45,8 +46,8 @@ const TablePage = () => {
     <div>
       <BreadCrumbs
         manual={[
-          { label: "Tentang", path: "/admin/tentang" },
-          { label: "History", path: "#" },
+          { label: "History Section", path: "/admin/tentang/history" },
+          { label: "Table History" },
         ]}
       />
 
@@ -78,6 +79,7 @@ const TablePage = () => {
         isOpen={modals.create.isOpen}
         onClose={modals.create.close}
         onSubmit={onCreate}
+        errors={formErrors}
       />
 
       <HistoryModalEdit
@@ -85,6 +87,7 @@ const TablePage = () => {
         initialData={editingItem}
         onClose={modals.edit.close}
         onSubmit={onEdit}
+        errors={formErrors}
       />
 
       <DeleteConfirmModal/>

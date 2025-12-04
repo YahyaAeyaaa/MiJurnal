@@ -9,7 +9,8 @@ const HistoryModalEdit = ({
   onClose,
   onSubmit,
   loading,
-  initialData
+  initialData,
+  errors
 }) => {
   const defaultForm = {
     year: "",
@@ -17,14 +18,15 @@ const HistoryModalEdit = ({
   };
 
   const [formData, setFormData] = useState(defaultForm);
-  const [errors, setErrors] = useState({});
 
   useEffect(() => {
-    if (isOpen) {
-      setFormData(initialData ?? defaultForm);
-      setErrors({});
-    }
-  }, [isOpen, initialData]);
+  if (isOpen) {
+    setFormData({
+      year: initialData?.year ? String(initialData.year) : "",
+      description: initialData?.description ?? "",
+    });
+  }
+}, [isOpen, initialData]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;

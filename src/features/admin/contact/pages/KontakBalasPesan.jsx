@@ -10,6 +10,7 @@ import { getGlobalColor, getInitials } from "../../../../utils/avatarGenerator";
 import RichTextEditor from "../components/RichTextEditor";
 import "../style/quill.css"
 import LoadingSpinner from "../../../../components/LoadingSpinner";
+import { useReplyMessage } from "../hooks/useReplyMessage";
 import { currentUser } from "../data/currentUser"
 
 const KontakBalasPesanPage = () => {
@@ -21,6 +22,9 @@ const KontakBalasPesanPage = () => {
   const [replyText, setReplyText] = useState("");
   const [messageData, setMessageData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const { sendReply, loading: sending } = useReplyMessage();
+
+ 
 
   useEffect(() => {
     const fetchMessage = async () => {
@@ -57,11 +61,23 @@ const KontakBalasPesanPage = () => {
 
   const { formattedDate, daysAgo } = formatDate(originalMessageDetail.created_at);
 
-  const handleSend = () => {
-    if (!replyText.trim()) return;
-    
-    navigate(`/admin/kontak/${id}`);
-  };
+   const handleSend = async () => {
+  if (!replyText.trim()) return;
+
+  try {
+    await sendReply(id, {
+      name: currentUser.name,
+      email: originalMessageDetail.email, // kirim ke email orang yang pesan
+      message: replyText,
+    });
+
+    Toasts("success", 2000, "Terkirim", "Balasan berhasil dikirim ke email penerima");
+    setReplyText(""); // reset editor
+  } catch (err) {
+    Toasts("error", 3000, "Gagal", "Balasan tidak terkirim");
+  }
+};
+
 
   const handleDiscard = () => {
     setReplyText("");
@@ -70,20 +86,20 @@ const KontakBalasPesanPage = () => {
   const handleDelete = () => {
     openDeleteModal(id, async () => {
       await remove(id);
-      navigate("/admin/kontak/pesan-masuk");
+      navigate("/admin/pesan-masuk");
     });
   };
 
   const handleBack = () => {
-    navigate(`/admin/kontak/${id}`);
+    navigate(`/admin/pesan-masuk/${id}`);
   };
 
   return (
     <div className="flex flex-col gap-6">
       <BreadCrumbs 
         manual={[
-          { label: "Kotak Masuk", path: "/admin/kontak/masuk" },
-          { label: "Detail Pesan", path: `/admin/kontak/${id}` },
+          { label: "Kotak Masuk", path: "/admin/pesan-masuk" },
+          { label: "Detail Pesan", path: `/admin/pesan-masuk/${id}` },
           { label: "Balas Pesan" }
         ]} 
       />

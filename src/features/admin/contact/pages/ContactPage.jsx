@@ -55,7 +55,7 @@ const ContactPage = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <BreadCrumbs manual={[{ label: "Pengaturan Halaman Kontak" }]} />
+      <BreadCrumbs />
 
         <FormSectionWrapper
           title="Setting Kontak"
