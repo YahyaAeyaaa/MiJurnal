@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React from "react";
 import BreadCrumbs from "../../../../components/common/BreadCrumbs";
 import Button from "../../../../components/common/Button";
 import { FaPlus } from "react-icons/fa6";
@@ -8,84 +8,30 @@ import { useNavigate } from "react-router-dom";
 import NewsTable from "../components/NewsTable";
 import Pagination from "../../../../components/Pagination";
 import DeleteConfirmModal from "../../../../components/DeleteConfirmModal";
-import { useNewsList } from "../hooks/useNewsList";
-import { useDeleteModal } from "../../../../store/useDeleteModal";
-import { deleteNews } from "../services/newsService";
-import { Toasts } from "../../../../utils/Toast";
-import { useNewsCategories } from "../hooks/useNewsCategories";
 import LoadingSpinner from "../../../../components/LoadingSpinner";
+import { useNewsListPage } from "../hooks/useNewsListPage";
 
 const NewsList = () => {
   const navigate = useNavigate();
-  const [searchValue, setSearchValue] = useState("");
-  const { openDeleteModal } = useDeleteModal();
   const {
-    options: categoryOptions,
-    isLoading: isCategoriesLoading,
-    error: categoryError,
-  } = useNewsCategories();
-
-  const {
+    searchValue,
+    categoryOptions,
+    isCategoriesLoading,
+    categoryError,
     news,
     isLoading,
     error,
     pagination,
-    filters,
-    setFilters,
+    categoryId,
+    handleCategoryChange,
+    handleSearchChange,
+    handleView,
+    handleEdit,
+    handleDelete,
     setPage,
-    refresh,
     startIndex,
-  } = useNewsList();
-
-  const handleCategoryChange = (e) => {
-    setFilters((prev) => ({ ...prev, categoryId: e.target.value }));
-  };
-
-  const handleSearchChange = (e) => {
-    const value = e.target.value;
-    setSearchValue(value);
-    setFilters((prev) => ({ ...prev, search: value }));
-  };
-
-  const handleView = (item) => {
-    navigate(`/admin/berita/${item.id}`);
-  };
-
-  const handleEdit = (item) => {
-    navigate(`/admin/berita/${item.id}/edit`);
-  };
-
-  const handleDelete = (item) => {
-    openDeleteModal(item.id, async () => {
-      try {
-        await deleteNews(item.id);
-        Toasts("success", 2000, "Berhasil", "Berita berhasil dihapus.");
-        refresh();
-      } catch (error) {
-        const message =
-          error.response?.data?.message || "Gagal menghapus berita.";
-        Toasts("error", 3000, "Gagal", message);
-      }
-    });
-  };
-
-  const totalData = pagination.total || news.length;
-  const categoryMap = useMemo(() => {
-    const map = {};
-    categoryOptions.forEach((option) => {
-      map[option.value] = option.label;
-    });
-    return map;
-  }, [categoryOptions]);
-
-  const mappedNews = useMemo(
-    () =>
-      news.map((item) => ({
-        ...item,
-        category: categoryMap[item.category_id] || item.category || "-",
-      })),
-    [news, categoryMap]
-  );
+    totalData,
+  } = useNewsListPage();
 
   return (
     <div className="flex flex-col gap-6">
@@ -113,7 +59,7 @@ const NewsList = () => {
           <div className="md:w-auto w-full">
             <SelectField
               name="kategori"
-              value={filters.categoryId}
+              value={categoryId}
               onChange={handleCategoryChange}
               options={categoryOptions}
               placeholder={
@@ -140,7 +86,7 @@ const NewsList = () => {
           </div>
         ) : (
           <NewsTable
-            data={mappedNews}
+            data={news}
             onEdit={handleEdit}
             onDelete={handleDelete}
             onView={handleView}

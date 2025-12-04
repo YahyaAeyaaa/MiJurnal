@@ -46,7 +46,6 @@ export const useTestimonials = (initialPage = 1, perPage = 2) => {
           });
         }
       } catch (err) {
-        console.error("Failed to fetch testimonials:", err);
         setError("Gagal memuat ulasan pengguna.");
         setTestimonials([]);
       } finally {

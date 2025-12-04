@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { getNewsList } from "../services/newsService";
 
 const formatDate = (dateString) => {
@@ -35,54 +35,73 @@ export const useNewsList = (initialPage = 1) => {
     categoryId: "",
   });
 
-  const loadNews = useCallback(
-    async (page = pagination.currentPage) => {
-      setIsLoading(true);
-      setError(null);
+  // Load news function
+  const loadNews = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
 
-      try {
-        const params = {
-          page,
-          per_page: pagination.perPage,
-        };
+    try {
+      const params = {
+        page: pagination.currentPage,
+        per_page: pagination.perPage,
+      };
 
-        if (filters.search) params.search = filters.search;
-        if (filters.categoryId) params.category_id = filters.categoryId;
-
-        const { data, pagination: metaPagination } = await getNewsList(params);
-        setNews(data.map(mapNewsItem));
-
-        if (metaPagination) {
-          setPagination((prev) => ({
-            ...prev,
-            currentPage: metaPagination.currentPage,
-            perPage: metaPagination.perPage,
-            total: metaPagination.total,
-            lastPage: metaPagination.lastPage,
-          }));
-        } else {
-          setPagination((prev) => ({ ...prev, currentPage: page }));
-        }
-      } catch (err) {
-        console.error("Failed to fetch news list:", err);
-        setError("Gagal memuat berita.");
-        setNews([]);
-      } finally {
-        setIsLoading(false);
+      // Add search param if not empty
+      if (filters.search && filters.search.trim()) {
+        params.search = filters.search.trim();
       }
-    },
-    [filters.categoryId, filters.search, pagination.currentPage, pagination.perPage]
-  );
 
+      // Add category_id param if not empty
+      if (filters.categoryId && filters.categoryId.trim()) {
+        params.category_id = filters.categoryId;
+      }
+
+      const { data, pagination: metaPagination } = await getNewsList(params);
+      setNews(data.map(mapNewsItem));
+
+      if (metaPagination) {
+        setPagination((prev) => ({
+          ...prev,
+          currentPage: metaPagination.current_page || prev.currentPage,
+          perPage: metaPagination.per_page || prev.perPage,
+          total: metaPagination.total || 0,
+          lastPage: metaPagination.last_page || 1,
+        }));
+      }
+    } catch (err) {
+      setError("Gagal memuat berita.");
+      setNews([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [filters, pagination.currentPage, pagination.perPage]);
+
+  // Track previous filter values
+  const prevSearchRef = useRef(filters.search);
+  const prevCategoryIdRef = useRef(filters.categoryId);
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    const searchChanged = prevSearchRef.current !== filters.search;
+    const categoryChanged = prevCategoryIdRef.current !== filters.categoryId;
+
+    if (searchChanged || categoryChanged) {
+      prevSearchRef.current = filters.search;
+      prevCategoryIdRef.current = filters.categoryId;
+      setPagination((prev) => ({ ...prev, currentPage: 1 }));
+    }
+  }, [filters.search, filters.categoryId]);
+
+  // Load news when filters or page changes
   useEffect(() => {
     loadNews();
-  }, [filters, pagination.currentPage, loadNews]);
+  }, [loadNews]);
 
   const setPage = (page) => {
     setPagination((prev) => ({ ...prev, currentPage: page }));
   };
 
-  const refresh = () => loadNews(pagination.currentPage);
+  const refresh = () => loadNews();
 
   const startIndex = useMemo(
     () => (pagination.currentPage - 1) * pagination.perPage,
@@ -101,5 +120,3 @@ export const useNewsList = (initialPage = 1) => {
     startIndex,
   };
 };
-
-

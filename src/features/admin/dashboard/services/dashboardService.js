@@ -9,7 +9,6 @@ export const getDashboardData = async () => {
     const response = await apiClient.get("/dashboard-admin");
     return response.data;
   } catch (error) {
-    console.error("Error fetching dashboard data:", error);
     throw error;
   }
 };

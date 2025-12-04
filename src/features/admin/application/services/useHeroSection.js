@@ -33,7 +33,6 @@ export const useHeroSection = () => {
       // Ambil banner terbaru
       setHeroData(sortedBanners.length > 0 ? sortedBanners[0] : null);
     } catch (err) {
-      console.error('Failed to fetch hero section:', err);
       setError('Gagal memuat data hero section.');
       setHeroData(null);
     } finally {
@@ -54,8 +53,6 @@ export const useHeroSection = () => {
       
       return savedData;
     } catch (err) {
-      console.error('Failed to create hero section:', err);
-      
       let errorMessage = 'Gagal membuat hero section';
       
       // Handle timeout error

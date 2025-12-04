@@ -17,7 +17,6 @@ export const fetchHeroSection = async () => {
       meta: payload.meta,
     };
   } catch (error) {
-    console.error('Error fetching hero section:', error);
     throw error;
   }
 };
@@ -30,9 +29,6 @@ export const createHeroSection = async (formData) => {
     });
     return response.data;
   } catch (error) {
-    console.error('Error creating hero section:', error);
-    console.error('Error response:', error.response?.data);
-    console.error('Error status:', error.response?.status);
     throw error;
   }
 };
