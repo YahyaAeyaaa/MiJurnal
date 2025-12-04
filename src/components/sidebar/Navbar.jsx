@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { AlignJustify, ChevronDown, LogOut, Mail, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { getStoredUser, subscribeToSessionUser, logout as logoutUser } from "../../features/auth/services/authService";
+import { FaUser } from "react-icons/fa6";
 
 const DEFAULT_AVATAR = "/images/catphoto.jpeg";
 
@@ -90,41 +91,65 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
         </button>
 
         {isDropdownOpen && (
-          <div className="absolute right-0 top-[75px] bg-white rounded-[10px] shadow-lg border border-gray-200 p-4 animate-fadeIn">
-            <div className="flex items-center gap-3 mb-3">
-              <img
-                src={avatar}
-                alt="User"
-                className="w-12 h-12 rounded-full object-cover"
-              />
-              <div>
-                <p className="font-semibold inter text-sm text-[#434343]">
-                  {displayName}
-                </p>
-                <p className="text-xs text-[#434343] capitalize">{displayRole}</p>
-                <div className="flex items-center gap-1 text-xs text-[#434343] mt-1">
-                  <Mail size={12} /> {displayEmail}
-                </div>
-              </div>
-            </div>
+          <div className="absolute right-0 top-[75px] bg-white rounded-[12px] shadow-lg border border-gray-200 p-5 w-[250px] animate-fadeIn">
 
-            <hr className="border-[#D9D9D9]/80 my-4" />
-            <button
-              onClick={handleLogout}
-              disabled={isLoggingOut}
-              className="w-full flex items-center justify-center gap-2 py-2 text-primary-red bg-[#FFEAEB] hover:bg-red-100 rounded-lg font-semibold text-sm transition disabled:cursor-not-allowed disabled:opacity-70"
-            >
-              {isLoggingOut ? (
-                <>
-                  <Loader2 size={14} className="animate-spin" /> Mengeluarkan...
-                </>
-              ) : (
-                <>
-                  Logout <LogOut size={14} />
-                </>
-              )}
-            </button>
-          </div>
+  {/* PROFILE HEADER */}
+  <div className="flex items-center gap-3 mb-4">
+    <img
+      src={avatar}
+      alt="User"
+      className="w-12 h-12 rounded-full object-cover"
+    />
+    <div>
+      <p className="font-semibold inter text-sm text-[#434343]">
+        {displayName}
+      </p>
+      <p className="text-xs text-[#434343] capitalize">{displayRole}</p>
+
+      <div className="flex items-center gap-1 text-xs text-[#434343] mt-1">
+        <Mail size={12} /> {displayEmail}
+      </div>
+    </div>
+  </div>
+
+  <hr className="border-[#D9D9D9]/80 my-4" />
+
+  {/* BUTTON: PROFIL SAYA */}
+  <button
+    onClick={() => navigate("/admin/profile")}
+    className="w-full flex items-center justify-center gap-2 py-2.5 
+               bg-primary-red text-white rounded-lg 
+               font-semibold text-sm transition 
+               hover:bg-[#B21E1E]"
+  >
+    <FaUser size={14} /> Profil Saya
+  </button>
+
+  {/* SPACING ANTAR TOMBOL */}
+  <div className="h-3" />
+
+  {/* BUTTON: LOGOUT */}
+  <button
+    onClick={handleLogout}
+    disabled={isLoggingOut}
+    className="w-full flex items-center justify-center gap-2 py-2.5 
+               text-primary-red bg-[#FFEAEB] hover:bg-[#FFE1E3] 
+               rounded-lg font-semibold text-sm transition 
+               disabled:cursor-not-allowed disabled:opacity-70"
+  >
+    {isLoggingOut ? (
+      <>
+        <Loader2 size={14} className="animate-spin" /> Mengeluarkan...
+      </>
+    ) : (
+      <>
+        Logout <LogOut size={14} />
+      </>
+    )}
+  </button>
+
+</div>
+
         )}
       </div>
     </header>

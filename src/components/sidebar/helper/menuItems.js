@@ -26,6 +26,29 @@ export const NAV_ITEMS = [
     ],
   },
   {
+    section: "Kelola Aplikasi",
+    items: [
+      {
+        label: "Pengguna",
+        icon: "fa7-solid:users",
+        to: "/admin/user",
+        isParent: true,
+      },
+      {
+        label: "Transaksi",
+        icon: "icon-park-outline:bank-card-one",
+        to: "/admin/transaksi",
+        isParent: true,
+      },
+      {
+        label: "Premium",
+        icon: "material-symbols:crown",
+        to: "/admin/premium",
+        isParent: true,
+      },
+    ],
+  },
+  {
     section: "Pengaturan Landing Page",
     items: [
       { label: "Beranda", icon: "material-symbols:home-rounded", to: "/admin/beranda", isParent: true },
