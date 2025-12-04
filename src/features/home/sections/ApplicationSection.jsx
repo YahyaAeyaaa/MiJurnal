@@ -4,29 +4,41 @@ import { highlightMiJurnal } from '../../../utils/highlightMiJurnal';
 import Button from '../../../components/common/Button';
 import { BsArrowRightCircle } from "react-icons/bs";
 import appSectionsDefault from '../data/appSections.json'
-import { useApplications } from '../../applications/hooks/useApplications';
 import { mapApplications } from '../../applications/utils/applicationMapper';
+import { useAppsSection } from '../../admin/beranda/hooks/useAppsSection';
+import LoadingSpinner from '../../../components/LoadingSpinner';
 
 const ApplicationSection = ({ showViewAllButton = true }) => {
-  // Fetch aplikasi dari API
-  const { applications, isLoading } = useApplications();
+  const { apps, leadInText, isLoading } = useAppsSection();
 
-  // Transform data API ke format AppSection, fallback ke default JSON
-  const appSections = applications.length > 0 
-    ? mapApplications(applications) 
+  if (isLoading) {
+    return (
+      <LoadingSpinner />
+    );
+  }
+
+  const appSections = apps.length > 0 
+    ? mapApplications(apps) 
     : appSectionsDefault;
 
   return (
     <section className='mx-8 my-16 md:mx-auto md:max-w-7xl'>
       <div className="flex justify-center">
-        <h1 className='text-2xl md:text-5xl md:max-w-3xl text-center font-extrabold'>{highlightMiJurnal('Pilihan aplikasi serbaguna dalam satu platform MiJurnal')}</h1>
+        <h1 className='text-2xl md:text-5xl md:max-w-3xl text-center font-extrabold'>
+          {highlightMiJurnal(leadInText || 'Pilihan aplikasi serbaguna dalam satu platform MiJurnal')}
+        </h1>
       </div>
-      {appSections.map((item, index) => (
+      {appSections.map((app, index) => (
         <AppSection
-            key={item.id || index}
-            {...item}
-            reverse={index % 2 === 1} 
-            mirror={index % 2 === 1} 
+          key={app.id}
+          title={app.name}
+          description={app.description}
+          buttonText={app.buttonText || "Lihat Detail"}
+          buttonColor={app.textColor || "#DC143C"}  
+          image={app.image}
+          linkRoute={app.buttonLink}
+          reverse={index % 2 === 1}
+          mirror={index % 2 === 1}
         />
       ))}
 

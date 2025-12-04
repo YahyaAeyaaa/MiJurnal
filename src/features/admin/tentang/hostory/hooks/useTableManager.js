@@ -2,18 +2,14 @@ import { useState } from "react";
 import { useTableHistory } from "./useTableHistory";
 import { useHistoryApi } from "../api/apiTableHistory";
 import { Toasts } from "../../../../../utils/Toast";
+import { historyItemSchema } from "../schema/historyTableSchema";
 
 export function useHistoryManager(sectionId) {
   const api = useHistoryApi(sectionId);
-  
-  const {
-    list: serverList,
-    loading,
-    submitting,
-    fetchData,
-  } = useTableHistory(sectionId);
+  const { list: serverList, loading, submitting, fetchData } = useTableHistory(sectionId);
 
   const [draftItems, setDraftItems] = useState([]);
+  const [formErrors, setFormErrors] = useState({});
 
   const [openCreate, setOpenCreate] = useState(false);
   const [openEdit, setOpenEdit] = useState(false);
@@ -24,6 +20,20 @@ export function useHistoryManager(sectionId) {
 
   const combinedList = [...serverList, ...draftItems];
   const hasChanges = draftItems.length > 0;
+
+  const validateItem = (item) => {
+    const result = historyItemSchema.safeParse(item);
+    if (!result.success) {
+      const errMap = {};
+      result.error.issues.forEach((e) => {
+        errMap[e.path[0]] = e.message;
+      });
+      setFormErrors(errMap);
+      return false;
+    }
+    setFormErrors({});
+    return true;
+  };
 
   const handleOpenCreate = () => {
     if (combinedList.length >= 5) {
@@ -36,45 +46,39 @@ export function useHistoryManager(sectionId) {
   const handleCloseCreate = () => setOpenCreate(false);
 
   const handleCreate = (newItem) => {
+    if (!validateItem(newItem)) return;
+
     if (combinedList.length >= 5) {
       Toasts("warning", 3000, "Maksimal 5 Items", "Tidak bisa menambah lebih dari 5 data");
       return;
     }
 
-    setDraftItems(prev => [...prev, newItem]);
+    setDraftItems((prev) => [...prev, newItem]);
     setOpenCreate(false);
-
     Toasts("success", 2000, "Berhasil", "Item ditambahkan (belum tersimpan)");
   };
 
   const handleOpenEdit = (item, index) => {
-    const isDraft = index >= serverList.length;
-
-    if (isDraft) {
+    if (index >= serverList.length) {
       Toasts("warning", 3000, "Peringatan", "Simpan draft terlebih dahulu");
       return;
     }
-
     setEditingItem(item);
     setOpenEdit(true);
   };
 
   const handleCloseEdit = () => {
-    setOpenEdit(false);
     setEditingItem(null);
+    setOpenEdit(false);
   };
 
   const handleEdit = async (updatedItem) => {
     if (!editingItem?.id) return;
+    if (!validateItem(updatedItem)) return;
 
     try {
       await api.update(editingItem.id, {
-        histories: [
-          {
-            year: updatedItem.year,
-            description: updatedItem.description,
-          },
-        ],
+        histories: [{ year: updatedItem.year, description: updatedItem.description }],
       });
 
       Toasts("success", 2000, "Berhasil", "Data berhasil diupdate");
@@ -91,15 +95,14 @@ export function useHistoryManager(sectionId) {
       Toasts("warning", 3000, "Minimal 1 Item", "Tidak bisa menghapus, minimal harus ada 1 data");
       return;
     }
-
     const isDraft = index >= serverList.length;
     setDeletingItem({ item, index, isDraft });
     setOpenDelete(true);
   };
 
   const handleCloseDelete = () => {
-    setOpenDelete(false);
     setDeletingItem(null);
+    setOpenDelete(false);
   };
 
   const handleConfirmDelete = async (item, index) => {
@@ -112,8 +115,7 @@ export function useHistoryManager(sectionId) {
 
     if (isDraft) {
       const draftIdx = index - serverList.length;
-      setDraftItems(prev => prev.filter((_, i) => i !== draftIdx));
-
+      setDraftItems((prev) => prev.filter((_, i) => i !== draftIdx));
       Toasts("success", 2000, "Berhasil", "Draft item dihapus");
     } else {
       try {
@@ -137,10 +139,7 @@ export function useHistoryManager(sectionId) {
 
     try {
       await api.save({
-        histories: draftItems.map((item) => ({
-          year: item.year,
-          description: item.description,
-        })),
+        histories: draftItems.map((item) => ({ year: item.year, description: item.description })),
       });
 
       setDraftItems([]);
@@ -171,6 +170,7 @@ export function useHistoryManager(sectionId) {
 
     editingItem,
     deletingItem,
+    formErrors,
 
     onCreate: handleCreate,
     onEdit: handleEdit,
