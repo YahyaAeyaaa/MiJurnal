@@ -69,6 +69,7 @@ const DetailAplikasi = () => {
       phoneImage:
         feature.feature_image || "/images/phone/iPhone15Pro.svg",
       circleIcon: null,
+      circleIconImage: feature.icon_image || null,
       circleIconText: null,
       buttonText: application.button_text || "Selengkapnya",
       buttonColor: application.text_color || "#E45E14",

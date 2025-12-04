@@ -199,7 +199,7 @@ export const router = createBrowserRouter([
         element: <DetailAplikasiAdmin />
       },
       {
-        path: 'aplikasi/feature-section',
+        path: 'aplikasi/feature-section/:id',
         element: <FeatureSection />
       },
       {
