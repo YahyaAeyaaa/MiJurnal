@@ -7,9 +7,11 @@ import appSectionsDefault from '../data/appSections.json'
 import { mapApplications } from '../../applications/utils/applicationMapper';
 import { useAppsSection } from '../../admin/beranda/hooks/useAppsSection';
 import LoadingSpinner from '../../../components/LoadingSpinner';
+import { SECTION_IDS } from '../../../constants/sections';
 
 const ApplicationSection = ({ showViewAllButton = true }) => {
-  const { apps, leadInText, isLoading } = useAppsSection();
+  const SECTION_ID = SECTION_IDS.APPLICATION_HERO_SECTION;
+  const { apps, leadInText, isLoading } = useAppsSection(SECTION_ID);
 
   if (isLoading) {
     return (

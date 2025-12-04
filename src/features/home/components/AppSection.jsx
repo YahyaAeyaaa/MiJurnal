@@ -1,4 +1,5 @@
 import Button from "../../../components/common/Button";
+import BackgroundApps from "../../../components/BackgroundApps"
 
 const AppSection = ({ 
   title, 
@@ -18,15 +19,15 @@ const AppSection = ({
     <div className={`max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-4 md:gap-8 my-12 ${reverse ? "md:flex-row-reverse" : ""}`}>    
       <div className="relative w-full md:w-1/2 flex justify-center">
         <div className="relative">
-          <img
-            src="/images/backgrounds/bg2.png"
-            alt="Background Shape"
-            className={`w-64 md:w-[650px] relative z-0 ${mirror ? "scale-x-[-1]" : ""}`}
+          <BackgroundApps 
+            color1="#CA2323"
+            color2="#E45E14"
+            className={`w-84 md:w-[700px] ${mirror ? "scale-x-[-1]" : ""}`}
           />
           <img
             src={image}
             alt={title}
-            className="w-40 md:w-[400px] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 drop-shadow-xl"
+            className="w-50 md:w-[400px] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 drop-shadow-xl"
           />
         </div>
       </div>

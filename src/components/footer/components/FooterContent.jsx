@@ -27,7 +27,7 @@ const FooterContent = ({footer}) => {
           </p>
       </div>
 
-      <div className="md:col-span-1 px-8">
+      <div className="md:col-span-1 px-8 md:px-24">
         <h1 className="font-bold mb-3 md:mb-6">AKSI CEPAT</h1>
         <ul className="space-y-2 md:space-y-4 text-black font-semibold">
           {footerLinks.map((item) => (
@@ -45,7 +45,7 @@ const FooterContent = ({footer}) => {
         </ul>
       </div>
 
-    <div className="md:col-span-1 px-4 text-center md:text-left">
+    <div className="md:col-span-1 text-center md:text-left">
       <h1 className="font-bold mb-3 md:mb-6">ALAMAT KAMI</h1>
 
       <div className="flex items-start gap-3 mb-4 text-black text-sm justify-center md:justify-start hover:text-primary-red transition-colors duration-200">
@@ -66,7 +66,7 @@ const FooterContent = ({footer}) => {
       </div>
     </div>
 
-    <div className="md:col-span-1 px-4">
+    <div className="md:col-span-1 px-6a md:px-16">
       <h1 className="font-bold mb-3 md:mb-6">PLATFORM MEDIA</h1>
       <p className="text-sm text-black mb-3">Bergabung dengan kami</p>
 
