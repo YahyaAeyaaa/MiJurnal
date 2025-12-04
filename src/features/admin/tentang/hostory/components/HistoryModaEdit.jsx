@@ -54,7 +54,7 @@ const HistoryModalEdit = ({
     >
       <div className="space-y-4">
         <InputField
-          label="Tahun*"
+          label="Tahun"
           name="year"
           type="number"
           value={formData.year}
@@ -64,7 +64,7 @@ const HistoryModalEdit = ({
         />
 
         <TextareaField
-          label="Deskripsi*"
+          label="Deskripsi"
           name="description"
           value={formData.description}
           onChange={handleInputChange}
