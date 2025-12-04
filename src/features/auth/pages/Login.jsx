@@ -1,13 +1,15 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import InputField from "../../../components/common/InputField";
 import { highlightMiJurnal } from "../../../utils/highlightMiJurnal";
 import Button from "../../../components/common/Button";
-import { handleLoginFlow } from "../services/authService";
+import { handleLoginFlow, getRememberedEmail } from "../services/authService";
 
 export default function LoginPage() {
+  const rememberedEmail = getRememberedEmail();
+  
   const [formData, setFormData] = useState({
-    email: "",
+    email: rememberedEmail || "",
     password: "",
   });
 
@@ -16,7 +18,7 @@ export default function LoginPage() {
   };
 
   const [errorMessage, setErrorMessage] = useState("");
-  const [remember, setRemember] = useState(false);
+  const [remember, setRemember] = useState(!!rememberedEmail);
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();

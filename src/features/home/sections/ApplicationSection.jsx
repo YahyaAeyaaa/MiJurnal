@@ -32,15 +32,17 @@ const ApplicationSection = ({ showViewAllButton = true }) => {
       </div>
       {appSections.map((app, index) => (
         <AppSection
-          key={app.id}
-          title={app.name}
+          key={app.id || `app-${index}`}
+          title={app.name || app.title}
           description={app.description}
           buttonText={app.buttonText || "Lihat Detail"}
-          buttonColor={app.textColor || "#DC143C"}  
+          buttonColor={app.textColor || app.buttonColor || "#DC143C"}  
           image={app.image}
-          linkRoute={app.buttonLink}
+          linkRoute={app.buttonLink || app.linkRoute}
           reverse={index % 2 === 1}
           mirror={index % 2 === 1}
+          gradientColor1={app.gradientColor1}
+          gradientColor2={app.gradientColor2}
         />
       ))}
 

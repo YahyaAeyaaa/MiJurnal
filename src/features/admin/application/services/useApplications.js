@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { fetchApplications } from './applicationService';
 
-export const useApplications = (initialPage = 1) => {
+export const useApplications = (initialPage = 1, searchTerm = '') => {
   const [apps, setApps] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -13,14 +13,17 @@ export const useApplications = (initialPage = 1) => {
   });
 
   const loadApplications = useCallback(
-    async (page = pagination.currentPage) => {
+    async (page = pagination.currentPage, search = searchTerm) => {
       setIsLoading(true);
       setError(null);
 
       try {
-        const { applications, pagination: paginationMeta } = await fetchApplications({
-          page,
-        });
+        const params = { page };
+        if (search && search.trim()) {
+          params.search = search.trim();
+        }
+        
+        const { applications, pagination: paginationMeta } = await fetchApplications(params);
         setApps(applications);
         setPagination((prev) => ({
           currentPage: paginationMeta?.currentPage || page,
@@ -43,20 +46,22 @@ export const useApplications = (initialPage = 1) => {
         setIsLoading(false);
       }
     },
-    [pagination.currentPage]
+    [pagination.currentPage, searchTerm]
   );
 
   useEffect(() => {
-    loadApplications(initialPage);
+    // Reset ke page 1 saat search berubah, atau load dengan initialPage saat pertama kali
+    const pageToLoad = searchTerm && searchTerm.trim() ? 1 : initialPage;
+    loadApplications(pageToLoad, searchTerm);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialPage]);
+  }, [searchTerm, initialPage]);
 
   const setPage = (page) => {
     setPagination((prev) => ({ ...prev, currentPage: page }));
-    loadApplications(page);
+    loadApplications(page, searchTerm);
   };
 
-  const refresh = () => loadApplications(pagination.currentPage);
+  const refresh = () => loadApplications(pagination.currentPage, searchTerm);
 
   return {
     apps,

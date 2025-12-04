@@ -4,6 +4,7 @@ import { Toasts } from "../../../utils/Toast";
 const STORAGE_KEYS = {
   token: "token",
   user: "user",
+  rememberedEmail: "remembered_email",
 };
 
 const readFromStorages = (key) => {
@@ -55,6 +56,21 @@ export const clearSession = () => {
     storage.removeItem(STORAGE_KEYS.token);
     storage.removeItem(STORAGE_KEYS.user);
   });
+};
+
+export const saveRememberedEmail = (email) => {
+  if (typeof window === "undefined" || !email) return;
+  localStorage.setItem(STORAGE_KEYS.rememberedEmail, email);
+};
+
+export const getRememberedEmail = () => {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem(STORAGE_KEYS.rememberedEmail) || null;
+};
+
+export const clearRememberedEmail = () => {
+  if (typeof window === "undefined") return;
+  localStorage.removeItem(STORAGE_KEYS.rememberedEmail);
 };
 
 export const getStoredUser = () => {
@@ -118,6 +134,14 @@ export const handleLoginFlow = async ({ credentials, remember, redirectPath, nav
     const { data, meta } = await login(credentials);
     persistSession(data, remember);
 
+    // Simpan email jika "Ingat Saya" dicentang
+    if (remember && credentials.email) {
+      saveRememberedEmail(credentials.email);
+    } else {
+      // Hapus email yang tersimpan jika "Ingat Saya" tidak dicentang
+      clearRememberedEmail();
+    }
+
     const welcomeName = data?.profile?.name;
 
     Toasts(
@@ -170,5 +194,8 @@ export default {
   getCurrentUser,
   subscribeToSessionUser,
   clearSession,
+  saveRememberedEmail,
+  getRememberedEmail,
+  clearRememberedEmail,
 };
 
