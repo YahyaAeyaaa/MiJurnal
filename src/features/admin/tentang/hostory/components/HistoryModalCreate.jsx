@@ -4,19 +4,17 @@ import { Globe } from "lucide-react";
 import InputField from "../../../../../components/common/InputField";
 import TextareaField from "../../../../../components/common/TextareaField";
 
-const HistoryModalCreate = ({ isOpen, onClose, onSubmit, loading }) => {
+const HistoryModalCreate = ({ isOpen, onClose, onSubmit, loading, errors }) => {
   const defaultForm = {
     year: "",
     description: ""
   };
 
   const [formData, setFormData] = useState(defaultForm);
-  const [errors, setErrors] = useState({});
 
   useEffect(() => {
     if (isOpen) {
       setFormData(defaultForm);
-      setErrors({});
     }
   }, [isOpen]);
 

@@ -60,7 +60,7 @@ const KontakBalasPesanPage = () => {
   const handleSend = () => {
     if (!replyText.trim()) return;
     
-    navigate(`/admin/kontak/${id}`);
+    navigate(`/admin/pesan-masuk/${id}`);
   };
 
   const handleDiscard = () => {
@@ -70,20 +70,20 @@ const KontakBalasPesanPage = () => {
   const handleDelete = () => {
     openDeleteModal(id, async () => {
       await remove(id);
-      navigate("/admin/kontak/pesan-masuk");
+      navigate("/admin/pesan-masuk");
     });
   };
 
   const handleBack = () => {
-    navigate(`/admin/kontak/${id}`);
+    navigate(`/admin/pesan-masuk/${id}`);
   };
 
   return (
     <div className="flex flex-col gap-6">
       <BreadCrumbs 
         manual={[
-          { label: "Kotak Masuk", path: "/admin/kontak/masuk" },
-          { label: "Detail Pesan", path: `/admin/kontak/${id}` },
+          { label: "Kotak Masuk", path: "/admin/pesan-masuk" },
+          { label: "Detail Pesan", path: `/admin/pesan-masuk/${id}` },
           { label: "Balas Pesan" }
         ]} 
       />

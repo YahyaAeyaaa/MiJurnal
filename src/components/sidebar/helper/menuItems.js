@@ -73,11 +73,11 @@ export const NAV_ITEMS = [
         children: [
           {
             label: "Pengaturan Kontak",
-            to: "/admin/kontak/pengaturan-kontak",
+            to: "/admin/pengaturan-kontak",
           },
           {
             label: "Kotak Masuk",
-            to: "/admin/kontak/pesan-masuk",
+            to: "/admin/pesan-masuk",
           },
         ],
       },
