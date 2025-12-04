@@ -78,8 +78,6 @@ const HistoryPage = () => {
       <div className="mb-6">
         <BreadCrumbs
           manual={[
-            { label: "Pengaturan Landing Page", path: "#" },
-            { label: "Tentang Kami", path: "#" },
             { label: "History Section", path: "#" },
           ]}
         />

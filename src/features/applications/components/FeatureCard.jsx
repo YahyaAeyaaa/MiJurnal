@@ -13,7 +13,8 @@ const FeatureCard = ({
   appNameColor = FEATURE_CARD_CONSTANTS.DEFAULT_APP_COLOR,
   backgroundColor,          // Warna background circle dari BE
   phoneImage = FEATURE_CARD_CONSTANTS.DEFAULT_PHONE_IMAGE,
-  circleIcon,               // Icon lingkaran dari BE
+  circleIcon,               // Icon lingkaran dari BE (nama Lucide icon)
+  circleIconImage,          // Icon image URL dari BE
   circleIconText,           // Text di dalam circle icon
   buttonText = FEATURE_CARD_CONSTANTS.DEFAULT_BUTTON_TEXT,
   buttonColor,
@@ -83,7 +84,14 @@ const FeatureCard = ({
               }}
             >
               <div className='flex text-white justify-start items-center gap-2 sm:gap-3 md:gap-4'>
-                {IconComponent ? (
+                {circleIconImage ? (
+                  <img 
+                    src={circleIconImage} 
+                    alt={appName} 
+                    className='w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 object-contain' 
+                    style={{ filter: 'brightness(0) invert(1)' }}
+                  />
+                ) : IconComponent ? (
                   <IconComponent className='w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6' />
                 ) : (
                   <img src={FEATURE_CARD_CONSTANTS.DEFAULT_ICON} alt="default icon" className='w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6' />
@@ -118,7 +126,14 @@ const FeatureCard = ({
               background: `linear-gradient(to right, ${FEATURE_CARD_CONSTANTS.GRADIENT_COLORS.from}, ${FEATURE_CARD_CONSTANTS.GRADIENT_COLORS.to})`
             }}
           >
-            {IconComponent ? (
+            {circleIconImage ? (
+              <img 
+                src={circleIconImage} 
+                alt={title} 
+                className='w-5 h-5 sm:w-6 sm:h-6 md:w-8 md:h-8 object-contain' 
+                style={{ filter: 'brightness(0) invert(1)' }}
+              />
+            ) : IconComponent ? (
               <IconComponent className='w-5 h-5 sm:w-6 sm:h-6 md:w-8 md:h-8 text-white' />
             ) : (
               <img src={FEATURE_CARD_CONSTANTS.DEFAULT_ICON} alt="default icon" className='w-5 h-5 sm:w-6 sm:h-6 md:w-8 md:h-8' />

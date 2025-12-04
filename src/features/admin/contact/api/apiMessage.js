@@ -13,5 +13,8 @@ export function useMessageApi() {
       }),
     get: (id) => api.get(`${base}/${id}`),
     delete: (id) => api.delete(`${base}/${id}`),
+
+    // Tambahkan reply
+    reply: (id, data) => api.post(`${base}/${id}/reply`, data),
   };
 }

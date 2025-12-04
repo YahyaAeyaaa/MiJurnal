@@ -33,3 +33,22 @@ export const createHeroSection = async (formData) => {
   }
 };
 
+/**
+ * Update existing hero banner (application hero section)
+ * Endpoint: POST /sections/{SECTION_ID}/banners/{bannerId}
+ */
+export const updateHeroSection = async (bannerId, formData) => {
+  try {
+    const response = await apiClient.post(
+      `/sections/${SECTION_ID}/banners/${bannerId}`,
+      formData,
+      {
+        timeout: 60000,
+      }
+    );
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+

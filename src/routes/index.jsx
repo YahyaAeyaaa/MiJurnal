@@ -44,6 +44,7 @@ import FeatureSection from "../features/admin/application/pages/featureSection";
 import DetailAplikasiAdmin from "../features/admin/application/pages/DetailAplikasi";
 import HeroSectionById from "../features/admin/application/pages/HeroSectionById";
 import HomePageTentang from "../features/admin/tentang/HomePageTentang/page";
+import TransaksiPage from "../features/admin/rebuild/transaksi/pages/TransaksiPage";
 import DetailAplikasi from "../features/applications/pages/detailAplikasi";
 import ProfilePage from "../features/admin/rebuild/profile/pages/ProfilePage";
 import UbahProfile from "../features/admin/rebuild/profile/pages/UbahProfile";
@@ -202,7 +203,7 @@ export const router = createBrowserRouter([
         element: <DetailAplikasiAdmin />
       },
       {
-        path: 'aplikasi/feature-section',
+        path: 'aplikasi/feature-section/:id',
         element: <FeatureSection />
       },
       {
@@ -256,6 +257,10 @@ export const router = createBrowserRouter([
       {
         path: "ubah-password",
         element: <UbahPassword />
+      },
+      {
+        path: "transaksi",
+        element: <TransaksiPage />
       },
     ]
   },
