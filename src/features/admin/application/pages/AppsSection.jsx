@@ -49,8 +49,7 @@ const AppsSectionPage = () => {
         }
     };
 
-    const handleView = (appId) => {
-        console.log("View app with ID:", appId);
+const handleView = (appId) => {
         navigate(`/admin/aplikasi/detail/${appId}`);
     };
 
@@ -118,16 +117,6 @@ const AppsSectionPage = () => {
             formData.append('button_text', 'Selengkapnya');
             formData.append('is_active', '1'); // "1" untuk true, "0" untuk false (sesuai Postman)
             
-            // Debug: Log FormData yang akan dikirim
-            console.log('FormData yang dikirim:');
-            for (let pair of formData.entries()) {
-                if (pair[1] instanceof File) {
-                    console.log(pair[0] + ': [File] ' + pair[1].name);
-                } else {
-                    console.log(pair[0] + ': ' + pair[1]);
-                }
-            }
-            
             // Panggil API untuk create aplikasi
             const result = await createApplication(formData);
             
@@ -185,16 +174,6 @@ const AppsSectionPage = () => {
             // Set default values (sesuai format Postman)
             formData.append('button_text', 'Selengkapnya');
             formData.append('is_active', appData.isActive ? '1' : '0'); // "1" untuk true, "0" untuk false
-            
-            // Debug: Log FormData yang akan dikirim
-            console.log('FormData yang dikirim (Update):');
-            for (let pair of formData.entries()) {
-                if (pair[1] instanceof File) {
-                    console.log(pair[0] + ': [File] ' + pair[1].name);
-                } else {
-                    console.log(pair[0] + ': ' + pair[1]);
-                }
-            }
             
             // Panggil API untuk update aplikasi
             const result = await updateApplication(selectedAppId, formData);
