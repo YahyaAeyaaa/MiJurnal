@@ -1,6 +1,5 @@
 import Button from "../../../components/common/Button";
 import BackgroundApps from "../../../components/BackgroundApps"
-import BackgroundApps from "../../../components/BackgroundApps"
 
 const AppSection = ({ 
   title, 

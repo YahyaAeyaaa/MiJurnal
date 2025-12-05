@@ -267,10 +267,10 @@ export const router = createBrowserRouter([
         path: "ubah-password",
         element: <UbahPassword />
       },
-      {
-        path: "transaksi",
-        element: <TransaksiPage />
-      },
+      // {
+      //   path: "transaksi",
+      //   element: <TransaksiPage />
+      // },
     ]
   },
   {
