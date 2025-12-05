@@ -9,9 +9,11 @@ import DeleteConfirmModal from '../../../../components/DeleteConfirmModal';
 import AddFeatureModal from '../components/AddFeatureModal';
 import EditFeatureModal from '../components/EditFeatureModal';
 import { useFeatureSectionPage } from '../hooks/useFeatureSectionPage';
+import { useNavigate } from 'react-router-dom';
 
 const FeatureSection = () => {
     const { id } = useParams();
+    const navigate = useNavigate();
     const {
         features,
         isLoading,
@@ -30,6 +32,10 @@ const FeatureSection = () => {
         closeAddModal,
         closeEditModal,
     } = useFeatureSectionPage(id);
+
+    const handleBack = () => {
+        navigate("/admin/aplikasi/AppsSection");
+    }
 
     if (isLoading) {
         return (
@@ -60,7 +66,7 @@ const FeatureSection = () => {
             <div className='mt-6'>
                 <div className="bg-white rounded-lg shadow-sm">
                     {/* Header */}
-                    <div className="px-6 py-4 border-b">
+                    <div className="px-6 py-4 border-b border-[#D9D9D9]/80">
                         <div className="flex justify-between items-center">
                             <div>
                                 <h1 className="text-[15px] font-bold">Feature Section</h1>
@@ -90,7 +96,8 @@ const FeatureSection = () => {
                     )}
 
                     {/* Table */}
-                    <div className="overflow-x-auto">
+                    <div className='px-6 py-4'>
+                    <div className="overflow-x-auto rounded-xl min-h-[200px]">
                         <table className="w-full">
                             <thead className="bg-[#AA494E] text-white text-[12px]">
                                 <tr>
@@ -182,6 +189,7 @@ const FeatureSection = () => {
                             </tbody>
                         </table>
                     </div>
+                    </div>
 
                     {/* Data Info */}
                     <div className="px-6 py-4">
@@ -189,6 +197,11 @@ const FeatureSection = () => {
                             Menampilkan {features.length} data
                         </div>
                     </div>
+                </div>
+                <div className='bg-white w-full rounded-xl p-3 text-white flex items-center justify-end gap-3 mt-4'>
+                    <Button className="bg-[#8B8B8B] rounded-xl" onClick={handleBack}>
+                        Kembali
+                    </Button>
                 </div>
             </div>
         </div>

@@ -14,7 +14,7 @@ const fadeInUp = {
 };
 
 // Banner ID hero untuk halaman daftar aplikasi (diset dari backend)
-const LIST_APPS_BANNER_ID = "a081446f-7452-4740-be16-63f1f3a675a0";
+const LIST_APPS_BANNER_ID = "a0839a9a-9970-4b5b-bf2e-a08787ef6c8f";
 
 export default function ListAplikasi() {
   const { data: banner } = useBannerById({
