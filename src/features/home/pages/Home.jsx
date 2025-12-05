@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import CarouselSection from "../sections/CarouselSection";
 import SorotanSection from "../sections/SorotanSection";
 import HeroSection from "../sections/HeroSection";
-import ApplicationSection from "../sections/ApplicationSection";
+import AllApplicationsSection from "../../applications/components/AllApplicationsSection";
 import FAQSection from "../sections/FAQSection";
 import TestimonialSection from "../sections/TestimonialSection";
 import InfoSection from "../sections/InfoSection";
@@ -49,7 +49,7 @@ export default function Home() {
         whileInView="show"
         viewport={{ once: true, amount: 0.2 }}
       >
-        <ApplicationSection />
+        <AllApplicationsSection />
       </motion.div>
 
       <motion.div
