@@ -9,6 +9,8 @@ export const SECTION_IDS = {
 };
 
 // Banner IDs untuk satu halaman khusus
+// Bisa dioverride via env: VITE_BANNER_ID_LIST_APPS
+const LIST_APPS_BANNER_ENV = import.meta.env?.VITE_BANNER_ID_LIST_APPS?.trim();
 export const BANNER_IDS = {
-  LIST_APPS: "a0839a9a-9970-4b5b-bf2e-a08787ef6c8f", // Banner ID hero untuk halaman daftar aplikasi
+  LIST_APPS: LIST_APPS_BANNER_ENV || "a0839a9a-9970-4b5b-bf2e-a08787ef6c8f", // default jika env tidak ada
 };
