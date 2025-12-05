@@ -5,6 +5,7 @@ const STORAGE_KEYS = {
   token: "token",
   user: "user",
   rememberedEmail: "remembered_email",
+  rememberedCredentials: "remembered_credentials",
 };
 
 const readFromStorages = (key) => {
@@ -73,6 +74,33 @@ export const clearRememberedEmail = () => {
   localStorage.removeItem(STORAGE_KEYS.rememberedEmail);
 };
 
+export const saveRememberedCredentials = (email, password) => {
+  if (typeof window === "undefined" || !email || !password) return;
+  const credentials = { email, password };
+  localStorage.setItem(STORAGE_KEYS.rememberedCredentials, JSON.stringify(credentials));
+  // Tetap simpan email untuk backward compatibility
+  saveRememberedEmail(email);
+};
+
+export const getRememberedCredentials = () => {
+  if (typeof window === "undefined") return null;
+  const stored = localStorage.getItem(STORAGE_KEYS.rememberedCredentials);
+  if (!stored) return null;
+  
+  try {
+    return JSON.parse(stored);
+  } catch (error) {
+    console.error("Failed to parse remembered credentials", error);
+    return null;
+  }
+};
+
+export const clearRememberedCredentials = () => {
+  if (typeof window === "undefined") return;
+  localStorage.removeItem(STORAGE_KEYS.rememberedCredentials);
+  clearRememberedEmail();
+};
+
 export const getStoredUser = () => {
   const raw = readFromStorages(STORAGE_KEYS.user);
   if (!raw) return null;
@@ -134,12 +162,12 @@ export const handleLoginFlow = async ({ credentials, remember, redirectPath, nav
     const { data, meta } = await login(credentials);
     persistSession(data, remember);
 
-    // Simpan email jika "Ingat Saya" dicentang
-    if (remember && credentials.email) {
-      saveRememberedEmail(credentials.email);
+    // Simpan email dan password jika "Ingat Saya" dicentang
+    if (remember && credentials.email && credentials.password) {
+      saveRememberedCredentials(credentials.email, credentials.password);
     } else {
-      // Hapus email yang tersimpan jika "Ingat Saya" tidak dicentang
-      clearRememberedEmail();
+      // Hapus credentials yang tersimpan jika "Ingat Saya" tidak dicentang
+      clearRememberedCredentials();
     }
 
     const welcomeName = data?.profile?.name;
@@ -197,5 +225,8 @@ export default {
   saveRememberedEmail,
   getRememberedEmail,
   clearRememberedEmail,
+  saveRememberedCredentials,
+  getRememberedCredentials,
+  clearRememberedCredentials,
 };
 
