@@ -50,6 +50,10 @@ import DetailPage from "../features/admin/rebuild/user/pages/DetailPage";
 import ProfilePage from "../features/admin/rebuild/profile/pages/ProfilePage";
 import UbahProfile from "../features/admin/rebuild/profile/pages/UbahProfile";
 import UbahPassword from "../features/admin/rebuild/profile/pages/UbahPassword";
+import PremiumPage from "../features/admin/rebuild/premium/pages/PremiumPage";
+import CreatePremiumPage from "../features/admin/rebuild/premium/pages/CreatePremiumPage";
+import EditPremiumPage from "../features/admin/rebuild/premium/pages/EditPremiumPage";
+import DetailPremiumPage from "../features/admin/rebuild/premium/pages/DetailPremiumPage";
 
 export const router = createBrowserRouter([
   {
@@ -268,8 +272,20 @@ export const router = createBrowserRouter([
         element: <UbahPassword />
       },
       {
-        path: "transaksi",
-        element: <TransaksiPage />
+        path: "premium",
+        element: <PremiumPage />
+      },
+      {
+        path: "premium/create-premium",
+        element: <CreatePremiumPage />
+      },
+      {
+        path: "premium/edit/:id",
+        element: <EditPremiumPage />
+      },
+      {
+        path: "premium/detail/:id",
+        element: <DetailPremiumPage />
       },
     ]
   },

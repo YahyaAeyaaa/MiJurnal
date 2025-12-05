@@ -130,7 +130,7 @@ export default function DetailPage() {
           {/* BUTTON BACK */}
           <div className="bg-white shadow-md rounded-xl p-4 flex justify-end">
             <button
-              className="px-6 py-2 bg-gray-200 hover:bg-gray-300 rounded-lg"
+              className="px-6 py-2 bg-[#8B8B8B] text-white hover:bg-gray-300 rounded-lg"
               onClick={() => navigate(-1)}
             >
               Kembali

@@ -56,7 +56,7 @@ const RichTextEditor = ({
         <label
           htmlFor={name}
           className={clsx(
-            "block inter text-[13px] font-regular text-black mb-1",
+            "block inter text-[15px] font-regular text-black mb-1",
             labelClassName
           )}
         >
