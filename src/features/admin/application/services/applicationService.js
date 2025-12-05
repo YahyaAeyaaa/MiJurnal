@@ -109,6 +109,48 @@ export const createApplication = async (applicationData) => {
 };
 
 /**
+ * Get detail aplikasi by slug
+ * Endpoint: GET /sections/{sectionId}/applications/slug/{slug}
+ */
+export const getApplicationBySlug = async (slug) => {
+  try {
+    const sectionId = SECTION_IDS.APPLICATION_HERO_SECTION;
+    const response = await apiClient.get(`/sections/${sectionId}/applications/slug/${slug}`);
+    const payload = response.data || {};
+
+    if (payload.data) {
+      return {
+        application: transformApplicationData(payload.data),
+        meta: payload.meta,
+      };
+    }
+
+    return {
+      application: null,
+      meta: payload.meta,
+    };
+  } catch (error) {
+    if (error.code === 'ECONNABORTED') {
+      const timeoutError = new Error('Request timeout - Server tidak merespons dalam waktu yang ditentukan. Periksa koneksi internet atau coba lagi nanti.');
+      timeoutError.code = 'TIMEOUT';
+      throw timeoutError;
+    }
+    
+    if (error.code === 'ERR_NETWORK') {
+      const networkError = new Error('Network error - Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
+      networkError.code = 'NETWORK_ERROR';
+      throw networkError;
+    }
+
+    if (error.response?.data?.message) {
+      throw new Error(error.response.data.message);
+    }
+    
+    throw error;
+  }
+};
+
+/**
  * Get detail aplikasi by ID
  * Endpoint: GET /sections/{sectionId}/applications/{applicationId}
  */

@@ -8,9 +8,10 @@ import Button from "../../../../components/common/Button";
 import LoadingSpinner from "../../../../components/LoadingSpinner";
 import { useHeroBannerForm } from "../hooks/useHeroBannerForm";
 
-const HeroSectionById = () => {
+const HeroSectionById = ({ applicationId: propApplicationId }) => {
   const navigate = useNavigate();
-  const { id } = useParams();
+  const { id: paramId } = useParams();
+  const applicationId = propApplicationId || paramId;
 
   const {
     application,
@@ -23,10 +24,10 @@ const HeroSectionById = () => {
     handleInputChange,
     handleFileChange,
     handleSubmit,
-  } = useHeroBannerForm(id);
+  } = useHeroBannerForm(applicationId);
 
   const handleBack = () => {
-    navigate(`/admin/aplikasi/detail/${id}`);
+    navigate(`/admin/aplikasi/detail/${applicationId}`);
   };
 
   if (isLoading && !application) {

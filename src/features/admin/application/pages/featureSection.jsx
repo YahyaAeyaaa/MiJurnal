@@ -11,8 +11,9 @@ import EditFeatureModal from '../components/EditFeatureModal';
 import { useFeatureSectionPage } from '../hooks/useFeatureSectionPage';
 import { useNavigate } from 'react-router-dom';
 
-const FeatureSection = () => {
-    const { id } = useParams();
+const FeatureSection = ({ applicationId: propApplicationId }) => {
+    const { id: paramId } = useParams();
+    const applicationId = propApplicationId || paramId;
     const navigate = useNavigate();
     const {
         features,
@@ -31,7 +32,7 @@ const FeatureSection = () => {
         handleUpdateFeature,
         closeAddModal,
         closeEditModal,
-    } = useFeatureSectionPage(id);
+    } = useFeatureSectionPage(applicationId);
 
     const handleBack = () => {
         navigate("/admin/aplikasi/AppsSection");

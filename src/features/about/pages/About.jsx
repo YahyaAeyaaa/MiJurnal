@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import Button from '../../../components/common/Button';
 import JourneyCard from '../components/JourneyCard';
 import TeamCircles from '../components/TeamCircles';
@@ -11,12 +11,39 @@ import HtmlText from '../../../utils/HtmlText';
 import useAboutSection from '../../admin/tentang/tentang-kami/controller/useAboutSection';
 import { useParsedAbout } from '../hooks/useParsedAbout';
 import { useTableHistory } from '../../admin/tentang/hostory/hooks/useTableHistory';
+import { useSponsorSection } from '../../admin/tentang/sponsor/hooks/useSponsorSection';
+
 
 export default function MiJurnalAbout() {
   const { aboutData, fetchAbout, dataVersion } = useAboutSection();
   const { history, loading: loadingHistory } = useHistory(SECTION_IDS.TENTANG_KAMI);
   const { list, loading } = useTableHistory(SECTION_IDS.TENTANG_KAMI);
-  
+  const { fetchData, loading: loadingSponsor } = useSponsorSection(SECTION_IDS.TENTANG_KAMI);
+
+  const [sponsorDescription, setSponsorDescription] = useState("");
+  const [sponsors, setSponsors] = useState([]);
+
+  useEffect(() => {
+    const load = async () => {
+      const data = await fetchData();
+
+      if (data) {
+        setSponsorDescription(data.description);
+
+        const formatted = (data.image || []).map((img, index) => ({
+          id: index,
+          logo: img.image,
+          name: data.description
+        }));
+
+        setSponsors(formatted);
+      }
+    };
+
+    load();
+  }, []); 
+
+
   useEffect(() => {
     if (dataVersion > 0) {
       fetchAbout();
@@ -169,19 +196,31 @@ export default function MiJurnalAbout() {
                 <TeamCircles />
               </div>
 
-               <div className="mt-20 flex flex-col lg:flex-row items-center justify-center gap-8">
-                <div className="flex flex-col items-start gap-4">
-                  <p className="text-[20px] md:text-[24px] font-medium max-w-[700px]">
-                    …dipercaya oleh ratusan sekolah, dari tingkat dasar hingga menengah, dan akan terus bertambah…
-                  </p>
-                  <div
-                    className="shadow-2xl w-[30px] h-[25px] md:w-[64.41px] md:h-[57.34px] bg-gradient-to-r from-[#E45E14] to-[#CA2323]"
-                    style={{ maskImage: "url(/svg/Vector6.svg)", maskSize: "contain", maskRepeat: "no-repeat", maskPosition: "center", WebkitMaskImage: "url(/svg/Vector6.svg)", WebkitMaskSize: "contain", WebkitMaskRepeat: "no-repeat", WebkitMaskPosition: "center",
-                    }}
-                  />
-                </div>
-                <CompanyLogo />
+              <div className="mt-20 flex flex-col lg:flex-row items-center justify-center gap-8">
+      
+              <div className="flex flex-col items-start gap-4">
+                <p className="text-[20px] md:text-[24px] font-medium max-w-[700px]">
+                {sponsorDescription || "Loading..."}
+                </p>
+
+                <div
+                  className="shadow-2xl w-[30px] h-[25px] md:w-[64.41px] md:h-[57.34px] bg-gradient-to-r from-[#E45E14] to-[#CA2323]"
+                  style={{
+                    maskImage: "url(/svg/Vector6.svg)",
+                    maskSize: "contain",
+                    maskRepeat: "no-repeat",
+                    maskPosition: "center",
+                    WebkitMaskImage: "url(/svg/Vector6.svg)",
+                    WebkitMaskSize: "contain",
+                    WebkitMaskRepeat: "no-repeat",
+                    WebkitMaskPosition: "center",
+                  }}
+                />
               </div>
+
+              <CompanyLogo companies={sponsors} />
+
+            </div>
 
               {loadingHistory ? (
                 <div className="flex justify-center items-center py-20 w-full">

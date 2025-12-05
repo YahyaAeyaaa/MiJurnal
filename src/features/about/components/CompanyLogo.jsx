@@ -1,14 +1,9 @@
-import companyData from "../data/partnersData.json";
-
 const CompanyLogo = ({ companies = [] }) => {
-  const defaultCompanies = companyData.companies;
-  const displayCompanies = companies.length > 0 ? companies : defaultCompanies;
-
   return (
     <div className="w-full py-12 px-4">
       <div className="max-w-5xl mx-auto">
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 md:gap-6 lg:gap-8">
-          {displayCompanies.map((company, index) => (
+          {companies.map((company, index) => (
             <div key={company.id || index} className="group relative">
               <div
                 className="

@@ -159,7 +159,6 @@ const BackgroundApps = ({color1, color2, className}) => {
         </clipPath>
         </defs>
         </svg>
-
     </div>
   )
 }
