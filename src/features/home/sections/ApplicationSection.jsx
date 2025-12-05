@@ -4,7 +4,6 @@ import { highlightMiJurnal } from '../../../utils/highlightMiJurnal';
 import Button from '../../../components/common/Button';
 import { BsArrowRightCircle } from "react-icons/bs";
 import appSectionsDefault from '../data/appSections.json'
-import { mapApplications } from '../../applications/utils/applicationMapper';
 import { useAppsSection } from '../../admin/beranda/hooks/useAppsSection';
 import LoadingSpinner from '../../../components/LoadingSpinner';
 import { SECTION_IDS } from '../../../constants/sections';
@@ -20,8 +19,9 @@ const ApplicationSection = ({ showViewAllButton = true }) => {
   }
 
   const appSections = apps.length > 0 
-    ? mapApplications(apps) 
-    : appSectionsDefault;
+  ? apps 
+  : appSectionsDefault;
+
 
   return (
     <section className='mx-8 my-16 md:mx-auto md:max-w-7xl'>
@@ -32,15 +32,17 @@ const ApplicationSection = ({ showViewAllButton = true }) => {
       </div>
       {appSections.map((app, index) => (
         <AppSection
-          key={app.id}
+          key={app.id || `app-${index}`}
           title={app.name}
           description={app.description}
           buttonText={app.buttonText || "Lihat Detail"}
-          buttonColor={app.textColor || "#DC143C"}  
+          buttonColor={app.textColor || "#DC143C"} 
           image={app.image}
-          linkRoute={app.buttonLink}
+          linkRoute={app.buttonLink}  
           reverse={index % 2 === 1}
           mirror={index % 2 === 1}
+          gradientColor1={app.gradientColor1 || "#DC143C"}
+          gradientColor2={app.gradientColor2 || "#FF4500"}
         />
       ))}
 

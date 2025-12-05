@@ -56,7 +56,10 @@ export const fetchApplications = async (params = {}) => {
 export const createApplication = async (applicationData) => {
   try {
     const sectionId = SECTION_IDS.APPLICATION_HERO_SECTION;
-    const response = await apiClient.post(`/sections/${sectionId}/applications`, applicationData);
+    // Timeout lebih lama untuk upload file (120 detik = 2 menit)
+    const response = await apiClient.post(`/sections/${sectionId}/applications`, applicationData, {
+      timeout: 120000, // 120 detik untuk upload file yang besar
+    });
     const payload = response.data || {};
 
     // Transform response data
@@ -73,7 +76,7 @@ export const createApplication = async (applicationData) => {
     };
   } catch (error) {
     // Provide more helpful error messages
-    if (error.code === 'ECONNABORTED') {
+    if (error.code === 'ECONNABORTED' || error.code === 'TIMEOUT') {
       const timeoutError = new Error('Request timeout - Server tidak merespons dalam waktu yang ditentukan. Periksa koneksi internet atau coba lagi nanti.');
       timeoutError.code = 'TIMEOUT';
       throw timeoutError;
@@ -95,6 +98,48 @@ export const createApplication = async (applicationData) => {
       const validationError = new Error(errorMessages || 'Validasi gagal. Periksa kembali data yang diinput.');
       validationError.errors = error.response.data.errors;
       throw validationError;
+    }
+
+    if (error.response?.data?.message) {
+      throw new Error(error.response.data.message);
+    }
+    
+    throw error;
+  }
+};
+
+/**
+ * Get detail aplikasi by slug
+ * Endpoint: GET /sections/{sectionId}/applications/slug/{slug}
+ */
+export const getApplicationBySlug = async (slug) => {
+  try {
+    const sectionId = SECTION_IDS.APPLICATION_HERO_SECTION;
+    const response = await apiClient.get(`/sections/${sectionId}/applications/slug/${slug}`);
+    const payload = response.data || {};
+
+    if (payload.data) {
+      return {
+        application: transformApplicationData(payload.data),
+        meta: payload.meta,
+      };
+    }
+
+    return {
+      application: null,
+      meta: payload.meta,
+    };
+  } catch (error) {
+    if (error.code === 'ECONNABORTED') {
+      const timeoutError = new Error('Request timeout - Server tidak merespons dalam waktu yang ditentukan. Periksa koneksi internet atau coba lagi nanti.');
+      timeoutError.code = 'TIMEOUT';
+      throw timeoutError;
+    }
+    
+    if (error.code === 'ERR_NETWORK') {
+      const networkError = new Error('Network error - Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
+      networkError.code = 'NETWORK_ERROR';
+      throw networkError;
     }
 
     if (error.response?.data?.message) {
@@ -163,7 +208,10 @@ export const updateApplication = async (applicationId, applicationData) => {
     
     // Gunakan POST langsung untuk update (beda dengan create karena ada applicationId di URL)
     // Interceptor sudah handle Content-Type untuk FormData
-    const response = await apiClient.post(`/sections/${sectionId}/applications/${applicationId}`, applicationData);
+    // Timeout lebih lama untuk upload file (120 detik = 2 menit)
+    const response = await apiClient.post(`/sections/${sectionId}/applications/${applicationId}`, applicationData, {
+      timeout: 120000, // 120 detik untuk upload file yang besar
+    });
     const payload = response.data || {};
 
     // Transform response data
@@ -180,7 +228,7 @@ export const updateApplication = async (applicationId, applicationData) => {
     };
   } catch (error) {
     // Provide more helpful error messages
-    if (error.code === 'ECONNABORTED') {
+    if (error.code === 'ECONNABORTED' || error.code === 'TIMEOUT') {
       const timeoutError = new Error('Request timeout - Server tidak merespons dalam waktu yang ditentukan. Periksa koneksi internet atau coba lagi nanti.');
       timeoutError.code = 'TIMEOUT';
       throw timeoutError;
@@ -484,7 +532,10 @@ export const transformApplicationData = (apiApplication) => ({
   image: apiApplication.image || '/images/phone1.png',
   buttonText: apiApplication.button_text,
   buttonLink: apiApplication.button_link,
+  link: apiApplication.link || apiApplication.button_link,
   textColor: apiApplication.text_color,
+  colorGradientStart: apiApplication.color_gradient_start,
+  colorGradientEnd: apiApplication.color_gradient_end,
   isActive: Boolean(apiApplication.is_active),
   section: apiApplication.section,
   createdAt: apiApplication.created_at,

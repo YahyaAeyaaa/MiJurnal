@@ -26,21 +26,24 @@ export const useAppsSection = (sectionId) => {
     try {
       const listRes = await api.list();
       
-      setAppOptions(
-        listRes.data.data.map((item) => ({
-          label: item.name,
-          value: item.id,
-          fullData: {
-            id: item.id,
-            name: item.name,
-            image: item.image ?? "/img/default.png",
-            description: item.description,
-            buttonText: item.button_text,
-            buttonLink: item.button_link,
-            textColor: item.text_color,
-          }
-        }))
-      );
+     setAppOptions(
+      listRes.data.data.map((item) => ({
+        label: item.name,
+        value: item.id,
+        fullData: {
+          id: item.id,
+          name: item.name,
+          image: item.image ?? "/img/default.png",
+          description: item.description,
+          buttonText: item.button_text,
+          gradientColor1: item.color_gradient_start ?? item.gradientColor1 ?? "",
+          gradientColor2: item.color_gradient_end ?? item.gradientColor2 ?? "",
+          buttonLink: item.button_link,
+          textColor: item.text_color,
+        }
+
+      }))
+    );
 
       const sectionRes = await api.getSection();
       const sectionData = sectionRes.data.data.data || [];
@@ -64,6 +67,8 @@ export const useAppsSection = (sectionId) => {
               image: record.application.image ?? "/img/default.png",
               description: record.application.description,
               buttonText: record.application.button_text,
+              gradientColor1: record.application.color_gradient_start,
+              gradientColor2: record.application.color_gradient_end,
               buttonLink: record.application.button_link,
               textColor: record.application.text_color,
             });
@@ -72,6 +77,7 @@ export const useAppsSection = (sectionId) => {
           }
         });
 
+        
         setApps(uniqueApps);
         setRecordMap(mapping);
       }

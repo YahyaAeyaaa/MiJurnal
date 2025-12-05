@@ -48,7 +48,9 @@ const AppsSectionPage = () => {
   if (isLoading) {
     return <LoadingSpinner />;
   }
-
+   const handleView = (appId) => {
+        navigate(`/admin/aplikasi/detail/${appId}`);
+    };
   return (
     <div className="flex flex-col gap-6 max-w-7xl">
       <BreadCrumbs manual={[{ label: "Apps Section" }]} />
@@ -78,6 +80,7 @@ const AppsSectionPage = () => {
       >
         <ApplicationTable
           data={apps}
+          onView={handleView}
           onEdit={handleEdit}
           onDelete={handleDelete}
         />

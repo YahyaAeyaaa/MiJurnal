@@ -1,11 +1,37 @@
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa6";
 import SideBarItem from "./SideBarItem";
-
+import { NAV_ITEMS } from "./helper/menuItems";
+import { useApplicationMenuItems } from "./hooks/useApplicationMenuItems";
+import { useMemo } from "react";
 import { NAV_ITEMS as NAV_ADMIN } from "./helper/menuItems";
 import { NAV_ITEMS_SCHOOL } from "./helper/menuItemsSchool";
 
-export default function Sidebar({ isSidebarOpen, toggleSidebar, isMobile, role }) {
+export default function Sidebar({ isSidebarOpen, toggleSidebar, isMobile, role}) {
   const menu = role === "sekolah" ? NAV_ITEMS_SCHOOL : NAV_ADMIN;
+  const { menuItems: applicationMenuItems, isLoading: isLoadingApplications } = useApplicationMenuItems();
+
+  // Merge NAV_ITEMS dengan aplikasi dinamis
+  const mergedNavItems = useMemo(() => {
+    return menu.map((group) => {
+      // Cari group "Pengaturan Landing Page"
+      if (group.section === "Pengaturan Landing Page") {
+        return {
+          ...group,
+          items: group.items.map((item) => {
+            if (item.label === "Daftar Aplikasi") {
+              return {
+                ...item,
+                children: isLoadingApplications ? [] : applicationMenuItems,
+              };
+            }
+            return item;
+          }),
+        };
+      }
+      return group;
+    });
+  }, [menu, applicationMenuItems, isLoadingApplications]);
+
 
   return (
     <>
@@ -61,7 +87,7 @@ export default function Sidebar({ isSidebarOpen, toggleSidebar, isMobile, role }
           className={`mt-4 flex-1 overflow-y-auto transition-all duration-500
           ${isSidebarOpen ? "px-5" : "px-2"}`}
         >
-          {menu.map((group, idx) => (
+          {mergedNavItems.map((group, idx) => (
             <div key={idx} className="mb-4">
               <p
                 className={`nunito-sans font-semibold text-[#000405] tracking-[0.02em] mb-2 transition-all duration-500 

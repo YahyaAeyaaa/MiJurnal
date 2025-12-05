@@ -3,10 +3,11 @@ import { motion } from "framer-motion";
 import CarouselSection from "../sections/CarouselSection";
 import SorotanSection from "../sections/SorotanSection";
 import HeroSection from "../sections/HeroSection";
-import ApplicationSection from "../sections/ApplicationSection";
+import AllApplicationsSection from "../../applications/components/AllApplicationsSection";
 import FAQSection from "../sections/FAQSection";
 import TestimonialSection from "../sections/TestimonialSection";
 import InfoSection from "../sections/InfoSection";
+import ApplicationSection from "../sections/ApplicationSection";
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 40 },

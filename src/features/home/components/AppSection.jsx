@@ -4,12 +4,13 @@ import BackgroundApps from "../../../components/BackgroundApps"
 const AppSection = ({ 
   title, 
   description, 
-  buttonText, 
   buttonColor, 
   image, 
   linkRoute,
   reverse = false, 
-  mirror = false 
+  mirror = false,
+  gradientColor1,
+  gradientColor2
 }) => {
   const words = description.split(" ");
   const firstTwo = words.slice(0, 2).join(" ");
@@ -20,8 +21,8 @@ const AppSection = ({
       <div className="relative w-full md:w-1/2 flex justify-center">
         <div className="relative">
           <BackgroundApps 
-            color1="#CA2323"
-            color2="#E45E14"
+            color1={gradientColor1 || "#CA2323"}
+            color2={gradientColor2 || "#E45E14"}
             className={`w-84 md:w-[700px] ${mirror ? "scale-x-[-1]" : ""}`}
           />
           <img
@@ -41,8 +42,10 @@ const AppSection = ({
         </p>
         <Button
           to={linkRoute}
-          className="px-12 py-3 md:px-18 md:py-6 text-lg md:text-2xl font-semibold mt-4 rounded-2xl text-white transition-transform duration-200 ease-in-out"
-          style={{ backgroundColor: buttonColor }}
+          className="px-12 py-3 md:px-18 md:py-6 text-lg md:text-2xl font-semibold mt-4 rounded-2xl text-white transition-transform duration-200 ease-in-out bg-gradient-to-r from-{color_gradient_start} to-{color_gradient_end} "
+          style={{
+            background: `linear-gradient(90deg, ${gradientColor1}, ${gradientColor2})`,
+          }}
           onMouseEnter={(e) => {
             e.currentTarget.style.filter = "brightness(0.9)";
             e.currentTarget.style.transform = "scale(1.03)";
