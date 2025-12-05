@@ -53,6 +53,7 @@ const DetailAplikasi = () => {
       application.button_text ||
       "Selengkapnya",
     primaryButtonColor: application.text_color || "#E45E14",
+    googlePlayLink: primaryBanner?.button_link || application.link || application.button_link,
     showGooglePlayButton: true,
     imageSrc: primaryBanner?.image || application.image,
     imageAlt: primaryBanner?.title || application.name,

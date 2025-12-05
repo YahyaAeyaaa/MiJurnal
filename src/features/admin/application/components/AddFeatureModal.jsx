@@ -188,9 +188,9 @@ const AddFeatureModal = ({ isOpen, onClose, onSave, isSubmitting = false }) => {
 
                     {/* Deskripsi Aplikasi */}
                     <TextareaField
-                        label="Deskripsi Aplikasi"
+                        label="Deskripsi Fitur Aplikasi"
                         name="description"
-                        placeholder="Masukkan deskripsi aplikasi Anda"
+                        placeholder="Masukkan deskripsi fitur aplikasi Anda"
                         value={formData.description}
                         onChange={handleChange}
                         required
