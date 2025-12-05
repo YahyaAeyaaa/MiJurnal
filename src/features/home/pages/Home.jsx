@@ -7,6 +7,7 @@ import AllApplicationsSection from "../../applications/components/AllApplication
 import FAQSection from "../sections/FAQSection";
 import TestimonialSection from "../sections/TestimonialSection";
 import InfoSection from "../sections/InfoSection";
+import ApplicationSection from "../sections/ApplicationSection";
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 40 },
@@ -49,7 +50,7 @@ export default function Home() {
         whileInView="show"
         viewport={{ once: true, amount: 0.2 }}
       >
-        <AllApplicationsSection />
+        <ApplicationSection />
       </motion.div>
 
       <motion.div

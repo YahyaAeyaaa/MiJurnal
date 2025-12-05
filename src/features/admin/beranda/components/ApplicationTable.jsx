@@ -41,7 +41,7 @@ export default function ApplicationTable({ data, onView, onEdit, onDelete }) {
               <td className="px-4 py-5 text-center">
                 <div className="flex justify-center gap-2">                  
                   <ActionButton
-                    onClick={() => onView?.(item)}
+                    onClick={() => onView(item.id)}
                     icon={FaEye}
                     color="#0059FF" 
                     hoverBg="#eef4ffff"    

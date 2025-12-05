@@ -31,12 +31,22 @@ export default function BreadCrumbs({ manual = [] }) {
   let mainPath = `/admin/${segments[0] || ""}`;
   let mainLabel = "";
 
-  // Custom logic untuk halaman user
-  if (segments[0] === "user") {
+  // Custom logic untuk halaman premium
+  if (segments[0] === "premium") {
     if (segments.length === 1) {
-      mainLabel = "Data Pengguna"; // halaman list user
+      mainLabel = "Paket Premium"; // list paket
+    } else if (segments[1] === "create-premium") {
+      mainLabel = "Tambah Paket Premium";
+    } else if (segments[1] === "edit") {
+      mainLabel = "Edit Paket Premium";
+    } else if (segments[1] === "detail") {
+      mainLabel = "Detail Paket Premium";
+    }
+  } else if (segments[0] === "user") {
+    if (segments.length === 1) {
+      mainLabel = "Data Pengguna";
     } else if (segments.length > 1) {
-      mainLabel = "Detail Pengguna"; // halaman detail user
+      mainLabel = "Detail Pengguna";
     }
   } else {
     const foundMain = findLabelByPath(mainPath);
