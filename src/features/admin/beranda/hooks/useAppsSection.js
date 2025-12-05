@@ -36,7 +36,10 @@ export const useAppsSection = (sectionId) => {
             image: item.image ?? "/img/default.png",
             description: item.description,
             buttonText: item.button_text,
+            buttonText: item.button_text,
             buttonLink: item.button_link,
+            color_gradient_start: item.color_gradient_start,
+            color_gradient_end: item.color_gradient_end,
             textColor: item.text_color,
           }
         }))
@@ -64,6 +67,8 @@ export const useAppsSection = (sectionId) => {
               image: record.application.image ?? "/img/default.png",
               description: record.application.description,
               buttonText: record.application.button_text,
+              color_gradient_start: record.application.color_gradient_start,
+              color_gradient_end: record.application.color_gradient_end,
               buttonLink: record.application.button_link,
               textColor: record.application.text_color,
             });

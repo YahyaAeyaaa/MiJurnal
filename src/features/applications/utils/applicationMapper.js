@@ -41,6 +41,8 @@ export const mapApplicationToAppSection = (app, index) => {
     // Selalu gunakan route internal berbasis slug.
     // `button_link` dari API sengaja diabaikan di frontend.
     linkRoute: app?.slug ? `/aplikasi/${app.slug}` : "/aplikasi",
+    color_gradient_start: app.color_gradient_start,
+    color_gradient_end: app.color_gradient_end,
   };
 };
 
