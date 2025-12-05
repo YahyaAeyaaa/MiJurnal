@@ -23,17 +23,25 @@ const EditAppModal = ({ isOpen, onClose, onSave, appData }) => {
     // Populate form when appData changes
     useEffect(() => {
         if (appData && isOpen) {
-            // Parse color from text_color (untuk edit, warna hanya satu)
-            // Atau dari format "color1 ~ color2" jika ada
+            // Ambil color gradient dari API (color_gradient_start dan color_gradient_end)
+            // Fallback ke textColor jika gradient tidak ada
             let color1 = "";
             let color2 = "";
             
-            if (appData.textColor) {
-                // Jika ada textColor, gunakan sebagai color1
+            if (appData.colorGradientStart && appData.colorGradientEnd) {
+                // Prioritas 1: Gunakan color_gradient_start dan color_gradient_end dari API
+                color1 = appData.colorGradientStart;
+                color2 = appData.colorGradientEnd;
+            } else if (appData.color_gradient_start && appData.color_gradient_end) {
+                // Prioritas 2: Format snake_case
+                color1 = appData.color_gradient_start;
+                color2 = appData.color_gradient_end;
+            } else if (appData.textColor) {
+                // Prioritas 3: Fallback ke textColor untuk kedua warna
                 color1 = appData.textColor;
-                color2 = appData.textColor; // Default sama dengan color1
+                color2 = appData.textColor;
             } else if (appData.color) {
-                // Jika ada format "color1 ~ color2"
+                // Prioritas 4: Format "color1 ~ color2" (legacy)
                 const colorParts = appData.color.split(" ~ ");
                 color1 = colorParts[0] || "";
                 color2 = colorParts[1] || colorParts[0] || "";

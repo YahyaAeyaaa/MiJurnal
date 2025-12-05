@@ -106,17 +106,17 @@ const FeatureCard = ({
               alt={title} 
               className='w-full h-full object-contain drop-shadow-lg relative z-10' 
             />
-          </div>
+          </div>  
         </div>
       </motion.div>
 
       {/* Right Section - Text Content (Component 2) */}
       <motion.div 
-        className={`flex items-start justify-start gap-2 sm:gap-3 md:gap-1.5 lg:gap-3 w-full md:w-1/2 ${reverse ? 'order-1' : 'order-2'} md:order-none`}
+        className={`flex flex-row md:flex-row items-start justify-start gap-2 sm:gap-3 md:gap-1.5 lg:gap-3 w-full md:w-1/2 ${reverse ? 'order-1 flex-row-reverse md:flex-row' : 'order-2'} md:order-none`}
         variants={textVariants}
       >
         {/* Icon & Line */}
-        <div className='flex flex-col items-center gap-2 sm:gap-3 md:gap-2 lg:gap-3 flex-shrink-0'>
+        <div className="flex flex-col items-center gap-2 sm:gap-3 md:gap-2 lg:gap-3 flex-shrink-0">
           {/* Circle Icon */}
           <div 
             className="rounded-full shadow-3xl flex items-center justify-center"

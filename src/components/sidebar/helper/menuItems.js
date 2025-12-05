@@ -35,13 +35,13 @@ export const NAV_ITEMS = [
         isParent: true,
       },
       {
-        label: "Transaksi",
+        label: "Riwayat Transaksi",
         icon: "icon-park-outline:bank-card-one",
         to: "/admin/transaksi",
         isParent: true,
       },
       {
-        label: "Premium",
+        label: "Kelola Premium",
         icon: "material-symbols:crown",
         to: "/admin/premium",
         isParent: true,
@@ -57,16 +57,8 @@ export const NAV_ITEMS = [
         icon: "grommet-icons:apps-rounded",
         to: "/admin/aplikasi",
         isParent: true,
-        children: [
-          {
-            label: "Jurnal Siswa",
-            children: generateJournalChildren("jurnal-siswa"),
-          },
-          {
-            label: "Jurnal Mengajar",
-            children: generateJournalChildren("jurnal-mengajar"),
-          },
-        ],
+        // children akan diisi secara dinamis dari API
+        children: [],
       },
       {
         label: "Berita",

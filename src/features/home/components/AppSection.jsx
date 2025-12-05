@@ -9,7 +9,9 @@ const AppSection = ({
   image, 
   linkRoute,
   reverse = false, 
-  mirror = false 
+  mirror = false,
+  gradientColor1,
+  gradientColor2
 }) => {
   const words = description.split(" ");
   const firstTwo = words.slice(0, 2).join(" ");
@@ -20,8 +22,8 @@ const AppSection = ({
       <div className="relative w-full md:w-1/2 flex justify-center">
         <div className="relative">
           <BackgroundApps 
-            color1="#CA2323"
-            color2="#E45E14"
+            color1={gradientColor1 || "#CA2323"}
+            color2={gradientColor2 || "#E45E14"}
             className={`w-84 md:w-[700px] ${mirror ? "scale-x-[-1]" : ""}`}
           />
           <img

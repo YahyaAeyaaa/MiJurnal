@@ -31,6 +31,19 @@ export const mapApplicationToAppSection = (app, index) => {
       .join(" ");
   };
 
+  // Get gradient colors - check both snake_case and camelCase
+  // Handle null explicitly (null || value doesn't work, need to check for null/undefined)
+  const gradientColor1 = (app.color_gradient_start != null && app.color_gradient_start !== '') 
+    ? app.color_gradient_start 
+    : (app.colorGradientStart != null && app.colorGradientStart !== '') 
+      ? app.colorGradientStart 
+      : "#CA2323";
+  const gradientColor2 = (app.color_gradient_end != null && app.color_gradient_end !== '') 
+    ? app.color_gradient_end 
+    : (app.colorGradientEnd != null && app.colorGradientEnd !== '') 
+      ? app.colorGradientEnd 
+      : "#E45E14";
+
   return {
     id: app.id,
     title: formatTitle(app.name) || formatTitle(app.lead_in_text),
@@ -41,6 +54,9 @@ export const mapApplicationToAppSection = (app, index) => {
     // Selalu gunakan route internal berbasis slug.
     // `button_link` dari API sengaja diabaikan di frontend.
     linkRoute: app?.slug ? `/aplikasi/${app.slug}` : "/aplikasi",
+    // Gradient colors for BackgroundApps
+    gradientColor1,
+    gradientColor2,
   };
 };
 
