@@ -6,11 +6,11 @@ export const aboutSchema = (mode = "add") =>
     .object({
       deskripsiHalaman1: z
         .string()
-        .refine((v) => cleanHTML(v).length > 0, "Deskripsi Halaman 1 wajib diisi"),
+        .refine((v) => cleanHTML(v).length > 0, "Deskripsi Tentang Kami wajib diisi"),
       gambarHalaman1: z.any().nullable(),
       deskripsiHalaman2: z
         .string()
-        .refine((v) => cleanHTML(v).length > 0, "Deskripsi Halaman 2 wajib diisi"),
+        .refine((v) => cleanHTML(v).length > 0, "Deskripsi Cerita Kami wajib diisi"),
       gambarHalaman2: z.any().nullable(),
       deskripsiPencapaian: z
         .string()
@@ -22,14 +22,14 @@ export const aboutSchema = (mode = "add") =>
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: ["gambarHalaman1"],
-            message: "Gambar Halaman 1 wajib diupload",
+            message: "Gambar Tentang Kami wajib diupload",
           });
         }
         if (!(data.gambarHalaman2 instanceof File)) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: ["gambarHalaman2"],
-            message: "Gambar Halaman 2 wajib diupload",
+            message: "Gambar Cerita Kami wajib diupload",
           });
         }
       }
