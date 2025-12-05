@@ -1,5 +1,5 @@
 import React from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { IoEyeSharp } from "react-icons/io5";
 import { FaCalendar, FaArrowLeft, FaArrowRight } from "react-icons/fa6";
 import HtmlText from "../../../utils/HtmlText";
@@ -7,9 +7,13 @@ import Button from "../../../components/common/Button";
 import RelatedNews from "../components/RelatedNews";
 import { usePublicNewsDetail } from "../hooks/usePublicNewsDetail";
 import LoadingSpinner from "../../../components/LoadingSpinner";
+import { useNextPrevNews } from "../hooks/useNextPrevNews";
 
 export default function NewsDetail() {
   const { slug } = useParams();
+  const navigate = useNavigate();
+  const { prev, next, loading: navLoading } = useNextPrevNews(slug);
+
   const { data: news, isLoading, error } = usePublicNewsDetail(slug);
 
   if (isLoading) {
@@ -78,11 +82,16 @@ export default function NewsDetail() {
           </Button>
 
           <Button
-            to="#"
+            disabled={!next}
+            onClick={() => {
+              if (next?.slug) {
+                navigate(`/berita/${next.slug}`);
+              }
+            }}
             className="bg-gradient-to-r from-primary-orange to-primary-red text-white text-[12px] md:text-[13px] font-bold py-2.5 px-4 md:py-3 md:px-5 rounded-lg md:rounded-xl hover:opacity-90 flex items-center gap-1 text-right"
             rightIcon={<FaArrowRight />}
           >
-            Baca Berita Selanjutnya
+            {next ? "Baca Berita Selanjutnya" : "Tidak Ada Berita Lagi"}
           </Button>
         </div>
       </div>

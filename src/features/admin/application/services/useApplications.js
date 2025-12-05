@@ -29,7 +29,6 @@ export const useApplications = (initialPage = 1) => {
           lastPage: paginationMeta?.lastPage || 1,
         }));
       } catch (err) {
-        console.error('Failed to fetch applications:', err);
         setApps([]);
         
         // More specific error messages

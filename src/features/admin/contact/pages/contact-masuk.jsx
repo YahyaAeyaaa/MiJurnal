@@ -39,7 +39,7 @@ const ContactMasukPage = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <BreadCrumbs manual={[{ label: "Kotak Masuk" }]} />
+      <BreadCrumbs />
 
       <div className="bg-white rounded-[10px] p-7.5">
         <div className="flex flex-col md:flex-row justify-between items-center gap-3 w-full mb-6">

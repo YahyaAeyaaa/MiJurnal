@@ -6,8 +6,9 @@ import InputField from "../../../../components/common/InputField";
 import TextareaField from "../../../../components/common/TextareaField";
 import ColorPicker from "../../../../components/common/ColorPicker";
 import Button from "../../../../components/common/Button";
+import { validateFeatureForm } from "../helper/featureValidate";
 
-const AddFeatureModal = ({ isOpen, onClose, onSave }) => {
+const AddFeatureModal = ({ isOpen, onClose, onSave, isSubmitting = false }) => {
     const [formData, setFormData] = useState({
         featureImage: null,
         iconImage: null,
@@ -16,6 +17,7 @@ const AddFeatureModal = ({ isOpen, onClose, onSave }) => {
         gradientFrom: "",
         gradientTo: ""
     });
+  const [errors, setErrors] = useState({});
 
     // No custom validation/errors; rely on simple required attributes
 
@@ -25,6 +27,14 @@ const AddFeatureModal = ({ isOpen, onClose, onSave }) => {
             ...prev,
             [name]: value
         }));
+
+        if (errors[name]) {
+            setErrors(prev => {
+                const next = { ...prev };
+                delete next[name];
+                return next;
+            });
+        }
     };
 
     const handleColorChange = (color, colorName) => {
@@ -32,51 +42,94 @@ const AddFeatureModal = ({ isOpen, onClose, onSave }) => {
             ...prev,
             [colorName]: color
         }));
+
+        if (errors[colorName]) {
+            setErrors(prev => {
+                const next = { ...prev };
+                delete next[colorName];
+                return next;
+            });
+        }
     };
 
     const handleFileChange = (e) => {
-        const { name, files } = e.target;
+        const { name, files, error } = e.target;
+
+        if (error) {
+            setErrors(prev => ({
+                ...prev,
+                [name]: error
+            }));
+            return;
+        }
+
         setFormData(prev => ({
             ...prev,
             [name]: files ? files[0] : null
         }));
+
+        if (errors[name]) {
+            setErrors(prev => {
+                const next = { ...prev };
+                delete next[name];
+                return next;
+            });
+        }
     };
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        
-        // Prepare data for saving
-        const featureData = {
-            ...formData,
-            gradient: `${formData.gradientFrom} ~ ${formData.gradientTo}`,
-            id: Date.now() // Generate temporary ID
-        };
-        
-        onSave(featureData);
-        
-        // Reset form
-        setFormData({
-            featureImage: null,
-            iconImage: null,
-            name: "",
-            description: "",
-            gradientFrom: "",
-            gradientTo: ""
-        });
-        onClose();
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    const validationErrors = validateFeatureForm(
+      {
+        name: formData.name,
+        description: formData.description,
+        gradientFrom: formData.gradientFrom,
+        gradientTo: formData.gradientTo,
+        featureImage: formData.featureImage,
+        iconImage: formData.iconImage,
+      },
+      { requireImages: true }
+    );
+
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return;
+    }
+
+    // Prepare data for saving
+    const featureData = {
+      ...formData,
+      id: Date.now(),
     };
 
-    const handleClose = () => {
-        setFormData({
-            featureImage: null,
-            iconImage: null,
-            name: "",
-            description: "",
-            gradientFrom: "",
-            gradientTo: ""
-        });
-        onClose();
-    };
+    onSave(featureData);
+
+    // Reset form
+    setFormData({
+      featureImage: null,
+      iconImage: null,
+      name: "",
+      description: "",
+      gradientFrom: "",
+      gradientTo: "",
+    });
+    setErrors({});
+    onClose();
+  };
+
+  const handleClose = () => {
+    setFormData({
+      featureImage: null,
+      iconImage: null,
+      name: "",
+      description: "",
+      gradientFrom: "",
+      gradientTo: ""
+    });
+    setErrors({});
+    onClose();
+  };
 
     if (!isOpen) return null;
 
@@ -109,16 +162,16 @@ const AddFeatureModal = ({ isOpen, onClose, onSave }) => {
                         <FileInput
                             label="Gambar Fitur"
                             name="featureImage"
-                            required
                             accept="image/*"
                             onChange={handleFileChange}
+                            error={errors.featureImage}
                         />
                         <FileInput
                             label="Gambar Icon Fitur"
                             name="iconImage"
-                            required
                             accept="image/*"
                             onChange={handleFileChange}
+                            error={errors.iconImage}
                         />
                     </div>
 
@@ -130,7 +183,8 @@ const AddFeatureModal = ({ isOpen, onClose, onSave }) => {
                         value={formData.name}
                         onChange={handleChange}
                         required
-                    />
+                    error={errors.name}
+                />
 
                     {/* Deskripsi Aplikasi */}
                     <TextareaField
@@ -141,7 +195,8 @@ const AddFeatureModal = ({ isOpen, onClose, onSave }) => {
                         onChange={handleChange}
                         required
                         rows={4}
-                    />
+                    error={errors.description}
+                />
 
                     {/* Warna Gradient */}
                     <div>
@@ -156,6 +211,7 @@ const AddFeatureModal = ({ isOpen, onClose, onSave }) => {
                                     color={formData.gradientFrom}
                                     setColor={(color) => handleColorChange(color, 'gradientFrom')}
                                     required
+                                    error={errors.gradientFrom}
                                 />
                             </div>
                             <span className="text-gray-500 font-medium">~</span>
@@ -166,6 +222,7 @@ const AddFeatureModal = ({ isOpen, onClose, onSave }) => {
                                     color={formData.gradientTo}
                                     setColor={(color) => handleColorChange(color, 'gradientTo')}
                                     required
+                                    error={errors.gradientTo}
                                 />
                             </div>
                         </div>
@@ -182,9 +239,10 @@ const AddFeatureModal = ({ isOpen, onClose, onSave }) => {
                         </Button>
                         <Button
                             type="submit"
-                            className="bg-[#E45E14] text-white px-6 py-2 rounded-lg hover:bg-[#D14A0F] transition-colors"
+                            className="bg-[#E45E14] text-white px-6 py-2 rounded-lg hover:bg-[#D14A0F] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            disabled={isSubmitting}
                         >
-                            Tambah
+                            {isSubmitting ? 'Menambahkan...' : 'Tambah'}
                         </Button>
                     </div>
                 </form>

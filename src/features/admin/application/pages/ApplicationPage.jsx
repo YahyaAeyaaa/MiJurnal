@@ -51,7 +51,7 @@ const ApplicationPage = () => {
               />
               <NavCard
                 icon="ri:apps-2-ai-fill"
-                title="Applications"
+                title="Apps Section"
                 onClick={() => navigate("/admin/aplikasi/AppsSection")}
               />
               <NavCard
@@ -60,8 +60,8 @@ const ApplicationPage = () => {
                 onClick={() => navigate("/admin/beranda/testimonials")}
               />
               <NavCard
-                icon="material-symbols:contact-page-rounded"
-                title="Contact"
+                icon="wpf:faq"
+                title="FAQ Section"
                 onClick={() => navigate("/admin/beranda/contact")}
               />
             </div>
