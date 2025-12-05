@@ -1,6 +1,16 @@
 import React, { useRef } from "react";
+import { IoAlertCircleOutline } from "react-icons/io5";
+import clsx from "clsx";
 
-export default function ColorPicker({ color, setColor, label, styleLabel, name, required }) {
+export default function ColorPicker({
+  color,
+  setColor,
+  label,
+  styleLabel,
+  name,
+  required,
+  error,
+}) {
   const colorInputRef = useRef(null);
 
   const handleInputClick = () => {
@@ -29,7 +39,10 @@ export default function ColorPicker({ color, setColor, label, styleLabel, name, 
           onClick={handleInputClick}
           readOnly
           placeholder="Pilih warna"
-          className="w-full pl-10 pr-8 py-2 rounded-[10px] border border-[#EBF1F6] cursor-pointer text-sm placeholder:text-xs placeholder:text-[#8B8B8B]/70 placeholder:font-light focus:outline-none focus:ring-2 focus:ring-primary-orange/10 focus:border-primary-orange"
+          className={clsx(
+            "w-full pl-10 pr-8 py-2 rounded-[10px] border border-[#EBF1F6] cursor-pointer text-sm placeholder:text-xs placeholder:text-[#8B8B8B]/70 placeholder:font-light focus:outline-none focus:ring-2 focus:ring-primary-orange/10 focus:border-primary-orange",
+            error && "border-red-500"
+          )}
         />
       </div>
 
@@ -40,6 +53,12 @@ export default function ColorPicker({ color, setColor, label, styleLabel, name, 
         onChange={(e) => setColor(e.target.value)}
         className="absolute inset-0 opacity-0 cursor-pointer"
       />
+
+      {error && (
+        <p className="text-red-500 text-xs flex items-center gap-1 mt-1">
+          <IoAlertCircleOutline /> {error}
+        </p>
+      )}
     </div>
   );
 }

@@ -44,7 +44,7 @@ const HistoryModalCreate = ({ isOpen, onClose, onSubmit, loading, errors }) => {
     >
       <div className="space-y-4">
         <InputField
-          label="Tahun*"
+          label="Tahun"
           name="year"
           type="number"
           value={formData.year}
@@ -54,7 +54,7 @@ const HistoryModalCreate = ({ isOpen, onClose, onSubmit, loading, errors }) => {
         />
 
         <TextareaField
-          label="Deskripsi*"
+          label="Deskripsi"
           name="description"
           value={formData.description}
           onChange={handleInputChange}
