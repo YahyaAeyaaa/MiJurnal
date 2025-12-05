@@ -35,13 +35,13 @@ export const NAV_ITEMS = [
         isParent: true,
       },
       {
-        label: "Transaksi",
+        label: "Riwayat Transaksi",
         icon: "icon-park-outline:bank-card-one",
         to: "/admin/transaksi",
         isParent: true,
       },
       {
-        label: "Premium",
+        label: "Kelola Premium",
         icon: "material-symbols:crown",
         to: "/admin/premium",
         isParent: true,

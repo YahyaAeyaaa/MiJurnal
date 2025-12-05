@@ -28,9 +28,20 @@ export default function BreadCrumbs({ manual = [] }) {
     .split("/")
     .filter((seg) => seg && seg !== "admin");
 
-  const mainPath = `/admin/${segments[0] || ""}`;
-  const foundMain = findLabelByPath(mainPath);
-  const mainLabel = foundMain?.label || segments[0]?.replace(/-/g, " ");
+  let mainPath = `/admin/${segments[0] || ""}`;
+  let mainLabel = "";
+
+  // Custom logic untuk halaman user
+  if (segments[0] === "user") {
+    if (segments.length === 1) {
+      mainLabel = "Data Pengguna"; // halaman list user
+    } else if (segments.length > 1) {
+      mainLabel = "Detail Pengguna"; // halaman detail user
+    }
+  } else {
+    const foundMain = findLabelByPath(mainPath);
+    mainLabel = foundMain?.label || segments[0]?.replace(/-/g, " ");
+  }
 
   const breadcrumbList = [
     { label: mainLabel, path: mainPath },
@@ -47,7 +58,7 @@ export default function BreadCrumbs({ manual = [] }) {
 
   return (
     <motion.div
-      className=" pb-0"
+      className="pb-0"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
@@ -69,7 +80,9 @@ export default function BreadCrumbs({ manual = [] }) {
           const isLast = index === breadcrumbList.length - 1;
           return (
             <div key={index} className="flex items-center gap-1">
-              <span className="mx-1 text-[#000405]/70"><FaAngleRight size={12} /></span>
+              <span className="mx-1 text-[#000405]/70">
+                <FaAngleRight size={12} />
+              </span>
 
               {isLast ? (
                 <span className="text-[#D22027] capitalize">{seg.label}</span>
