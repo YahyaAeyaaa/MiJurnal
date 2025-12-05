@@ -4,12 +4,19 @@ import { NAV_ITEMS } from "../sidebar/helper/menuItems";
 import { IoMdHome } from "react-icons/io";
 import { FaAngleRight } from "react-icons/fa6";
 
-export default function BreadCrumbs({ manual = [] }) {
+import { NAV_ITEMS_SCHOOL } from "../sidebar/helper/menuItemsSchool";
+
+export default function BreadCrumbs({ manual = [], role = "admin" }) {
   const location = useLocation();
   const currentPath = location.pathname;
 
+  //berdasarkan role
+  const MENU = role === "admin" ? NAV_ITEMS : NAV_ITEMS_SCHOOL;
+
+  const BASE = role === "admin" ? "/admin" : "/sekolah";
+
   const findLabelByPath = (path) => {
-    for (const section of NAV_ITEMS) {
+    for (const section of MENU) {
       for (const item of section.items) {
         if (item.to === path) {
           return {
@@ -26,9 +33,9 @@ export default function BreadCrumbs({ manual = [] }) {
 
   const segments = currentPath
     .split("/")
-    .filter((seg) => seg && seg !== "admin");
+    .filter((seg) => seg && seg !== role);
 
-  const mainPath = `/admin/${segments[0] || ""}`;
+  const mainPath = `${BASE}/${segments[0] || ""}`;
   const foundMain = findLabelByPath(mainPath);
   const mainLabel = foundMain?.label || segments[0]?.replace(/-/g, " ");
 
@@ -43,11 +50,11 @@ export default function BreadCrumbs({ manual = [] }) {
   const lastSegment = breadcrumbList[breadcrumbList.length - 1];
   const title = lastSegment?.label || "Halaman";
 
-  if (currentPath === "/admin/dashboard") return null;
+  if (currentPath === `${BASE}/dashboard`) return null;
 
   return (
     <motion.div
-      className=" pb-0"
+      className="pb-0"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
@@ -58,7 +65,7 @@ export default function BreadCrumbs({ manual = [] }) {
 
       <nav className="inter flex items-center flex-wrap text-[10px] text-[#000405]/70">
         <Link
-          to="/admin/dashboard"
+          to={`${BASE}/dashboard`}
           className="flex items-center gap-1 hover:text-gray-700"
         >
           <IoMdHome size={12} />
@@ -69,7 +76,9 @@ export default function BreadCrumbs({ manual = [] }) {
           const isLast = index === breadcrumbList.length - 1;
           return (
             <div key={index} className="flex items-center gap-1">
-              <span className="mx-1 text-[#000405]/70"><FaAngleRight size={12} /></span>
+              <span className="mx-1 text-[#000405]/70">
+                <FaAngleRight size={12} />
+              </span>
 
               {isLast ? (
                 <span className="text-[#D22027] capitalize">{seg.label}</span>

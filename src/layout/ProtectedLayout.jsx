@@ -50,6 +50,7 @@ export default function ProtectedLayout({ children }) {
   return (
     <>
       <Sidebar
+        role="admin"
         isSidebarOpen={isSidebarOpen}
         toggleSidebar={toggleSidebar}
         isMobile={isMobile}

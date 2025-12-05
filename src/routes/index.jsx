@@ -4,6 +4,7 @@ import MainLayout from "../layout/MainLayout";
 import News from "../features/news/pages/News";
 import About from "../features/about/pages/About";
 import ProtectedLayout from "../layout/ProtectedLayout";
+import SchoolLayout from "../layout/SchoolLayout";
 import DashboardPage from "../features/admin/dashboard/DashboardPage";
 import NewsPage from "../features/admin/news/pages/NewsPage";
 import ListAplikasi from "../features/applications/pages/ListAplikasi";
@@ -49,6 +50,10 @@ import DetailAplikasi from "../features/applications/pages/detailAplikasi";
 import ProfilePage from "../features/admin/rebuild/profile/pages/ProfilePage";
 import UbahProfile from "../features/admin/rebuild/profile/pages/UbahProfile";
 import UbahPassword from "../features/admin/rebuild/profile/pages/UbahPassword";
+import ClassListPage from "../features/school/class/pages/ClassListPage";
+import ClassDetail from "../features/school/class/pages/ClassDetail";
+import TaskDetail from "../features/school/class/pages/TaskDetail";
+import JournalDetail from "../features/school/class/pages/JournalDetail";
 
 export const router = createBrowserRouter([
   {
@@ -262,6 +267,28 @@ export const router = createBrowserRouter([
         path: "transaksi",
         element: <TransaksiPage />
       },
+    ]
+  },
+  {
+    path: "/sekolah",
+    element: <SchoolLayout />,
+    children: [
+      {
+        path: 'kelas',
+        element: <ClassListPage />
+      },
+      {
+        path: 'kelas/:classId/tugas/:taskId',
+        element: <TaskDetail />
+      },
+      {
+        path: 'kelas/:classId/jurnal/:journalId',
+        element: <JournalDetail />
+      },
+      {
+        path: 'kelas/:id',
+        element: <ClassDetail />
+      }
     ]
   },
   {

@@ -1,12 +1,23 @@
 import { useState, useRef, useEffect } from "react";
 import { AlignJustify, ChevronDown, LogOut, Mail, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { getStoredUser, subscribeToSessionUser, logout as logoutUser } from "../../features/auth/services/authService";
+import { 
+  getStoredUser, 
+  subscribeToSessionUser, 
+  logout as logoutUser 
+} from "../../features/auth/services/authService";
 import { FaUser } from "react-icons/fa6";
 
 const DEFAULT_AVATAR = "/images/catphoto.jpeg";
 
-export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
+export default function Navbar({ 
+  toggleSidebar, 
+  isSidebarOpen, 
+  isMobile,
+  role = "admin",         
+  schoolCode = "WeXo18",   
+}) {
+
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [sessionUser, setSessionUser] = useState(() => getStoredUser());
@@ -48,7 +59,7 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
 
   return (
     <header
-      className={`fixed top-0 right-0 h-[70px] bg-white shadow-sm z-20 flex items-center justify-between px-6 transition-all duration-500 ease-in-out
+      className={`fixed top-0 right-0 h-[70px] bg-white shadow-sm z-20 flex items-center justify-between px-6 transition-all duration-500
       ${isMobile ? "left-0" : isSidebarOpen ? "left-[275px]" : "left-[64px]"}`}
     >
       <button
@@ -59,9 +70,16 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
       </button>
 
       <div
-        className="relative flex items-center justify-end gap-3 w-full"
+        className="relative flex items-center justify-end gap-5 w-full"
         ref={dropdownRef}
       >
+
+        {role === "sekolah" && (
+          <div className="hidden inter md:flex items-center text-[#434343] px-4 py-1.5 rounded-lg font-semibold text-[17px]">
+            Kode Sekolah: <span className="ml-1 font-bold text-[#AA494E]">{schoolCode}</span>
+          </div>
+        )}
+
         <button
           onClick={toggleDropdown}
           className="flex items-center gap-3 focus:outline-none"
@@ -69,7 +87,7 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
           <img
             src={avatar}
             alt="User"
-            className="w-10 h-10 md:w-12.5 md:h-12.5 rounded-full border-none object-cover"
+            className="w-10 h-10 md:w-12.5 md:h-12.5 rounded-full object-cover"
           />
 
           <div className="hidden sm:flex flex-col items-start leading-tight">
@@ -99,7 +117,7 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
                 className="w-12 h-12 rounded-full object-cover"
               />
               <div>
-                <p className="font-semibold inter text-sm text-[#434343]">
+                <p className="font-semibold text-sm text-[#434343]">
                   {displayName}
                 </p>
                 <p className="text-xs text-[#434343] capitalize">{displayRole}</p>
@@ -112,10 +130,7 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
             <hr className="border-[#D9D9D9]/80 my-4" />
             <button
               onClick={() => navigate("/admin/profile")}
-              className="w-full flex items-center justify-center gap-2 py-2.5 
-                        bg-primary-red text-white rounded-lg 
-                        font-semibold text-sm transition 
-                        hover:bg-[#B21E1E]"
+              className="w-full flex items-center justify-center gap-2 py-2.5 bg-primary-red text-white rounded-lg font-semibold text-sm hover:bg-[#B21E1E]"
             >
               <FaUser size={14} /> Profil Saya
             </button>
@@ -123,10 +138,7 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
             <button
               onClick={handleLogout}
               disabled={isLoggingOut}
-              className="w-full flex items-center justify-center gap-2 py-2.5 
-                        text-primary-red bg-[#FFEAEB] hover:bg-[#FFE1E3] 
-                        rounded-lg font-semibold text-sm transition 
-                        disabled:cursor-not-allowed disabled:opacity-70"
+              className="w-full flex items-center justify-center gap-2 py-2.5 text-primary-red bg-[#FFEAEB] hover:bg-[#FFE1E3] rounded-lg font-semibold text-sm disabled:cursor-not-allowed disabled:opacity-70"
             >
               {isLoggingOut ? (
                 <>
