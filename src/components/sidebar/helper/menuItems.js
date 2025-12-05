@@ -57,16 +57,8 @@ export const NAV_ITEMS = [
         icon: "grommet-icons:apps-rounded",
         to: "/admin/aplikasi",
         isParent: true,
-        children: [
-          {
-            label: "Jurnal Siswa",
-            children: generateJournalChildren("jurnal-siswa"),
-          },
-          {
-            label: "Jurnal Mengajar",
-            children: generateJournalChildren("jurnal-mengajar"),
-          },
-        ],
+        // children akan diisi secara dinamis dari API
+        children: [],
       },
       {
         label: "Berita",

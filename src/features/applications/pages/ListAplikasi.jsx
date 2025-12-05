@@ -1,10 +1,10 @@
 import { motion } from "framer-motion";
 import Button from "../../../components/common/Button";
-import ApplicationSection from "../../home/sections/ApplicationSection";
+import AllApplicationsSection from "../components/AllApplicationsSection";
 import TestimonialSection from "../../home/sections/TestimonialSection";
 import FAQSection from "../../home/sections/FAQSection";
 import { heroAnimations } from "../animations/heroAnimations";
-import { SECTION_IDS } from "../../../constants/sections";
+import { SECTION_IDS, BANNER_IDS } from "../../../constants/sections";
 import { useBannerById } from "../hooks/useBannerById";
 
 // Section scroll animation
@@ -13,13 +13,10 @@ const fadeInUp = {
   show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
 };
 
-// Banner ID hero untuk halaman daftar aplikasi (diset dari backend)
-const LIST_APPS_BANNER_ID = "a0839a9a-9970-4b5b-bf2e-a08787ef6c8f";
-
 export default function ListAplikasi() {
   const { data: banner } = useBannerById({
     sectionId: SECTION_IDS.APPLICATION_HERO_SECTION,
-    bannerId: LIST_APPS_BANNER_ID,
+    bannerId: BANNER_IDS.LIST_APPS,
   });
 
   const title =
@@ -104,7 +101,7 @@ export default function ListAplikasi() {
         whileInView="show"
         viewport={{ once: true, amount: 0.2 }}
       >
-        <ApplicationSection showViewAllButton={false} />
+        <AllApplicationsSection showViewAllButton={false} />
       </motion.div>
 
       <motion.div

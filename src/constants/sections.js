@@ -7,3 +7,8 @@ export const SECTION_IDS = {
   BERITA: "a07b329a-b579-4254-812d-6dfd7d43f644",
   FAQ: "a07c1027-4204-4d76-ba59-3aba3be74659",
 };
+
+// Banner IDs untuk satu halaman khusus
+export const BANNER_IDS = {
+  LIST_APPS: "a0839a9a-9970-4b5b-bf2e-a08787ef6c8f", // Banner ID hero untuk halaman daftar aplikasi
+};

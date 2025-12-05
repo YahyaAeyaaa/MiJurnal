@@ -1,8 +1,35 @@
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa6";
 import SideBarItem from "./SideBarItem";
 import { NAV_ITEMS } from "./helper/menuItems";
+import { useApplicationMenuItems } from "./hooks/useApplicationMenuItems";
+import { useMemo } from "react";
 
 export default function Sidebar({ isSidebarOpen, toggleSidebar, isMobile }) {
+  const { menuItems: applicationMenuItems, isLoading: isLoadingApplications } = useApplicationMenuItems();
+
+  // Merge NAV_ITEMS dengan aplikasi dinamis
+  const mergedNavItems = useMemo(() => {
+    return NAV_ITEMS.map((group) => {
+      // Cari group "Pengaturan Landing Page"
+      if (group.section === "Pengaturan Landing Page") {
+        return {
+          ...group,
+          items: group.items.map((item) => {
+            // Cari item "Daftar Aplikasi"
+            if (item.label === "Daftar Aplikasi") {
+              return {
+                ...item,
+                children: isLoadingApplications ? [] : applicationMenuItems,
+              };
+            }
+            return item;
+          }),
+        };
+      }
+      return group;
+    });
+  }, [applicationMenuItems, isLoadingApplications]);
+
   return (
     <>
       {isMobile && isSidebarOpen && (
@@ -64,7 +91,7 @@ export default function Sidebar({ isSidebarOpen, toggleSidebar, isMobile }) {
           ${isSidebarOpen ? "px-5" : "px-2"}
           overflow-visible relative`}
         >
-          {NAV_ITEMS.map((group, idx) => (
+          {mergedNavItems.map((group, idx) => (
             <div key={idx} className="mb-4 relative overflow-visible">
               <p
                 className={`nunito-sans font-semibold text-[#000405] tracking-[0.02em] mb-2 transition-all duration-500 
