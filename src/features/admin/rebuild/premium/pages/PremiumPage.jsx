@@ -85,7 +85,9 @@ export default function PremiumPage() {
                 className="hover:bg-gray-50 transition border border-[#D9D9D9] text-[#606060] inter text-[13px]">
               <td className="p-3">{startItem + i}</td>
               <td className="p-3">{item.nama}</td>
-              <td className="p-3">Rp. {item.harga}</td>
+              <td className="p-3">
+                Rp. {Number(item.harga).toLocaleString("id-ID")}
+              </td>
               <td className="p-3">{item.masa}</td>
               <td className="p-3 text-center flex justify-center gap-2">
                 <ActionButton
