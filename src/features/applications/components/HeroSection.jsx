@@ -13,7 +13,6 @@ const HeroSection = ({
   imageAlt = "Hero Illustration",
   onPrimaryButtonClick,
   reverse = false,
-  googlePlayLink,
 }) => {
   // Function to scroll to features section
   const handleScrollToFeatures = () => {
