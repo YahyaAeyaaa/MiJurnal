@@ -55,7 +55,7 @@ const TeamCircles = ({ teams = [] }) => {
               >
                 <div className="relative w-28 h-28 sm:w-32 sm:h-32 lg:w-[209px] lg:h-[209px] rounded-full overflow-hidden shadow-xl ring-4 ring-white transition-all duration-300 group-hover:shadow-2xl">
                   <img
-                    src={team.photo_url || "/images/default-avatar.png"}
+                    src={team.photo || "/images/default-avatar.png"}
                     alt={team.position}
                     className="w-full h-full object-cover"
                   />

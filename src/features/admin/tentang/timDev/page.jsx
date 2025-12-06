@@ -1,35 +1,66 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+
 import BreadCrumbs from '../../../../components/common/BreadCrumbs';
 import TextArea from '../../../../components/common/TextArea';
 import TeamTable from './components/TeamTable';
 import ActionButtons from '../components/ActionButtons';
 import { CARD_STYLES } from '../constants/tentangConstants';
-import { useTeamDevForm } from './hooks/useTeamDevForm';
+
+import { useTeamForm } from './hooks/useTeamForm';
+import { useTeamSection } from './hooks/useTeamSection';
+import { SECTION_IDS } from '../../../../constants/sections';
 import DeleteConfirmModal from '../../../../components/DeleteConfirmModal';
 
 const Page = () => {
-  const navigate = useNavigate();
   const breadcrumbItems = [
     { label: 'Dashboard', path: '/admin/dashboard' },
     { label: 'Pengaturan Landing Page', path: '/admin/beranda' },
     { label: 'Tentang Kami', path: '/admin/tentang' }
   ];
 
-  const { 
-    loading, 
+  const navigate = useNavigate();
+  const sectionId = SECTION_IDS.TENTANG_KAMI;
+
+  const {
+    form,
     errors,
-    teamForm, 
-    handleChange, 
-    handleFile, 
-    handleSubmitAll,   
-    handleDeleteMember 
-  } = useTeamDevForm();
+    setDescription,
+    setPosition,
+    setPhotoFile,
+    resetTeam,
+    setFromApi,
+    validate,
+    buildPayload,
+  } = useTeamForm();
+
+  const {
+    loading,
+    teamId,
+    fetchData,
+    createTeam,
+    updateTeam
+  } = useTeamSection(sectionId);
+
+  useEffect(() => {
+    const load = async () => {
+      const data = await fetchData();
+      if (data) setFromApi(data);
+    };
+    load();
+  }, []);
+
 
   const submitAndBack = async () => {
-    const ok = await handleSubmitAll();
-    if (!ok) return;   
-    navigate("/admin/tentang");
+    if (!validate()) return;
+
+    const payload = buildPayload();
+
+    const ok = teamId
+      ? await updateTeam(payload)
+      : await createTeam(payload);
+
+    if (ok) navigate("/admin/tentang");
   };
 
   return (
@@ -48,35 +79,28 @@ const Page = () => {
             <p className="text-gray-500 text-xs">
               Akan tampil di bagian tengah halaman tentang kami.
             </p>
-            <hr className='border border-[#D9D9D9] my-6' />
+            <hr className="border border-[#D9D9D9] my-6" />
           </div>
 
           <TextArea
             label="Deskripsi Singkat Halaman Tim"
-            name="deskripsiSingkat"
-            value={teamForm.deskripsiSingkat}
-            onChange={(e) => handleChange("deskripsiSingkat", null, e.target.value)}
+            name="description"
+            value={form.description}
+            onChange={(e) => setDescription(e.target.value)}
             placeholder="Masukkan deskripsi singkat sebagai pembuka tim develop"
             required
             rows={4}
-            error={errors.deskripsiSingkat}
+            error={errors.description}
           />
 
           <TeamTable
-            teamMembers={teamForm.members.map((m, idx) => ({
-              ...m,
-              foto: m.preview 
-                || (typeof m.photo === "string" ? m.photo : null),
-              error: errors.members[idx] ?? { position: null, photo: null },
-            }))}
-            onUpdateMember={(id, field, value) => {
-              if (field === "photo") {
-                handleFile(id, { target: { files: value ? [value] : [] } });
-              } else {
-                handleChange(id, field, value);
-              }
+            teamMembers={form.teams}
+            onDeleteMember={(idx) => resetTeam(idx)}
+            onUpdateMember={(idx, field, value) => {
+              if (field === "position") setPosition(idx, value);
+              if (field === "photo") setPhotoFile(idx, value);
             }}
-            onDeleteMember={handleDeleteMember}
+            errors={errors} 
           />
         </div>
 

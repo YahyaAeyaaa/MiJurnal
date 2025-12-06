@@ -12,21 +12,28 @@ const HeroSection = ({
   imageAlt = "Hero Illustration",
   onPrimaryButtonClick,
   reverse = false,
+  googlePlayLink,
 }) => {
   const googlePlayButton = showGooglePlayButton ? (
-    <Button className="bg-white border-2 border-orange-500 rounded-xl px-3 sm:px-4 md:px-6 font-semibold hover:bg-orange-50 transition-colors flex items-center gap-2 justify-center text-sm sm:text-base">
-      <img
-        src="/images/backgrounds/google-play.png"
-        alt="Google Play"
-        className="w-5 h-5 sm:w-6 sm:h-6"
-      />
-      <div>
-        <p className="text-xs">DAPATKAN DI</p>
-        <p className="font-extrabold text-xs sm:text-sm md:text-md">
-          Google Play
-        </p>
-      </div>
-    </Button>
+    <a
+      href={googlePlayLink}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <Button className="bg-white border-2 border-orange-500 rounded-xl px-3 sm:px-4 md:px-6 font-semibold hover:bg-orange-50 transition-colors flex items-center gap-2 justify-center text-sm sm:text-base">
+        <img
+          src="/images/backgrounds/google-play.png"
+          alt="Google Play"
+          className="w-5 h-5 sm:w-6 sm:h-6"
+        />
+        <div>
+          <p className="text-xs">DAPATKAN DI</p>
+          <p className="font-extrabold text-xs sm:text-sm md:text-md">
+            Google Play
+          </p>
+        </div>
+      </Button>
+    </a>
   ) : null;
 
   return (

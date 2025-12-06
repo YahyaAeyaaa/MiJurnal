@@ -48,7 +48,7 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
 
   return (
     <header
-      className={`fixed top-0 right-0 h-[70px] bg-white shadow-sm z-20 flex items-center justify-between px-6 transition-all duration-500 ease-in-out
+      className={`fixed top-0 right-0 h-[70px] bg-white shadow-sm z-50 flex items-center justify-between px-6 transition-all duration-500 ease-in-out
       ${isMobile ? "left-0" : isSidebarOpen ? "left-[275px]" : "left-[64px]"}`}
     >
       <button
@@ -115,7 +115,7 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
               className="w-full flex items-center justify-center gap-2 py-2.5 
                         bg-primary-red text-white rounded-lg 
                         font-semibold text-sm transition 
-                        hover:bg-[#B21E1E]"
+                        hover:bg-[#B21E1E] cursor-pointer"
             >
               <FaUser size={14} /> Profil Saya
             </button>
@@ -126,7 +126,7 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
               className="w-full flex items-center justify-center gap-2 py-2.5 
                         text-primary-red bg-[#FFEAEB] hover:bg-[#FFE1E3] 
                         rounded-lg font-semibold text-sm transition 
-                        disabled:cursor-not-allowed disabled:opacity-70"
+                        disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
             >
               {isLoggingOut ? (
                 <>

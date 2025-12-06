@@ -1,27 +1,65 @@
-import { z } from "zod";
+export const validatePosition = (value) => {
+  if (!value.trim()) {
+    return { valid: false, error: "Jabatan wajib diisi" };
+  }
+  
+  if (/\d/.test(value)) {
+    return { valid: false, error: "Jabatan tidak boleh mengandung angka" };
+  }
+  
+  return { valid: true };
+};
 
-export const teamFormSchema = z.object({
-  deskripsiSingkat: z.string().min(5, "Deskripsi wajib diisi"),
+export const validatePhotoFile = (file) => {
+  if (file.size > 2 * 1024 * 1024) {
+    return { valid: false, error: "Foto maksimal 2MB" };
+  }
+  
+  return { valid: true };
+};
 
-  members: z
-    .array(
-      z.object({
-        position: z.string().min(1, "Jabatan wajib diisi"),
-        photo: z.union([z.instanceof(File), z.string()]).nullable().optional(),
-      })
-    )
-    .max(5, "Maksimal 5 anggota tim")
-    .refine(
-      (members) =>
-        members.some(
-          (m) =>
-            m.position.trim().length > 0 &&
-            (m.photo instanceof File ||
-              (typeof m.photo === "string" && m.photo.length > 0))
-        ),
-      {
-        message: "Minimal 1 anggota wajib memiliki jabatan dan foto",
-        path: ["members"],
-      }
-    ),
-});
+export const validateDescription = (value) => {
+  if (!value.trim()) {
+    return { valid: false, error: "Deskripsi singkat wajib diisi" };
+  }
+  
+  return { valid: true };
+};
+
+export const validatePhoto = (file, preview) => {
+  if (!file && !preview) {
+    return { valid: false, error: "Foto wajib diupload" };
+  }
+  
+  return { valid: true };
+};
+
+export const validateTeamForm = (form) => {
+  const errors = {};
+
+  // Validasi description
+  const descValidation = validateDescription(form.description);
+  if (!descValidation.valid) {
+    errors.description = descValidation.error;
+  }
+
+  // Validasi setiap team
+  form.teams.forEach((t, i) => {
+    //  posisi
+    const posValidation = validatePosition(t.position);
+    if (!posValidation.valid) {
+      errors[`teams.${i}.position`] = posValidation.error;
+    }
+
+    // foto
+    const photoValidation = validatePhoto(t.file, t.preview);
+    if (!photoValidation.valid) {
+      errors[`teams.${i}.photo`] = photoValidation.error;
+    }
+  });
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors,
+  };
+};

@@ -304,19 +304,25 @@ export default function MiJurnalAbout() {
                   </p>
                 </div>
                 <div className="flex justify-center mt-6 sm:mt-8">
-                  <Button
-                    className="bg-white border-2 border-orange-500 rounded-[15px] px-4 sm:px-5 md:px-16 py-2 md:py-4 font-semibold hover:bg-orange-50 transition-colors flex items-center gap-2"
+                  <a
+                    href="https://play.google.com/store/apps/developer?id=Hummatech"
+                    target="_blank"
+                    rel="noopener noreferrer"
                   >
-                    <img
-                      src="/images/backgrounds/google-play.png"
-                      alt="Google Play"
-                      className="w-5 h-5 sm:w-6 sm:h-6 md:w-15 md:h-15"
-                    />
-                    <div className="leading-tight">
-                      <p className="text-[10px] sm:text-sm text-black">DAPATKAN DI</p>
-                      <p className="font-extrabold text-xs sm:text-sm md:text-[30px] text-black">Google Play</p>
-                    </div>
-                  </Button>
+                    <Button
+                      className="bg-white border-2 border-orange-500 rounded-[15px] px-4 sm:px-5 md:px-16 py-2 md:py-4 font-semibold hover:bg-orange-50 transition-colors flex items-center gap-2"
+                    >
+                      <img
+                        src="/images/backgrounds/google-play.png"
+                        alt="Google Play"
+                        className="w-5 h-5 sm:w-6 sm:h-6 md:w-15 md:h-15"
+                      />
+                      <div className="leading-tight">
+                        <p className="text-[10px] sm:text-sm text-black">DAPATKAN DI</p>
+                        <p className="font-extrabold text-xs sm:text-sm md:text-[30px] text-black">Google Play</p>
+                      </div>
+                    </Button>
+                  </a>
                 </div>
               </div>
             </div>
