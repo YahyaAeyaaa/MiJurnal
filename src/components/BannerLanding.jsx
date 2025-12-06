@@ -8,6 +8,7 @@ export default function BannerLanding({
   description,
   buttonText,
   onButtonClick,
+  buttonLink,
   imageSrc,
   imageAlt = "Hero Image",
   reverse = false,
@@ -114,13 +115,25 @@ export default function BannerLanding({
               )}
             >
               {buttonText && (
-                <Button
-                  onClick={onButtonClick}
-                  className={buttonClasses}
-                  style={buttonStyle}
-                >
-                  {buttonText}
-                </Button>
+                buttonLink ? (
+                  <a
+                    href={buttonLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={buttonClasses}
+                    style={buttonStyle}
+                  >
+                    {buttonText}
+                  </a>
+                ) : (
+                  <Button
+                    onClick={onButtonClick}
+                    className={buttonClasses}
+                    style={buttonStyle}
+                  >
+                    {buttonText}
+                  </Button>
+                )
               )}
               {extraActions}
             </div>
