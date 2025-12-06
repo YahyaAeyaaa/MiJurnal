@@ -12,6 +12,7 @@ import useAboutSection from '../../admin/tentang/tentang-kami/controller/useAbou
 import { useParsedAbout } from '../hooks/useParsedAbout';
 import { useTableHistory } from '../../admin/tentang/hostory/hooks/useTableHistory';
 import { useSponsorSection } from '../../admin/tentang/sponsor/hooks/useSponsorSection';
+import useTeamDevSection from '../../admin/tentang/timDev/controller/useTeamDevSection';
 
 
 export default function MiJurnalAbout() {
@@ -42,6 +43,8 @@ export default function MiJurnalAbout() {
 
     load();
   }, []); 
+
+  const { teamData, loading: loadingTeam } = useTeamDevSection();
 
 
   useEffect(() => {
@@ -189,11 +192,12 @@ export default function MiJurnalAbout() {
               </div>
               <div className="w-full mt-20 text-center px-4">
                 <p className="text-[24px] md:text-[32px] font-bold">
-                  Setiap tahun, MiJurnal terus berkembang menghadirkan fitur-fitur baru yang memudahkan guru dan siswa dalam proses belajar mengajar.
+                  {teamData?.deskripsiSingkat || "Loading..."}
                 </p>
               </div>
               <div className="mt-20">
-                <TeamCircles />
+                <TeamCircles teams={teamData.teamMembers} />
+
               </div>
 
               <div className="mt-20 flex flex-col lg:flex-row items-center justify-center gap-8">
