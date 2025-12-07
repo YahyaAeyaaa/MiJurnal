@@ -4,7 +4,7 @@ import { Toasts } from "../../../../../utils/Toast";
 export function useSponsorForm() {
   const [form, setForm] = useState({
     description: "",
-    images: [{ file: null, preview: null, isExisting: false }],
+    images: [{ id: null, file: null, preview: null, isExisting: false }],
   });
 
   const [errors, setErrors] = useState({});
@@ -17,18 +17,24 @@ export function useSponsorForm() {
       images:
         data.image && data.image.length > 0
           ? data.image.map((imgObj) => ({
+              id: imgObj.id || null,
               file: null,
               preview: imgObj.image,
               isExisting: true,
             }))
-          : [{ file: null, preview: null, isExisting: false }],
+          : [{ id: null, file: null, preview: null, isExisting: false }],
     };
 
     setForm(newForm);
   }, []);
 
-  const setDescription = (v) =>
+  const setDescription = (v) => {
     setForm((prev) => ({ ...prev, description: v }));
+    
+    if (errors.description) {
+      setErrors((prev) => ({ ...prev, description: undefined }));
+    }
+  };
 
   const setImageFile = (i, e) => {
     let file;
@@ -60,17 +66,32 @@ export function useSponsorForm() {
 
     if (!file) return;
 
+    if (file.size > 2 * 1024 * 1024) {
+      setErrors((prev) => ({ 
+        ...prev, 
+        [`images.${i}`]: "Gambar maksimal 2MB" 
+      }));
+      Toasts("error", 3000, "Gambar maksimal 2MB");
+      return;
+    }
+
     const preview = URL.createObjectURL(file);
 
     setForm((prev) => {
       const copy = [...prev.images];
-      copy[i] = { file, preview, isExisting: false };
+      copy[i] = { 
+        id: copy[i]?.id || null, 
+        file, 
+        preview, 
+        isExisting: false 
+      };
       return { ...prev, images: copy };
     });
 
     setErrors((prev) => {
       const newErrors = { ...prev };
-      delete newErrors[`image_${i}`];
+      delete newErrors[`images.${i}`];
+      delete newErrors.images;
       return newErrors;
     });
   };
@@ -78,27 +99,18 @@ export function useSponsorForm() {
   const addImage = () =>
     setForm((prev) => ({
       ...prev,
-      images: [...prev.images, { file: null, preview: null, isExisting: false }],
+      images: [...prev.images, { id: null, file: null, preview: null, isExisting: false }],
     }));
 
   const removeImage = (i) => {
-    setForm((prev) => {
-      const updatedImages = prev.images.filter((_, idx) => idx !== i);
-      
-      if (updatedImages.length === 0) {
-        return {
-          ...prev,
-          images: [{ file: null, preview: null, isExisting: false }],
-        };
-      }
-      
-      return { ...prev, images: updatedImages };
-    });
+    setForm((prev) => ({
+      ...prev,
+      images: prev.images.filter((_, idx) => idx !== i),
+    }));
 
-    // Clear error untuk image ini ketika dihapus
     setErrors((prev) => {
       const newErrors = { ...prev };
-      delete newErrors[`image_${i}`];
+      delete newErrors[`images.${i}`];
       return newErrors;
     });
   };
@@ -110,28 +122,41 @@ export function useSponsorForm() {
       err.description = "Deskripsi singkat wajib diisi";
     }
 
-    form.images.forEach((img, index) => {
+    const hasAnyImage = form.images.some((img) => img.file || img.preview);
+    if (!hasAnyImage) {
+      err.images = "Minimal 1 gambar wajib diupload";
+    }
+
+    form.images.forEach((img, i) => {
       if (!img.file && !img.preview) {
-        err[`image_${index}`] = `Gambar sponsor ${index + 1} wajib diisi`;
+        err[`images.${i}`] = "Gambar wajib diupload";
       }
     });
 
     setErrors(err);
 
-    return Object.keys(err).length === 0;
+    if (Object.keys(err).length > 0) {
+      Toasts("error", 3000, "Periksa kembali input Anda");
+      return false;
+    }
+
+    return true;
   };
 
   const buildPayload = () => {
     const fd = new FormData();
     fd.append("description", form.description);
+    fd.append("_method", "PUT"); 
 
-    const validImages = form.images.filter((img) => img.file || (img.preview && img.isExisting));
+    form.images.forEach((img, index) => {
+      if (img.id) {
+        fd.append(`image[${index}][id]`, img.id);
+      }
 
-    validImages.forEach((img, index) => {
       if (img.file) {
-        fd.append(`image[${index}]`, img.file);
+        fd.append(`image[${index}][file]`, img.file);
       } else if (img.preview && img.isExisting) {
-        fd.append(`image[${index}]`, img.preview);
+        fd.append(`image[${index}][file]`, img.preview);
       }
     });
 
