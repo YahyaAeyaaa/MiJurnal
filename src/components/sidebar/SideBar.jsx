@@ -37,14 +37,16 @@ export default function Sidebar({ isSidebarOpen, toggleSidebar, isMobile, role})
     <>
       {isMobile && isSidebarOpen && (
         <div
-          className="fixed inset-0 bg-black/40 z-30"
+          className="fixed inset-0 bg-black/40 z-130"
           onClick={toggleSidebar}
         ></div>
       )}
 
       <aside
-        className={`fixed top-0 left-0 h-screen bg-white border-r border-gray-200 z-40 flex flex-col transition-all duration-500
-        ${isMobile
+        className={`fixed top-0 left-0 h-screen bg-white border-r border-gray-200 z-140 flex flex-col transition-all duration-500
+        overflow-visible
+        ${
+          isMobile
             ? isSidebarOpen
               ? "translate-x-0 w-[275px]"
               : "-translate-x-full w-[275px]"

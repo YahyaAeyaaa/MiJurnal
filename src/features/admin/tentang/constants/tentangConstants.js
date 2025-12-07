@@ -6,8 +6,8 @@ export const TENTANG_COLORS = {
 };
 
 export const BUTTON_STYLES = {
-    CANCEL: 'bg-[#8B8B8B] text-white rounded-xl hover:bg-gray-600 transition-colors',
-    SAVE: 'bg-[#AA494E] text-white rounded-xl hover:bg-red-700 transition-colors'
+    CANCEL: 'bg-[#8B8B8B] text-white rounded-xl hover:bg-gray-600 transition-colors cursor-pointer',
+    SAVE: 'bg-[#AA494E] text-white rounded-xl hover:bg-red-700 transition-colors cursor-pointer'
 };
 
 export const CARD_STYLES = {
