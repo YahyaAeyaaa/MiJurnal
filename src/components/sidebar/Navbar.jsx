@@ -21,6 +21,7 @@ export default function Navbar({
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [sessionUser, setSessionUser] = useState(() => getStoredUser());
+  const [isLoadingProfile, setIsLoadingProfile] = useState(!getStoredUser());
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
 
@@ -37,7 +38,10 @@ export default function Navbar({
   }, []);
 
   useEffect(() => {
-    const unsubscribe = subscribeToSessionUser((user) => setSessionUser(user));
+    const unsubscribe = subscribeToSessionUser((user) => {
+      setSessionUser(user);
+      setIsLoadingProfile(false);
+    });
     return unsubscribe;
   }, []);
 
@@ -45,7 +49,7 @@ export default function Navbar({
   const displayName = profile.name || sessionUser?.name || "Nama saya Mijurnal";
   const displayEmail = sessionUser?.email || profile.email || "user@email.com";
   const displayRole = sessionUser?.role || profile.role || "Adminnya Mijurnal";
-  const avatar = profile.photo || sessionUser?.photo || DEFAULT_AVATAR;
+  const avatar = profile.photo || sessionUser?.photo || profile?.image || sessionUser?.image || DEFAULT_AVATAR;
 
   const handleLogout = async () => {
     if (isLoggingOut) return;
@@ -83,12 +87,20 @@ export default function Navbar({
         <button
           onClick={toggleDropdown}
           className="flex items-center gap-3 focus:outline-none"
+          disabled={isLoadingProfile}
         >
-          <img
-            src={avatar}
-            alt="User"
-            className="w-10 h-10 md:w-12.5 md:h-12.5 rounded-full object-cover"
-          />
+          {isLoadingProfile ? (
+            <div className="w-10 h-10 md:w-12.5 md:h-12.5 rounded-full bg-gray-200 animate-pulse" />
+          ) : (
+            <img
+              src={avatar}
+              alt="User"
+              className="w-10 h-10 md:w-12.5 md:h-12.5 rounded-full border-none object-cover"
+              onError={(e) => {
+                e.target.src = DEFAULT_AVATAR;
+              }}
+            />
+          )}
 
           <div className="hidden sm:flex flex-col items-start leading-tight">
             <span className="nunito-sans font-bold text-[#000405] text-[13px]">
@@ -111,11 +123,18 @@ export default function Navbar({
         {isDropdownOpen && (
           <div className="absolute right-0 top-[75px] bg-white rounded-[12px] shadow-lg border border-gray-200 p-5 w-[250px] animate-fadeIn">
             <div className="flex items-center gap-3 mb-4">
-              <img
-                src={avatar}
-                alt="User"
-                className="w-12 h-12 rounded-full object-cover"
-              />
+              {isLoadingProfile ? (
+                <div className="w-12 h-12 rounded-full bg-gray-200 animate-pulse" />
+              ) : (
+                <img
+                  src={avatar}
+                  alt="User"
+                  className="w-12 h-12 rounded-full object-cover"
+                  onError={(e) => {
+                    e.target.src = DEFAULT_AVATAR;
+                  }}
+                />
+              )}
               <div>
                 <p className="font-semibold text-sm text-[#434343]">
                   {displayName}

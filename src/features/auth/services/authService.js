@@ -132,6 +132,40 @@ export const getCurrentUser = async () => {
   return getStoredUser();
 };
 
+/**
+ * Update session user data (e.g., after profile update)
+ * @param {Object} updatedProfile - Updated profile data
+ */
+export const updateSessionUser = (updatedProfile) => {
+  if (!updatedProfile || typeof window === "undefined") return;
+
+  const storage = getActiveSessionStorage();
+  if (!storage) return;
+
+  const currentUser = getStoredUser();
+  if (!currentUser) return;
+
+  // Update profile data in user object
+  const updatedUser = {
+    ...currentUser,
+    profile: {
+      ...currentUser.profile,
+      ...updatedProfile,
+    },
+  };
+
+  // Save updated user to storage
+  storage.setItem(STORAGE_KEYS.user, JSON.stringify(updatedUser));
+
+  // Trigger storage event to notify subscribers
+  // Note: storage event only fires in other tabs/windows, so we'll dispatch a custom event
+  window.dispatchEvent(new Event("storage"));
+  
+  // Also manually trigger the update for same-tab listeners
+  // We'll use a custom event for this
+  window.dispatchEvent(new CustomEvent("sessionUserUpdated", { detail: updatedUser }));
+};
+
 export const subscribeToSessionUser = (callback) => {
   if (typeof window === "undefined" || typeof callback !== "function") {
     return () => {};
@@ -152,11 +186,22 @@ export const subscribeToSessionUser = (callback) => {
     .catch((error) => console.error("Failed to initialize session user:", error));
 
   const handleStorage = () => emit(getStoredUser());
+  const handleSessionUpdate = (event) => {
+    // Handle custom event for same-tab updates
+    if (event.detail) {
+      emit(event.detail);
+    } else {
+      emit(getStoredUser());
+    }
+  };
+
   window.addEventListener("storage", handleStorage);
+  window.addEventListener("sessionUserUpdated", handleSessionUpdate);
 
   return () => {
     isActive = false;
     window.removeEventListener("storage", handleStorage);
+    window.removeEventListener("sessionUserUpdated", handleSessionUpdate);
   };
 };
 
@@ -245,6 +290,7 @@ export default {
   getStoredUser,
   getCurrentUser,
   subscribeToSessionUser,
+  updateSessionUser,
   clearSession,
   saveRememberedEmail,
   getRememberedEmail,
