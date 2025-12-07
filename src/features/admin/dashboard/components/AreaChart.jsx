@@ -6,7 +6,6 @@ const CustomTooltip = ({ active, payload, label }) => {
     return (
       <div className="bg-white p-3 border border-gray-200 rounded-lg shadow-lg">
         <p className="text-sm font-medium text-gray-800">{`${payload[0].value} Pengguna`}</p>
-        <p className="text-xs text-gray-500">Oct 18th, 2020</p>
       </div>
     );
   }
