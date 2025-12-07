@@ -7,13 +7,16 @@ export const profileSchema = z.object({
     .trim(),
   email: z
     .string()
-    .min(1, "Alamat email harus diisi")
+    .trim()
     .email("Format email tidak valid")
-    .trim(),
+    .min(1, "Alamat email wajib diisi"),
   phone_number: z
     .string()
-    .min(1, "Nomor telepon harus diisi")
-    .trim(),
+    .trim()
+    .min(10, "Nomor telepon minimal 10 digit")
+    .max(12, "Nomor telepon maksimal 12 digit")
+    .regex(/^[0-9]+$/, "Nomor telepon hanya boleh berisi angka")
+    .min(1, "Nomor telepon wajib diisi"),
   office_address: z
     .string()
     .min(1, "Alamat harus diisi")

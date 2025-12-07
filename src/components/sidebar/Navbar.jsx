@@ -1,11 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import { AlignJustify, ChevronDown, LogOut, Mail, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { 
-  getStoredUser, 
-  subscribeToSessionUser, 
-  logout as logoutUser 
-} from "../../features/auth/services/authService";
+import { logout as logoutUser } from "../../features/auth/services/authService";
+import { useProfile } from "../../features/admin/rebuild/profile/hooks/useProfile";
 import { FaUser } from "react-icons/fa6";
 
 const DEFAULT_AVATAR = "/images/catphoto.jpeg";
@@ -20,8 +17,7 @@ export default function Navbar({
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const [sessionUser, setSessionUser] = useState(() => getStoredUser());
-  const [isLoadingProfile, setIsLoadingProfile] = useState(!getStoredUser());
+  const { profile, isLoading: isLoadingProfile } = useProfile();
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
 
@@ -37,19 +33,11 @@ export default function Navbar({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  useEffect(() => {
-    const unsubscribe = subscribeToSessionUser((user) => {
-      setSessionUser(user);
-      setIsLoadingProfile(false);
-    });
-    return unsubscribe;
-  }, []);
-
-  const profile = sessionUser?.profile || {};
-  const displayName = profile.name || sessionUser?.name || "Nama saya Mijurnal";
-  const displayEmail = sessionUser?.email || profile.email || "user@email.com";
-  const displayRole = sessionUser?.role || profile.role || "Adminnya Mijurnal";
-  const avatar = profile.photo || sessionUser?.photo || profile?.image || sessionUser?.image || DEFAULT_AVATAR;
+  // Get profile data from API endpoint
+  const displayName = profile?.name || "Nama saya Mijurnal";
+  const displayEmail = profile?.email || "user@email.com";
+  const displayRole = profile?.role || "Adminnya Mijurnal";
+  const avatar = profile?.image || DEFAULT_AVATAR;
 
   const handleLogout = async () => {
     if (isLoggingOut) return;
