@@ -8,3 +8,10 @@ export const statusOptions = [
   { value: "0", label: "Belum dibaca" }
 ];
 
+export const absenceOptions = [
+  { value: "Sakit", label: "Sakit" },
+  { value: "Izin", label: "Izin" },
+  { value: "Hadir", label: "Hadir" },
+  { value: "Alpha", label: "Alpha" }
+];
+

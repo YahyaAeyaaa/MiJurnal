@@ -5,3 +5,10 @@ const roleColors = {
 };
 
 export default roleColors;
+
+export const statusColor = {
+  Sakit: "text-[#979797]",       
+  Izin: "text-[#0059FF]",        
+  Alpha: "text-[#D22027]",       
+  Hadir: "text-[#1D9375]",       
+};

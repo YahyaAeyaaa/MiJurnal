@@ -33,6 +33,21 @@ export function useSponsorForm() {
   const setImageFile = (i, e) => {
     let file;
 
+    if (e?.target?.value === null) {
+      setForm((prev) => {
+        const copy = [...prev.images];
+        copy[i] = { file: null, preview: null, isExisting: false };
+        return { ...prev, images: copy };
+      });
+
+      setErrors((prev) => {
+        const newErrors = { ...prev };
+        delete newErrors[`image_${i}`];
+        return newErrors;
+      });
+      return;
+    }
+
     if (e?.target?.value instanceof File) {
       file = e.target.value;
     } else if (e?.target?.files?.[0]) {
@@ -52,6 +67,12 @@ export function useSponsorForm() {
       copy[i] = { file, preview, isExisting: false };
       return { ...prev, images: copy };
     });
+
+    setErrors((prev) => {
+      const newErrors = { ...prev };
+      delete newErrors[`image_${i}`];
+      return newErrors;
+    });
   };
 
   const addImage = () =>
@@ -60,36 +81,53 @@ export function useSponsorForm() {
       images: [...prev.images, { file: null, preview: null, isExisting: false }],
     }));
 
-  const removeImage = (i) =>
-    setForm((prev) => ({
-      ...prev,
-      images: prev.images.filter((_, idx) => idx !== i),
-    }));
+  const removeImage = (i) => {
+    setForm((prev) => {
+      const updatedImages = prev.images.filter((_, idx) => idx !== i);
+      
+      if (updatedImages.length === 0) {
+        return {
+          ...prev,
+          images: [{ file: null, preview: null, isExisting: false }],
+        };
+      }
+      
+      return { ...prev, images: updatedImages };
+    });
+
+    // Clear error untuk image ini ketika dihapus
+    setErrors((prev) => {
+      const newErrors = { ...prev };
+      delete newErrors[`image_${i}`];
+      return newErrors;
+    });
+  };
 
   const validate = () => {
     const err = {};
 
-    if (!form.description.trim()) err.description = "Deskripsi wajib";
+    if (!form.description.trim()) {
+      err.description = "Deskripsi singkat wajib diisi";
+    }
 
-    const hasAnyImage = form.images.some((img) => img.file || img.preview);
-    if (!hasAnyImage) err.images = "Minimal 1 gambar";
+    form.images.forEach((img, index) => {
+      if (!img.file && !img.preview) {
+        err[`image_${index}`] = `Gambar sponsor ${index + 1} wajib diisi`;
+      }
+    });
 
     setErrors(err);
 
-    if (Object.keys(err).length > 0) {
-      if (err.description) Toasts("error", 3000, err.description);
-      if (err.images) Toasts("error", 3000, err.images);
-      return false;
-    }
-
-    return true;
+    return Object.keys(err).length === 0;
   };
 
   const buildPayload = () => {
     const fd = new FormData();
     fd.append("description", form.description);
 
-    form.images.forEach((img, index) => {
+    const validImages = form.images.filter((img) => img.file || (img.preview && img.isExisting));
+
+    validImages.forEach((img, index) => {
       if (img.file) {
         fd.append(`image[${index}]`, img.file);
       } else if (img.preview && img.isExisting) {

@@ -1,12 +1,23 @@
 import { useState, useRef, useEffect } from "react";
 import { AlignJustify, ChevronDown, LogOut, Mail, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { getStoredUser, subscribeToSessionUser, logout as logoutUser } from "../../features/auth/services/authService";
+import { 
+  getStoredUser, 
+  subscribeToSessionUser, 
+  logout as logoutUser 
+} from "../../features/auth/services/authService";
 import { FaUser } from "react-icons/fa6";
 
 const DEFAULT_AVATAR = "/images/catphoto.jpeg";
 
-export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
+export default function Navbar({ 
+  toggleSidebar, 
+  isSidebarOpen, 
+  isMobile,
+  role = "admin",         
+  schoolCode = "WeXo18",   
+}) {
+
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [sessionUser, setSessionUser] = useState(() => getStoredUser());
@@ -59,9 +70,16 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
       </button>
 
       <div
-        className="relative flex items-center justify-end gap-3 w-full"
+        className="relative flex items-center justify-end gap-5 w-full"
         ref={dropdownRef}
       >
+
+        {role === "sekolah" && (
+          <div className="hidden inter md:flex items-center text-[#434343] px-4 py-1.5 rounded-lg font-semibold text-[17px]">
+            Kode Sekolah: <span className="ml-1 font-bold text-[#AA494E]">{schoolCode}</span>
+          </div>
+        )}
+
         <button
           onClick={toggleDropdown}
           className="flex items-center gap-3 focus:outline-none"
@@ -69,7 +87,7 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
           <img
             src={avatar}
             alt="User"
-            className="w-10 h-10 md:w-12.5 md:h-12.5 rounded-full border-none object-cover"
+            className="w-10 h-10 md:w-12.5 md:h-12.5 rounded-full object-cover"
           />
 
           <div className="hidden sm:flex flex-col items-start leading-tight">
@@ -99,7 +117,7 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
                 className="w-12 h-12 rounded-full object-cover"
               />
               <div>
-                <p className="font-semibold inter text-sm text-[#434343]">
+                <p className="font-semibold text-sm text-[#434343]">
                   {displayName}
                 </p>
                 <p className="text-xs text-[#434343] capitalize">{displayRole}</p>
