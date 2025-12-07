@@ -44,12 +44,14 @@ export default function DashboardPage() {
     <div className='min-h-screen'>
       <div className='max-w-7xl mx-auto'>
         {/* Header */}
-        <div className='flex items-center justify-between mb-6'>
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
           <div>
-            <h1 className='text-[25px] font-bold text-gray-800'>Dashboard</h1>
-            <p className='text-gray-600'>Halo, Nama Admin, selamat datang kembali di panel admin MiJurnal.</p>
+            <h1 className="text-[25px] font-bold text-gray-800">Dashboard</h1>
+            <p className="text-gray-600">
+              Halo, Nama Admin, selamat datang kembali di panel admin MiJurnal.
+            </p>
           </div>
-          {/* FilterPeriode component */}
+
           <FilterPeriode />
         </div>
 
