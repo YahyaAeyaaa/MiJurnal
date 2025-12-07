@@ -275,7 +275,7 @@ export const logout = async () => {
     Toasts(
       isUnauthorized ? "success" : "error",
       3000,
-      isUnauthorized ? "Sesi berakhir" : "Logout berhasil",
+      isUnauthorized ? "Sesi berakhir" : "Logout gagal",
       isUnauthorized ? "Sesi kamu sudah tidak aktif. Silakan login kembali." : message
     );
     clearSession();
