@@ -63,6 +63,9 @@ import PremiumPage from "../features/admin/rebuild/premium/pages/PremiumPage";
 import CreatePremiumPage from "../features/admin/rebuild/premium/pages/CreatePremiumPage";
 import EditPremiumPage from "../features/admin/rebuild/premium/pages/EditPremiumPage";
 import DetailPremiumPage from "../features/admin/rebuild/premium/pages/DetailPremiumPage";
+import TransaksiPage from "../features/admin/rebuild/transaksi/pages/TransaksiPage";
+import DetailTransaksiPage from "../features/admin/rebuild/transaksi/pages/DetailTransaksi";
+
 
 export const router = createBrowserRouter([
   {
@@ -304,10 +307,14 @@ export const router = createBrowserRouter([
         path: "premium/detail/:id",
         element: <DetailPremiumPage />
       },
-      // {
-      //   path: "transaksi",
-      //   element: <TransaksiPage />
-      // },
+      {
+        path: "riwayat-transaksi",
+        element: <TransaksiPage />
+      },
+      {
+        path: "riwayat-transaksi/:id",
+        element: <DetailTransaksiPage />
+      },
     ]
   },
   {
