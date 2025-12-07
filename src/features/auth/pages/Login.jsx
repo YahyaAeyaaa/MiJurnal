@@ -3,16 +3,16 @@ import { useNavigate, useLocation } from "react-router-dom";
 import InputField from "../../../components/common/InputField";
 import { highlightMiJurnal } from "../../../utils/highlightMiJurnal";
 import Button from "../../../components/common/Button";
-import { handleLoginFlow, getRememberedEmail } from "../services/authService";
+import { handleLoginFlow, getRememberedCredentials } from "../services/authService";
 
 export default function LoginPage() {
-  const rememberedEmail = getRememberedEmail();
+  const rememberedCredentials = getRememberedCredentials();
   
   const [loginType, setLoginType] = useState("admin"); // "admin" atau "school"
   
   const [formData, setFormData] = useState({
-    email: rememberedEmail || "",
-    password: "",
+    email: rememberedCredentials?.email || "",
+    password: rememberedCredentials?.password || "",
   });
 
   const handleChange = (e) => {
@@ -20,7 +20,7 @@ export default function LoginPage() {
   };
 
   const [errorMessage, setErrorMessage] = useState("");
-  const [remember, setRemember] = useState(!!rememberedEmail);
+  const [remember, setRemember] = useState(!!rememberedCredentials);
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();

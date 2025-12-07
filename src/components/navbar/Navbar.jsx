@@ -1,7 +1,6 @@
 import NavbarDesktop from "./components/NavbarDekstop";
 import NavbarDrawer from "./components/NavbarDrawer";
 import Button from "../common/Button";
-import { MENU_ITEMS } from "./helper/NavItems";
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react"; 
 import { useLocation } from "react-router-dom";
