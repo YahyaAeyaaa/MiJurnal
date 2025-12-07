@@ -4,12 +4,19 @@ import { NAV_ITEMS } from "../sidebar/helper/menuItems";
 import { IoMdHome } from "react-icons/io";
 import { FaAngleRight } from "react-icons/fa6";
 
-export default function BreadCrumbs({ manual = [] }) {
+import { NAV_ITEMS_SCHOOL } from "../sidebar/helper/menuItemsSchool";
+
+export default function BreadCrumbs({ manual = [], role = "admin" }) {
   const location = useLocation();
   const currentPath = location.pathname;
 
+  //berdasarkan role
+  const MENU = role === "admin" ? NAV_ITEMS : NAV_ITEMS_SCHOOL;
+
+  const BASE = role === "admin" ? "/admin" : "/sekolah";
+
   const findLabelByPath = (path) => {
-    for (const section of NAV_ITEMS) {
+    for (const section of MENU) {
       for (const item of section.items) {
         if (item.to === path) {
           return {
@@ -26,32 +33,11 @@ export default function BreadCrumbs({ manual = [] }) {
 
   const segments = currentPath
     .split("/")
-    .filter((seg) => seg && seg !== "admin");
+    .filter((seg) => seg && seg !== role);
 
-  let mainPath = `/admin/${segments[0] || ""}`;
-  let mainLabel = "";
-
-  // Custom logic untuk halaman premium
-  if (segments[0] === "premium") {
-    if (segments.length === 1) {
-      mainLabel = "Paket Premium"; // list paket
-    } else if (segments[1] === "create-premium") {
-      mainLabel = "Tambah Paket Premium";
-    } else if (segments[1] === "edit") {
-      mainLabel = "Edit Paket Premium";
-    } else if (segments[1] === "detail") {
-      mainLabel = "Detail Paket Premium";
-    }
-  } else if (segments[0] === "user") {
-    if (segments.length === 1) {
-      mainLabel = "Data Pengguna";
-    } else if (segments.length > 1) {
-      mainLabel = "Detail Pengguna";
-    }
-  } else {
-    const foundMain = findLabelByPath(mainPath);
-    mainLabel = foundMain?.label || segments[0]?.replace(/-/g, " ");
-  }
+  const mainPath = `${BASE}/${segments[0] || ""}`;
+  const foundMain = findLabelByPath(mainPath);
+  const mainLabel = foundMain?.label || segments[0]?.replace(/-/g, " ");
 
   const breadcrumbList = [
     { label: mainLabel, path: mainPath },
@@ -64,7 +50,7 @@ export default function BreadCrumbs({ manual = [] }) {
   const lastSegment = breadcrumbList[breadcrumbList.length - 1];
   const title = lastSegment?.label || "Halaman";
 
-  if (currentPath === "/admin/dashboard") return null;
+  if (currentPath === `${BASE}/dashboard`) return null;
 
   return (
     <motion.div
@@ -79,7 +65,7 @@ export default function BreadCrumbs({ manual = [] }) {
 
       <nav className="inter flex items-center flex-wrap text-[10px] text-[#000405]/70">
         <Link
-          to="/admin/dashboard"
+          to={`${BASE}/dashboard`}
           className="flex items-center gap-1 hover:text-gray-700"
         >
           <IoMdHome size={12} />

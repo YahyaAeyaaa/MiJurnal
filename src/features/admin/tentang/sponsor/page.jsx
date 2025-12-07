@@ -27,6 +27,7 @@ const SponsorPage = () => {
     setImageFile,
     addImage,
     removeImage,
+    clearImage,
     setFromApi,
     validate,
     buildPayload,
@@ -83,7 +84,7 @@ const SponsorPage = () => {
                 label={`Gambar Sponsor ${index + 1}`}
                 value={item.file || item.preview}
                 onChange={(e) => setImageFile(index, e)}
-                error={errors.images}
+                error={errors[`image_${index}`]}
               />
 
               {index > 0 && (

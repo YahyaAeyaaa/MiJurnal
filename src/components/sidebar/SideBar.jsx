@@ -3,19 +3,21 @@ import SideBarItem from "./SideBarItem";
 import { NAV_ITEMS } from "./helper/menuItems";
 import { useApplicationMenuItems } from "./hooks/useApplicationMenuItems";
 import { useMemo } from "react";
+import { NAV_ITEMS as NAV_ADMIN } from "./helper/menuItems";
+import { NAV_ITEMS_SCHOOL } from "./helper/menuItemsSchool";
 
-export default function Sidebar({ isSidebarOpen, toggleSidebar, isMobile }) {
+export default function Sidebar({ isSidebarOpen, toggleSidebar, isMobile, role}) {
+  const menu = role === "sekolah" ? NAV_ITEMS_SCHOOL : NAV_ADMIN;
   const { menuItems: applicationMenuItems, isLoading: isLoadingApplications } = useApplicationMenuItems();
 
   // Merge NAV_ITEMS dengan aplikasi dinamis
   const mergedNavItems = useMemo(() => {
-    return NAV_ITEMS.map((group) => {
+    return menu.map((group) => {
       // Cari group "Pengaturan Landing Page"
       if (group.section === "Pengaturan Landing Page") {
         return {
           ...group,
           items: group.items.map((item) => {
-            // Cari item "Daftar Aplikasi"
             if (item.label === "Daftar Aplikasi") {
               return {
                 ...item,
@@ -28,7 +30,8 @@ export default function Sidebar({ isSidebarOpen, toggleSidebar, isMobile }) {
       }
       return group;
     });
-  }, [applicationMenuItems, isLoadingApplications]);
+  }, [menu, applicationMenuItems, isLoadingApplications]);
+
 
   return (
     <>
@@ -41,9 +44,7 @@ export default function Sidebar({ isSidebarOpen, toggleSidebar, isMobile }) {
 
       <aside
         className={`fixed top-0 left-0 h-screen bg-white border-r border-gray-200 z-40 flex flex-col transition-all duration-500
-        overflow-visible
-        ${
-          isMobile
+        ${isMobile
             ? isSidebarOpen
               ? "translate-x-0 w-[275px]"
               : "-translate-x-full w-[275px]"
@@ -77,22 +78,17 @@ export default function Sidebar({ isSidebarOpen, toggleSidebar, isMobile }) {
               className="absolute -right-3 top-8 -translate-y-1/2 w-7.5 h-7.5 flex items-center justify-center rounded-full 
               bg-gradient-to-r from-primary-orange to-primary-red text-white shadow-md hover:scale-105 transition-transform"
             >
-              {isSidebarOpen ? (
-                <FaArrowLeft size={12} />
-              ) : (
-                <FaArrowRight size={12} />
-              )}
+              {isSidebarOpen ? <FaArrowLeft size={12} /> : <FaArrowRight size={12} />}
             </button>
           )}
         </div>
 
         <nav
           className={`mt-4 flex-1 overflow-y-auto transition-all duration-500
-          ${isSidebarOpen ? "px-5" : "px-2"}
-          overflow-visible relative`}
+          ${isSidebarOpen ? "px-5" : "px-2"}`}
         >
           {mergedNavItems.map((group, idx) => (
-            <div key={idx} className="mb-4 relative overflow-visible">
+            <div key={idx} className="mb-4">
               <p
                 className={`nunito-sans font-semibold text-[#000405] tracking-[0.02em] mb-2 transition-all duration-500 
                 truncate whitespace-nowrap select-none
@@ -105,7 +101,7 @@ export default function Sidebar({ isSidebarOpen, toggleSidebar, isMobile }) {
                 {group.section}
               </p>
 
-              <div className="flex flex-col gap-1 overflow-visible">
+              <div className="flex flex-col gap-1">
                 {group.items.map((item, index) => (
                   <SideBarItem
                     key={index}

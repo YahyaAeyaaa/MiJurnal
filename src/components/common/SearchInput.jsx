@@ -70,7 +70,7 @@ const SearchInput = ({
         onChange={handleChange}
         disabled={disabled}
         className={clsx(
-          "w-full border border-[#EBF1F6] rounded-[10px] pl-10 pr-10 focus:outline-none focus:ring-2 focus:ring-primary-orange/10 focus:border-primary-orange",
+          "w-full bg-white border border-[#EBF1F6] rounded-[10px] pl-10 pr-10 focus:outline-none focus:ring-2 focus:ring-primary-orange/10 focus:border-primary-orange",
           sizeClasses[size]
         )}
       />
