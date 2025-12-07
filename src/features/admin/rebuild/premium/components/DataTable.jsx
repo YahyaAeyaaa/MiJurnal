@@ -16,7 +16,7 @@ export default function DataTable({
         style={{ minWidth }}
       >
         <thead>
-          <tr className="bg-[#AA494E] text-left">
+          <tr className="bg-[#AA494E] inter font-semibold text-[13px] text-white text-left">
             {columns.map((col, index) => (
               <th
                 key={index}
