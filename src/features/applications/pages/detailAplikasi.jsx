@@ -55,6 +55,7 @@ const DetailAplikasi = () => {
     primaryButtonColor: application.text_color || "#E45E14",
     googlePlayLink: primaryBanner?.button_link || application.link || application.button_link,
     showGooglePlayButton: true,
+    googlePlayLink: primaryBanner.button_link,
     imageSrc: primaryBanner?.image || application.image,
     imageAlt: primaryBanner?.title || application.name,
     reverse: true,

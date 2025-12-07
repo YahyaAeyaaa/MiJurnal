@@ -4,6 +4,7 @@ import MainLayout from "../layout/MainLayout";
 import News from "../features/news/pages/News";
 import About from "../features/about/pages/About";
 import ProtectedLayout from "../layout/ProtectedLayout";
+import SchoolLayout from "../layout/SchoolLayout";
 import DashboardPage from "../features/admin/dashboard/DashboardPage";
 import NewsPage from "../features/admin/news/pages/NewsPage";
 import ListAplikasi from "../features/applications/pages/ListAplikasi";
@@ -54,10 +55,17 @@ import DetailPage from "../features/admin/rebuild/user/pages/DetailPage";
 import ProfilePage from "../features/admin/rebuild/profile/pages/ProfilePage";
 import UbahProfile from "../features/admin/rebuild/profile/pages/UbahProfile";
 import UbahPassword from "../features/admin/rebuild/profile/pages/UbahPassword";
+import ClassListPage from "../features/school/class/pages/ClassListPage";
+import ClassDetail from "../features/school/class/pages/ClassDetail";
+import TaskDetail from "../features/school/class/pages/TaskDetail";
+import JournalDetail from "../features/school/class/pages/JournalDetail";
 import PremiumPage from "../features/admin/rebuild/premium/pages/PremiumPage";
 import CreatePremiumPage from "../features/admin/rebuild/premium/pages/CreatePremiumPage";
 import EditPremiumPage from "../features/admin/rebuild/premium/pages/EditPremiumPage";
 import DetailPremiumPage from "../features/admin/rebuild/premium/pages/DetailPremiumPage";
+import TransaksiPage from "../features/admin/rebuild/transaksi/pages/TransaksiPage";
+import DetailTransaksiPage from "../features/admin/rebuild/transaksi/pages/DetailTransaksi";
+
 
 export const router = createBrowserRouter([
   {
@@ -299,10 +307,36 @@ export const router = createBrowserRouter([
         path: "premium/detail/:id",
         element: <DetailPremiumPage />
       },
-      // {
-      //   path: "transaksi",
-      //   element: <TransaksiPage />
-      // },
+      {
+        path: "riwayat-transaksi",
+        element: <TransaksiPage />
+      },
+      {
+        path: "riwayat-transaksi/:id",
+        element: <DetailTransaksiPage />
+      },
+    ]
+  },
+  {
+    path: "/sekolah",
+    element: <SchoolLayout />,
+    children: [
+      {
+        path: 'kelas',
+        element: <ClassListPage />
+      },
+      {
+        path: 'kelas/:classId/tugas/:taskId',
+        element: <TaskDetail />
+      },
+      {
+        path: 'kelas/:classId/jurnal/:journalId',
+        element: <JournalDetail />
+      },
+      {
+        path: 'kelas/:id',
+        element: <ClassDetail />
+      }
     ]
   },
   {

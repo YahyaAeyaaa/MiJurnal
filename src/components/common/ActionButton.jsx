@@ -15,7 +15,7 @@ const ActionButton = ({
       onClick={onClick}
       className={clsx(
         "inline-flex items-center justify-center", 
-        "transition p-1 rounded-[7px] border",
+        "transition p-1 rounded-[7px] border cursor-pointer",
         className
       )}
       style={{

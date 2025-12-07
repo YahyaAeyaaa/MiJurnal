@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const sponsorSchema = z.object({
-  description: z.string().min(1, "Deskripsi wajib diisi"),
+  description: z.string().min(1, "Deskripsi singkat wajib diisi"),
   images: z
     .array(
       z.object({

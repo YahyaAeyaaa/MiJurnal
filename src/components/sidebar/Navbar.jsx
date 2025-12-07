@@ -1,16 +1,27 @@
 import { useState, useRef, useEffect } from "react";
 import { AlignJustify, ChevronDown, LogOut, Mail, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { logout as logoutUser } from "../../features/auth/services/authService";
-import { useProfile } from "../../features/admin/rebuild/profile/hooks/useProfile";
+import { 
+  getStoredUser, 
+  subscribeToSessionUser, 
+  logout as logoutUser 
+} from "../../features/auth/services/authService";
 import { FaUser } from "react-icons/fa6";
 
 const DEFAULT_AVATAR = "/images/catphoto.jpeg";
 
-export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
+export default function Navbar({ 
+  toggleSidebar, 
+  isSidebarOpen, 
+  isMobile,
+  role = "admin",         
+  schoolCode = "WeXo18",   
+}) {
+
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const { profile, isLoading: isLoadingProfile } = useProfile();
+  const [sessionUser, setSessionUser] = useState(() => getStoredUser());
+  const [isLoadingProfile, setIsLoadingProfile] = useState(!getStoredUser());
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
 
@@ -26,11 +37,19 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Get profile data from API endpoint
-  const displayName = profile?.name || "Nama saya Mijurnal";
-  const displayEmail = profile?.email || "user@email.com";
-  const displayRole = profile?.role || "Adminnya Mijurnal";
-  const avatar = profile?.image || DEFAULT_AVATAR;
+  useEffect(() => {
+    const unsubscribe = subscribeToSessionUser((user) => {
+      setSessionUser(user);
+      setIsLoadingProfile(false);
+    });
+    return unsubscribe;
+  }, []);
+
+  const profile = sessionUser?.profile || {};
+  const displayName = profile.name || sessionUser?.name || "Nama saya Mijurnal";
+  const displayEmail = sessionUser?.email || profile.email || "user@email.com";
+  const displayRole = sessionUser?.role || profile.role || "Adminnya Mijurnal";
+  const avatar = profile.photo || sessionUser?.photo || profile?.image || sessionUser?.image || DEFAULT_AVATAR;
 
   const handleLogout = async () => {
     if (isLoggingOut) return;
@@ -44,7 +63,7 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
 
   return (
     <header
-      className={`fixed top-0 right-0 h-[70px] bg-white shadow-sm z-20 flex items-center justify-between px-6 transition-all duration-500 ease-in-out
+      className={`fixed top-0 right-0 h-[70px] bg-white shadow-sm z-50 flex items-center justify-between px-6 transition-all duration-500 ease-in-out
       ${isMobile ? "left-0" : isSidebarOpen ? "left-[275px]" : "left-[64px]"}`}
     >
       <button
@@ -55,9 +74,16 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
       </button>
 
       <div
-        className="relative flex items-center justify-end gap-3 w-full"
+        className="relative flex items-center justify-end gap-5 w-full"
         ref={dropdownRef}
       >
+
+        {role === "sekolah" && (
+          <div className="hidden inter md:flex items-center text-[#434343] px-4 py-1.5 rounded-lg font-semibold text-[17px]">
+            Kode Sekolah: <span className="ml-1 font-bold text-[#AA494E]">{schoolCode}</span>
+          </div>
+        )}
+
         <button
           onClick={toggleDropdown}
           className="flex items-center gap-3 focus:outline-none"
@@ -110,7 +136,7 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
                 />
               )}
               <div>
-                <p className="font-semibold inter text-sm text-[#434343]">
+                <p className="font-semibold text-sm text-[#434343]">
                   {displayName}
                 </p>
                 <p className="text-xs text-[#434343] capitalize">{displayRole}</p>
@@ -126,7 +152,7 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
               className="w-full flex items-center justify-center gap-2 py-2.5 
                         bg-primary-red text-white rounded-lg 
                         font-semibold text-sm transition 
-                        hover:bg-[#B21E1E]"
+                        hover:bg-[#B21E1E] cursor-pointer"
             >
               <FaUser size={14} /> Profil Saya
             </button>
@@ -137,7 +163,7 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
               className="w-full flex items-center justify-center gap-2 py-2.5 
                         text-primary-red bg-[#FFEAEB] hover:bg-[#FFE1E3] 
                         rounded-lg font-semibold text-sm transition 
-                        disabled:cursor-not-allowed disabled:opacity-70"
+                        disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
             >
               {isLoggingOut ? (
                 <>

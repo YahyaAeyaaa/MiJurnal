@@ -92,7 +92,7 @@ const ContactByIdPage = () => {
             </button>
 
             <button
-              onClick={() => remove(id, () => navigate("/admin/kontak/pesan-masuk"))} 
+              onClick={() => remove(id, () => navigate("/admin/pesan-masuk"))} 
               className="p-2 hover:bg-red-50 rounded-lg"
               title="Hapus"
             >

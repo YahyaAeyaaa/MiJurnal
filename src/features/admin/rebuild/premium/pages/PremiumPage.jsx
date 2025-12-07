@@ -1,32 +1,32 @@
-import React, { useState } from "react";
+import React from "react";
 import { useNavigate } from "react-router-dom";
 import DataTable from "../components/DataTable";
 import ActionButton from "../../../../../components/common/ActionButton";
-import { FaEye, FaPen, FaTrash } from "react-icons/fa6";
+import { FaEye } from "react-icons/fa6";
+import { Trash2 } from "lucide-react";
+import { HiPencil } from "react-icons/hi2";
 import BreadCrumbs from "../../../../../components/common/BreadCrumbs";
 import Pagination from "../../../../../components/Pagination";
 import { useDeleteModal } from "../../../../../store/useDeleteModal";
 import DeleteConfirmModal from "../../../../../components/DeleteConfirmModal";
 import SearchInput from "../../../../../components/common/SearchInput";
-import { premiumData as initialPremiumData } from "../data/dummyPremiumData";
+import usePremium from "../controller/usePremium";
 
 export default function PremiumPage() {
-  const [premiumData, setPremiumData] = useState(initialPremiumData);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 5;
   const navigate = useNavigate();
   const { openDeleteModal } = useDeleteModal();
 
-  const filteredData = premiumData.filter((item) =>
-    item.nama.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
-  const totalPages = Math.ceil(filteredData.length / itemsPerPage);
-  const paginated = filteredData.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
+  const {
+    premiumData,
+    loading,
+    currentPage,
+    setCurrentPage,
+    itemsPerPage,
+    totalData,
+    searchTerm,
+    setSearchTerm,
+    deletePremium,
+  } = usePremium();
 
   const onView = (id) => navigate(`/admin/premium/detail/${id}`);
   const onEdit = (id) => navigate(`/admin/premium/edit/${id}`);
@@ -34,13 +34,17 @@ export default function PremiumPage() {
   const onBack = () => navigate("/admin/dashboard");
 
   const onDelete = (item) => {
-    openDeleteModal(item.id, () => {
-      setPremiumData((prev) => prev.filter((p) => p.id !== item.id));
+    openDeleteModal(item.id, async () => {
+      try {
+        await deletePremium(item.id);
+      } catch (err) {
+        console.error(err);
+      }
     });
   };
 
-  const startItem = (currentPage - 1) * itemsPerPage + 1;
-  const endItem = Math.min(currentPage * itemsPerPage, filteredData.length);
+  const startItem = totalData > 0 ? (currentPage - 1) * itemsPerPage + 1 : 1;
+  const endItem = Math.min(currentPage * itemsPerPage, totalData);
 
   return (
     <div className="flex flex-col gap-6 max-w-7xl">
@@ -73,18 +77,37 @@ export default function PremiumPage() {
             { label: "Masa Berlaku" },
             { label: "Aksi", className: "w-36 text-center" },
           ]}
-          data={paginated}
+          data={premiumData}
+          isLoading={loading}
           emptyText="Data paket premium tidak tersedia."
           renderRow={(item, i) => (
-            <tr key={item.id} className="border-b border-gray-300 hover:bg-gray-50">
-              <td className="p-3">{(currentPage - 1) * itemsPerPage + i + 1}</td>
+            <tr key={item.id} 
+                className="hover:bg-gray-50 transition border border-[#D9D9D9] text-[#606060] inter text-[13px]">
+              <td className="p-3">{startItem + i}</td>
               <td className="p-3">{item.nama}</td>
-              <td className="p-3">{item.harga}</td>
+              <td className="p-3">
+                Rp. {Number(item.harga).toLocaleString("id-ID")}
+              </td>
               <td className="p-3">{item.masa}</td>
               <td className="p-3 text-center flex justify-center gap-2">
-                <ActionButton icon={FaEye} color="#2B71EB" hoverBg="#E7F0FF" onClick={() => onView(item.id)} />
-                <ActionButton icon={FaPen} color="#F1A500" hoverBg="#FFF5E5" onClick={() => onEdit(item.id)} />
-                <ActionButton icon={FaTrash} color="#D22027" hoverBg="#FFE5E5" onClick={() => onDelete(item)} />
+                <ActionButton
+                  icon={FaEye}
+                  color="#2B71EB"
+                  hoverBg="#E7F0FF"
+                  onClick={() => onView(item.id)}
+                />
+                <ActionButton
+                  icon={HiPencil}
+                  color="#F1A500"
+                  hoverBg="#FFF5E5"
+                  onClick={() => onEdit(item.id)}
+                />
+                <ActionButton
+                  icon={Trash2}
+                  color="#D22027"
+                  hoverBg="#FFE5E5"
+                  onClick={() => onDelete(item)}
+                />
               </td>
             </tr>
           )}
@@ -92,12 +115,12 @@ export default function PremiumPage() {
 
         <div className="mt-4 flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="text-sm text-gray-600">
-            Menampilkan {startItem}-{endItem} dari {filteredData.length} data
+            Menampilkan {startItem}-{endItem} dari {totalData} data
           </div>
           <Pagination
             currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={(p) => setCurrentPage(p)}
+            totalPages={Math.max(1, Math.ceil(totalData / itemsPerPage))}
+            onPageChange={setCurrentPage}
           />
         </div>
       </div>
