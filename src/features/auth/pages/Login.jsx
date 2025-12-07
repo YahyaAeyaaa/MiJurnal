@@ -8,6 +8,8 @@ import { handleLoginFlow, getRememberedCredentials } from "../services/authServi
 export default function LoginPage() {
   const rememberedCredentials = getRememberedCredentials();
   
+  const [loginType, setLoginType] = useState("admin"); // "admin" atau "school"
+  
   const [formData, setFormData] = useState({
     email: rememberedCredentials?.email || "",
     password: rememberedCredentials?.password || "",
@@ -34,6 +36,7 @@ export default function LoginPage() {
       remember,
       redirectPath,
       navigate,
+      loginType, 
     });
 
     if (!result.success) {
@@ -50,7 +53,7 @@ export default function LoginPage() {
       </div>
 
       <div className="w-full max-w-6xl flex flex-col md:flex-row items-center justify-between gap-10">
-        <div className="w-full md:w-1/2 max-w-2xl ">
+        <div className="w-full md:w-1/2 max-w-2xl">
           {errorMessage ? (
             <div className="my-16 md:my-10 rounded-2xl border border-red-200 bg-red-50 px-6 py-5 text-[#B42318] shadow-sm">
               <h2 className="text-[22px] md:text-[24px] font-semibold leading-snug tracking-[0.1em] mb-2">
@@ -64,6 +67,31 @@ export default function LoginPage() {
               {highlightMiJurnal("Mari mulai perjalanan produktif bersama MiJurnal")}
             </h2>
           )}
+
+          <div className="flex gap-2 mb-6">
+            <button
+              type="button"
+              onClick={() => setLoginType("admin")}
+              className={`flex-1 py-3 px-4 rounded-lg font-semibold tracking-[0.1em] transition-all ${
+                loginType === "admin"
+                  ? "bg-gradient-to-r from-primary-orange to-primary-red text-white"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+              }`}
+            >
+              Admin
+            </button>
+            <button
+              type="button"
+              onClick={() => setLoginType("school")}
+              className={`flex-1 py-3 px-4 rounded-lg font-semibold tracking-[0.1em] transition-all ${
+                loginType === "school"
+                  ? "bg-gradient-to-r from-primary-orange to-primary-red text-white"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+              }`}
+            >
+              Sekolah
+            </button>
+          </div>
 
           <form onSubmit={handleSubmit}>
             <InputField
@@ -91,7 +119,7 @@ export default function LoginPage() {
               required
             />
 
-            <label className="flex items-center gap-2  cursor-pointer select-none">
+            <label className="flex items-center gap-2 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={remember}
@@ -114,7 +142,7 @@ export default function LoginPage() {
               loadingText="Memproses..."
               disabled={!formData.email || !formData.password}
               fullWidth
-              className=" md:text-base font-extrabold rounded-full bg-gradient-to-r from-primary-orange to-primary-red text-white hover:opacity-90 transition tracking-[0.1em]"
+              className="md:text-base font-extrabold rounded-full bg-gradient-to-r from-primary-orange to-primary-red text-white hover:opacity-90 transition tracking-[0.1em]"
             >
               LOGIN
             </Button>
