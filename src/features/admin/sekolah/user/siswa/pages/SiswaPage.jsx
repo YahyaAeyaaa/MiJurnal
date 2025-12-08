@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Icon } from "@iconify/react";
 import SearchInput from "../../../../../../components/common/SearchInput";
 import DataTable from "../../../../rebuild/user/components/DataTable";
@@ -6,59 +6,31 @@ import ActionButton from "../../../../../../components/common/ActionButton";
 import { FaEye } from "react-icons/fa6";
 import BreadCrumbs from "../../../../../../components/common/BreadCrumbs";
 import Pagination from "../../../../../../components/Pagination";
-import { useNavigate } from "react-router-dom";
 import FilterModal from "../../components/FilterModal";
-import dummySiswa from "../data/dummySiswa"; // <── DIGANTI
 import ExportButtons from "../../../../rebuild/user/components/ExportButtons";
+import { useStudentController } from "../../hooks/useStudentController";
 
 export default function SiswaPage() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [showFilter, setShowFilter] = useState(false);
+  const {
+    students,
+    loading,
+    currentPage,
+    itemsPerPage,
+    lastPage,
+    totalItems,
+    showFilterModal,
+    setShowFilterModal,
+    filters,
+    sortConfig,
+    searchTerm,
+    handleSearch,
+    handleSort,
+    handleApplyFilter,
+    handleResetFilter,
+    handlePageChange,
+    handleView,
+  } = useStudentController();
 
-  const [filters, setFilters] = useState({
-    start: "",
-    end: "",
-  });
-
-  const [sortConfig, setSortConfig] = useState({ key: "", direction: "asc" });
-  const [currentPage, setCurrentPage] = useState(1);
-
-  const itemsPerPage = 10;
-  const navigate = useNavigate();
-
-  /* FILTER + SEARCH */
-  const filteredData = dummySiswa.filter((item) => {
-    const s = searchTerm.toLowerCase();
-    const nameMatch = item.nama.toLowerCase().includes(s);
-
-    const dateOK =
-      (!filters.start || item.tanggal >= filters.start) &&
-      (!filters.end || item.tanggal <= filters.end);
-
-    return nameMatch && dateOK;
-  });
-
-  /* SORTING */
-  const sortedData = [...filteredData].sort((a, b) => {
-    if (!sortConfig.key) return 0;
-
-    const fieldA = a[sortConfig.key].toLowerCase();
-    const fieldB = b[sortConfig.key].toLowerCase();
-
-    if (fieldA < fieldB) return sortConfig.direction === "asc" ? -1 : 1;
-    if (fieldA > fieldB) return sortConfig.direction === "asc" ? 1 : -1;
-    return 0;
-  });
-
-  const requestSort = (key) => {
-    setSortConfig((prev) => ({
-      key,
-      direction:
-        prev.key === key && prev.direction === "asc" ? "desc" : "asc",
-    }));
-  };
-
-  /* SORT ICON */
   const SortIcon = ({ field }) => {
     if (sortConfig.key !== field)
       return <Icon icon="mingcute:arrow-down-line" className="text-white" />;
@@ -70,20 +42,13 @@ export default function SiswaPage() {
     );
   };
 
-  /* PAGINATION */
-  const totalPages = Math.ceil(sortedData.length / itemsPerPage);
-  const paginated = sortedData.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
-
-  /* BADGES */
   const renderRole = () => (
     <span className="px-2 py-1 rounded-full text-sm font-bold bg-[#EAF1FF] text-[#2E6BD8]">
       Siswa
     </span>
   );
 
+  /* STATUS BADGE */
   const renderStatus = (status) => {
     if (status === "Premium") {
       return (
@@ -100,26 +65,23 @@ export default function SiswaPage() {
     );
   };
 
-  const onView = (id) => navigate(`/admin/siswa/${id}`);
-
   return (
     <div className="flex flex-col gap-6 max-w-7xl">
       <BreadCrumbs />
 
       <div className="bg-white border border-gray-200 rounded-xl shadow-md p-6">
-
         {/* ACTION BAR */}
         <div className="flex flex-wrap justify-between items-center mb-6 gap-4">
           <div className="flex gap-3 items-center">
             <SearchInput
-              placeholder="Telusuri sesuatu..."
+              placeholder="Cari siswa..."
               value={searchTerm}
-              onSearch={setSearchTerm}
-              onClear={() => setSearchTerm("")}
+              onSearch={handleSearch}
+              onClear={() => handleSearch("")}
             />
 
             <button
-              onClick={() => setShowFilter(true)}
+              onClick={() => setShowFilterModal(true)}
               className="px-3 py-2 border border-[#AA494E] text-[#AA494E] rounded-lg hover:bg-red-50 flex items-center gap-2"
             >
               <Icon icon="mi:filter" className="text-lg" />
@@ -132,81 +94,91 @@ export default function SiswaPage() {
         {/* GARIS PEMBATAS */}
         <div className="w-full border-b border-gray-300 mb-6"></div>
 
-        {/* TABLE */}
-        <DataTable
-          columns={[
-            { label: "No", className: "w-14" },
-            {
-              label: (
-                <div
-                  onClick={() => requestSort("nama")}
-                  className="flex items-center gap-2 cursor-pointer"
+        {/* LOADING atau TABLE */}
+        {loading ? (
+          <div className="flex items-center justify-center py-20">
+            <div className="text-center">
+              <Icon icon="eos-icons:loading" className="text-6xl text-[#2E6BD8] mx-auto mb-4" />
+              <p className="text-gray-600">Memuat data siswa...</p>
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* TABLE */}
+            <DataTable
+              columns={[
+                { label: "No", className: "w-14" },
+                {
+                  label: (
+                    <div
+                      onClick={() => handleSort("nama")}
+                      className="flex items-center gap-2 cursor-pointer"
+                    >
+                      Nama Pengguna
+                      <SortIcon field="nama" />
+                    </div>
+                  ),
+                },
+                { label: "Tanggal Bergabung" },
+                { label: "Role" },
+                { label: "Status", className: "text-center" },
+                { label: "Aksi", className: "w-20 text-center" },
+              ]}
+              data={students}
+              emptyText="Tidak ada data siswa."
+              renderRow={(item, i) => (
+                <tr
+                  key={item.id}
+                  className="border-b border-gray-300 hover:bg-gray-50"
                 >
-                  Nama Pengguna
-                  <SortIcon field="nama" />
-                </div>
-              ),
-            },
-            { label: "Tanggal Bergabung" },
-            { label: "Role" },
-            { label: "Status", className: "text-center" },
-            { label: "Aksi", className: "w-20 text-center" },
-          ]}
-          data={paginated}
-          emptyText="Tidak ada data siswa."
-          renderRow={(item, i) => (
-            <tr
-              key={item.id}
-              className="border-b border-gray-300 hover:bg-gray-50"
-            >
-              <td className="p-3">
-                {(currentPage - 1) * itemsPerPage + i + 1}
-              </td>
+                  <td className="p-3">
+                    {(currentPage - 1) * itemsPerPage + i + 1}
+                  </td>
 
-              <td className="p-3">{item.nama}</td>
-              <td className="p-3">{item.tanggal}</td>
-              <td className="p-3">{renderRole()}</td>
+                  <td className="p-3">{item.nama}</td>
+                  <td className="p-3">{item.tanggal}</td>
+                  <td className="p-3">{renderRole()}</td>
 
-              <td className="p-3 text-center">{renderStatus(item.status)}</td>
+                  <td className="p-3 text-center">{renderStatus(item.status)}</td>
 
-              <td className="p-3 text-center">
-                <ActionButton
-                  icon={FaEye}
-                  color="#2B71EB"
-                  hoverBg="#E7F0FF"
-                  onClick={() => onView(item.id)}
-                />
-              </td>
-            </tr>
-          )}
-        />
-
-        {/* PAGINATION */}
-        <div className="mt-8 flex flex-col">
-          <div className="text-sm text-gray-600">
-            Menampilkan {paginated.length} dari {sortedData.length} data
-          </div>
-
-          <div className="flex justify-end">
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={(p) => setCurrentPage(p)}
+                  <td className="p-3 text-center">
+                    <ActionButton
+                      icon={FaEye}
+                      color="#2B71EB"
+                      hoverBg="#E7F0FF"
+                      onClick={() => handleView(item.id)}
+                    />
+                  </td>
+                </tr>
+              )}
             />
-          </div>
-        </div>
+
+            {/* PAGINATION */}
+            <div className="mt-8 flex flex-col">
+              <div className="text-sm text-gray-600">
+                Menampilkan {students.length} dari {totalItems} data
+              </div>
+
+              <div className="flex justify-end">
+                <Pagination
+                  currentPage={currentPage}
+                  totalPages={lastPage}
+                  onPageChange={handlePageChange}
+                />
+              </div>
+            </div>
+          </>
+        )}
       </div>
 
       {/* FILTER MODAL */}
       <FilterModal
-  open={showFilter}
-  onClose={() => setShowFilter(false)}
-  filters={filters}
-  setFilters={setFilters}
-  onApply={() => setShowFilter(false)}
-  onReset={() => setFilters({ start: "", end: "", status: "" })}
-/>
-
+        open={showFilterModal}
+        onClose={() => setShowFilterModal(false)}
+        filters={filters}
+        onApply={handleApplyFilter}
+        onReset={handleResetFilter}
+      />
     </div>
   );
 }

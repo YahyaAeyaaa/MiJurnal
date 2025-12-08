@@ -1,23 +1,18 @@
-// DetailSiswaPage.jsx
-import React, { useMemo, useState } from "react";
+import React from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import BreadCrumbs from "../../../../../../components/common/BreadCrumbs";
 import { Icon } from "@iconify/react";
 import DetailRow from "../../../../rebuild/user/components/DetailRow";
-import studentData from "../data/studentData";
-import studentClasses from "../data/studentClasses";
-import studentTasks from "../data/studentTasks";
-import studentAbsensi from "../data/studentAbsensi";
-
 import SmallTable from "../components/SmallTable";
 import TableKelas from "../components/TableKelas";
 import TableTugas from "../components/TableTugas";
 import TableAbsensi from "../components/TableAbsensi";
 import FilterKelasSiswa from "../components/FilterKelasSiswa";
+import { useStudentDetailController } from "../../hooks/useStudentDetailController";
 
 function RoleBadge({ role }) {
   return (
-    <span className="px-3 py-1 text-xs font-bold bg-[#FFEAEB] text-[#CA2323] rounded-lg">
+    <span className="px-3 py-1 text-xs font-bold bg-[#EAF1FF] text-[#2E6BD8] rounded-lg">
       {role}
     </span>
   );
@@ -38,108 +33,49 @@ function StatusBadge({ status }) {
 export default function DetailSiswaPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const student = studentData.find((s) => s.id === Number(id)) || studentData[0];
+  
+  const { 
+    loading, 
+    student, 
+    classrooms, 
+    assignments, 
+    attendances 
+  } = useStudentDetailController(id);
 
-  // ----- Classes (search / filter / sort / paginate)
-  const [searchTerm, setSearchTerm] = useState("");
-  const [showFilter, setShowFilter] = useState(false);
-  const [filters, setFilters] = useState({ start: "", end: "" });
-  const [sortConfig, setSortConfig] = useState({ key: "", direction: "asc" });
-  const [page, setPage] = useState(1);
-  const perPage = 6;
-
-  const requestSort = (key) =>
-    setSortConfig((prev) => ({
-      key,
-      direction: prev.key === key && prev.direction === "asc" ? "desc" : "asc",
-    }));
-
-  const SortIcon = ({ field }) =>
-    sortConfig.key !== field ? (
-      <Icon icon="mingcute:arrow-down-line" className="text-white" />
-    ) : sortConfig.direction === "asc" ? (
+  const createSortIcon = (sortConfig) => ({ field }) => {
+    if (sortConfig.key !== field) {
+      return <Icon icon="mingcute:arrow-down-line" className="text-white" />;
+    }
+    return sortConfig.direction === "asc" ? (
       <Icon icon="mingcute:arrow-down-line" className="text-white" />
     ) : (
       <Icon icon="mingcute:arrow-up-line" className="text-white" />
     );
+  };
 
-  const filteredClasses = studentClasses.filter((c) => {
-    const matchSearch = c.nama_kelas.toLowerCase().includes(searchTerm.toLowerCase());
-    const startOK = filters.start ? c.tanggal_bergabung >= filters.start : true;
-    const endOK = filters.end ? c.tanggal_bergabung <= filters.end : true;
-    return matchSearch && startOK && endOK;
-  });
+  const ClassroomSortIcon = createSortIcon(classrooms.sort);
+  const AssignmentSortIcon = createSortIcon(assignments.sort);
+  const AttendanceSortIcon = createSortIcon(attendances.sort);
 
-  const sortedClasses = [...filteredClasses].sort((a, b) => {
-    if (!sortConfig.key) return 0;
-    const A = String(a[sortConfig.key]).toLowerCase();
-    const B = String(b[sortConfig.key]).toLowerCase();
-    if (A < B) return sortConfig.direction === "asc" ? -1 : 1;
-    if (A > B) return sortConfig.direction === "asc" ? 1 : -1;
-    return 0;
-  });
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <div className="text-center">
+          <Icon icon="eos-icons:loading" className="text-6xl text-[#2E6BD8] mx-auto mb-4" />
+          <p className="text-gray-600">Memuat detail siswa...</p>
+        </div>
+      </div>
+    );
+  }
 
-  const totalPages = Math.max(1, Math.ceil(sortedClasses.length / perPage));
-  const paginatedClasses = sortedClasses.slice((page - 1) * perPage, page * perPage);
-  const startIndex = sortedClasses.length === 0 ? 0 : (page - 1) * perPage + 1;
-  const endIndex = Math.min(page * perPage, sortedClasses.length);
+  if (!student) {
+    return (
+      <div className="p-10 text-red-500">
+        Siswa tidak ditemukan
+      </div>
+    );
+  }
 
-  const resetFilter = () => setFilters({ start: "", end: "" });
-  const applyFilter = () => setShowFilter(false);
-
-  // ----- Tasks (5 latest; search + sort)
-  const tasksLatest = useMemo(() => studentTasks.slice(0, 5), []);
-  const [taskSearch, setTaskSearch] = useState("");
-  const [taskSort, setTaskSort] = useState({ key: "", direction: "asc" });
-
-  const requestTaskSort = (key) =>
-    setTaskSort((prev) => ({ key, direction: prev.key === key && prev.direction === "asc" ? "desc" : "asc" }));
-
-  const filteredTasks = useMemo(() => {
-    const base = taskSearch
-      ? studentTasks.filter((t) =>
-          (t.tugas + t.kelas + t.tanggal_upload).toLowerCase().includes(taskSearch.toLowerCase())
-        )
-      : tasksLatest;
-    return base.slice(0, 5);
-  }, [taskSearch, tasksLatest]);
-
-  const sortedTasks = useMemo(() => {
-    if (!taskSort.key) return filteredTasks;
-    return [...filteredTasks].sort((a, b) => {
-      const A = String(a[taskSort.key]).toLowerCase();
-      const B = String(b[taskSort.key]).toLowerCase();
-      if (A < B) return taskSort.direction === "asc" ? -1 : 1;
-      if (A > B) return taskSort.direction === "asc" ? 1 : -1;
-      return 0;
-    });
-  }, [filteredTasks, taskSort]);
-
-  // ----- Absensi (search + sort + paginate)
-  const [absSearch, setAbsSearch] = useState("");
-  const [absSort, setAbsSort] = useState({ key: "", direction: "asc" });
-  const [absPage, setAbsPage] = useState(1);
-  const absPerPage = 7;
-
-  const filteredAbs = useMemo(() => {
-    return studentAbsensi.filter((r) => r.tanggal.toLowerCase().includes(absSearch.toLowerCase()));
-  }, [absSearch]);
-
-  const sortedAbs = useMemo(() => {
-    if (!absSort.key) return filteredAbs;
-    return [...filteredAbs].sort((a, b) => {
-      const A = String(a[absSort.key]).toLowerCase();
-      const B = String(b[absSort.key]).toLowerCase();
-      if (A < B) return absSort.direction === "asc" ? -1 : 1;
-      if (A > B) return absSort.direction === "asc" ? 1 : -1;
-      return 0;
-    });
-  }, [filteredAbs, absSort]);
-
-  const requestAbsSort = (key) =>
-    setAbsSort((prev) => ({ key, direction: prev.key === key && prev.direction === "asc" ? "desc" : "asc" }));
-
-  // ----- render
   return (
     <div className="max-w-7xl flex flex-col gap-6">
       <BreadCrumbs />
@@ -148,8 +84,8 @@ export default function DetailSiswaPage() {
         {/* LEFT PROFILE */}
         <div className="lg:col-span-1">
           <div className="bg-white shadow-md rounded-xl p-8 flex flex-col items-center">
-            <div className="w-40 h-40 rounded-full overflow-hidden border-4 border-[#CA2323]">
-              <img src={student.foto} alt="profile" className="w-full h-full object-cover" />
+            <div className="w-40 h-40 rounded-full overflow-hidden border-4 border-[#2E6BD8] bg-gray-200 flex items-center justify-center">
+              <Icon icon="mdi:account" className="text-8xl text-gray-400" />
             </div>
 
             <h2 className="text-lg font-semibold mt-4 text-center">{student.nama}</h2>
@@ -160,7 +96,7 @@ export default function DetailSiswaPage() {
             </div>
 
             <p className="text-xs text-gray-500 mt-4">Masa Berlaku Premium</p>
-            <p className="text-sm font-bold">{student.masa_premium || "-"}</p>
+            <p className="text-sm font-bold">{student.tanggal}</p>
           </div>
         </div>
 
@@ -169,7 +105,7 @@ export default function DetailSiswaPage() {
           {/* DATA DIRI */}
           <div className="bg-white shadow-md rounded-xl p-6">
             <div className="flex items-center gap-4 mb-4">
-              <Icon icon="material-symbols:info-outline" className="text-[#CA2323] text-xl" />
+              <Icon icon="material-symbols:info-outline" className="text-[#2E6BD8] text-xl" />
               <h3 className="font-semibold text-lg">Data Diri Siswa</h3>
             </div>
 
@@ -177,7 +113,7 @@ export default function DetailSiswaPage() {
 
             <div className="grid md:grid-cols-2 gap-4 text-sm">
               <DetailRow label="Nama Pengguna" value={student.nama} />
-              <DetailRow label="Nomor Identitas (NISN/NIP)" value={student.nisn} />
+              <DetailRow label="Nomor Identitas (NISN/NIP)" value={student.identitas} />
               <DetailRow label="Email" value={student.email} />
               <DetailRow label="Tanggal Lahir" value={student.ttl} />
               <DetailRow label="Jenis Kelamin" value={student.jenisKelamin} />
@@ -189,29 +125,29 @@ export default function DetailSiswaPage() {
           {/* TERGABUNG DALAM KELAS */}
           <SmallTable title="Tergabung Dalam Kelas" icon="mdi:google-classroom">
             <TableKelas
-              searchTerm={searchTerm}
-              setSearchTerm={setSearchTerm}
-              showFilter={showFilter}
-              setShowFilter={setShowFilter}
-              paginatedClasses={paginatedClasses}
-              requestSort={requestSort}
-              SortIcon={SortIcon}
-              page={page}
-              perPage={perPage}
-              sortedClasses={sortedClasses}
-              startIndex={startIndex}
-              endIndex={endIndex}
-              totalPages={totalPages}
-              setPage={setPage}
+              searchTerm={classrooms.search}
+              setSearchTerm={classrooms.setSearch}
+              showFilter={classrooms.showFilter}
+              setShowFilter={classrooms.setShowFilter}
+              paginatedClasses={classrooms.data}
+              requestSort={classrooms.handlers.requestSort}
+              SortIcon={ClassroomSortIcon}
+              page={classrooms.page}
+              perPage={classrooms.perPage}
+              sortedClasses={classrooms.data}
+              startIndex={classrooms.total === 0 ? 0 : (classrooms.page - 1) * classrooms.perPage + 1}
+              endIndex={Math.min(classrooms.page * classrooms.perPage, classrooms.total)}
+              totalPages={classrooms.totalPages}
+              setPage={classrooms.setPage}
               navigate={navigate}
               FilterKelasSiswa={
                 <FilterKelasSiswa
-                  show={showFilter}
-                  onClose={() => setShowFilter(false)}
-                  filters={filters}
-                  setFilters={setFilters}
-                  onReset={resetFilter}
-                  onApply={applyFilter}
+                  show={classrooms.showFilter}
+                  onClose={() => classrooms.setShowFilter(false)}
+                  filters={classrooms.filters}
+                  setFilters={classrooms.setFilters}
+                  onReset={classrooms.handlers.resetFilter}
+                  onApply={classrooms.handlers.applyFilter}
                 />
               }
             />
@@ -220,48 +156,32 @@ export default function DetailSiswaPage() {
           {/* TUGAS TERBARU */}
           <SmallTable title="Daftar Tugas Terbaru" icon="material-symbols:menu-book-outline">
             <TableTugas
-              taskSearch={taskSearch}
-              setTaskSearch={setTaskSearch}
-              sortedTasks={sortedTasks}
-              requestTaskSort={requestTaskSort}
-              TaskSortIcon={({ field }) => (
-                taskSort.key !== field ? (
-                  <Icon icon="mingcute:arrow-down-line" className="text-white" />
-                ) : taskSort.direction === "asc" ? (
-                  <Icon icon="mingcute:arrow-down-line" className="text-white" />
-                ) : (
-                  <Icon icon="mingcute:arrow-up-line" className="text-white" />
-                )
-              )}
+              taskSearch={assignments.search}
+              setTaskSearch={assignments.setSearch}
+              sortedTasks={assignments.data}
+              requestTaskSort={assignments.handlers.requestSort}
+              TaskSortIcon={AssignmentSortIcon}
             />
           </SmallTable>
 
           {/* ABSENSI */}
           <SmallTable title="Daftar Absensi" icon="mdi:clipboard-text">
             <TableAbsensi
-              absSearch={absSearch}
-              setAbsSearch={setAbsSearch}
-              sortedAbs={sortedAbs}
-              requestAbsSort={requestAbsSort}
-              AbsSortIcon={({ field }) =>
-                absSort.key !== field ? (
-                  <Icon icon="mingcute:arrow-down-line" className="text-white" />
-                ) : absSort.direction === "asc" ? (
-                  <Icon icon="mingcute:arrow-down-line" className="text-white" />
-                ) : (
-                  <Icon icon="mingcute:arrow-up-line" className="text-white" />
-                )
-              }
-              absPage={absPage}
-              absPerPage={absPerPage}
-              setAbsPage={setAbsPage}
+              absSearch={attendances.search}
+              setAbsSearch={attendances.setSearch}
+              sortedAbs={attendances.data}
+              requestAbsSort={attendances.handlers.requestSort}
+              AbsSortIcon={AttendanceSortIcon}
+              absPage={attendances.page}
+              absPerPage={attendances.perPage}
+              setAbsPage={attendances.setPage}
             />
           </SmallTable>
 
-          {/* tombol kembali */}
+          {/* BACK BUTTON */}
           <div className="bg-white shadow-md rounded-xl p-4 flex justify-end">
             <button
-              className="px-6 py-2 bg-[#8B8B8B] text-white rounded-lg hover:bg-gray-300"
+              className="px-6 py-2 bg-[#8B8B8B] text-white rounded-lg hover:bg-gray-600"
               onClick={() => navigate(-1)}
             >
               Kembali

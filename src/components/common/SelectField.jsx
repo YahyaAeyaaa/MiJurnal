@@ -38,7 +38,7 @@ const SelectField = ({
           onChange={onChange}
           disabled={readonly}
           className={clsx(
-            "w-full border border-[#EBF1F6] rounded-[10px] px-4 py-3 pr-10 inter text-xs text-[#00040580] font-light appearance-none focus:outline-none focus:ring-2 focus:ring-primary-orange/10 focus:border-primary-orange cursor-pointer",
+            "w-full bg-white border border-[#EBF1F6] rounded-[10px] px-4 py-3 pr-10 inter text-xs text-[#00040580] font-light appearance-none focus:outline-none focus:ring-2 focus:ring-primary-orange/10 focus:border-primary-orange cursor-pointer",
             styleInput,
             error && "border-red-500"
           )}

@@ -1,15 +1,27 @@
 import { useState, useRef, useEffect } from "react";
 import { AlignJustify, ChevronDown, LogOut, Mail, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { getStoredUser, subscribeToSessionUser, logout as logoutUser } from "../../features/auth/services/authService";
+import { 
+  getStoredUser, 
+  subscribeToSessionUser, 
+  logout as logoutUser 
+} from "../../features/auth/services/authService";
 import { FaUser } from "react-icons/fa6";
 
 const DEFAULT_AVATAR = "/images/catphoto.jpeg";
 
-export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
+export default function Navbar({ 
+  toggleSidebar, 
+  isSidebarOpen, 
+  isMobile,
+  role = "admin",         
+  schoolCode = "WeXo18",   
+}) {
+
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [sessionUser, setSessionUser] = useState(() => getStoredUser());
+  const [isLoadingProfile, setIsLoadingProfile] = useState(!getStoredUser());
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
 
@@ -26,7 +38,10 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
   }, []);
 
   useEffect(() => {
-    const unsubscribe = subscribeToSessionUser((user) => setSessionUser(user));
+    const unsubscribe = subscribeToSessionUser((user) => {
+      setSessionUser(user);
+      setIsLoadingProfile(false);
+    });
     return unsubscribe;
   }, []);
 
@@ -34,7 +49,7 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
   const displayName = profile.name || sessionUser?.name || "Nama saya Mijurnal";
   const displayEmail = sessionUser?.email || profile.email || "user@email.com";
   const displayRole = sessionUser?.role || profile.role || "Adminnya Mijurnal";
-  const avatar = profile.photo || sessionUser?.photo || DEFAULT_AVATAR;
+  const avatar = profile.photo || sessionUser?.photo || profile?.image || sessionUser?.image || DEFAULT_AVATAR;
 
   const handleLogout = async () => {
     if (isLoggingOut) return;
@@ -48,7 +63,7 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
 
   return (
     <header
-      className={`fixed top-0 right-0 h-[70px] bg-white shadow-sm z-20 flex items-center justify-between px-6 transition-all duration-500 ease-in-out
+      className={`fixed top-0 right-0 h-[70px] bg-white shadow-sm z-50 flex items-center justify-between px-6 transition-all duration-500 ease-in-out
       ${isMobile ? "left-0" : isSidebarOpen ? "left-[275px]" : "left-[64px]"}`}
     >
       <button
@@ -59,18 +74,33 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
       </button>
 
       <div
-        className="relative flex items-center justify-end gap-3 w-full"
+        className="relative flex items-center justify-end gap-5 w-full"
         ref={dropdownRef}
       >
+
+        {role === "sekolah" && (
+          <div className="hidden inter md:flex items-center text-[#434343] px-4 py-1.5 rounded-lg font-semibold text-[17px]">
+            Kode Sekolah: <span className="ml-1 font-bold text-[#AA494E]">{schoolCode}</span>
+          </div>
+        )}
+
         <button
           onClick={toggleDropdown}
           className="flex items-center gap-3 focus:outline-none"
+          disabled={isLoadingProfile}
         >
-          <img
-            src={avatar}
-            alt="User"
-            className="w-10 h-10 md:w-12.5 md:h-12.5 rounded-full border-none object-cover"
-          />
+          {isLoadingProfile ? (
+            <div className="w-10 h-10 md:w-12.5 md:h-12.5 rounded-full bg-gray-200 animate-pulse" />
+          ) : (
+            <img
+              src={avatar}
+              alt="User"
+              className="w-10 h-10 md:w-12.5 md:h-12.5 rounded-full border-none object-cover"
+              onError={(e) => {
+                e.target.src = DEFAULT_AVATAR;
+              }}
+            />
+          )}
 
           <div className="hidden sm:flex flex-col items-start leading-tight">
             <span className="nunito-sans font-bold text-[#000405] text-[13px]">
@@ -93,13 +123,20 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
         {isDropdownOpen && (
           <div className="absolute right-0 top-[75px] bg-white rounded-[12px] shadow-lg border border-gray-200 p-5 w-[250px] animate-fadeIn">
             <div className="flex items-center gap-3 mb-4">
-              <img
-                src={avatar}
-                alt="User"
-                className="w-12 h-12 rounded-full object-cover"
-              />
+              {isLoadingProfile ? (
+                <div className="w-12 h-12 rounded-full bg-gray-200 animate-pulse" />
+              ) : (
+                <img
+                  src={avatar}
+                  alt="User"
+                  className="w-12 h-12 rounded-full object-cover"
+                  onError={(e) => {
+                    e.target.src = DEFAULT_AVATAR;
+                  }}
+                />
+              )}
               <div>
-                <p className="font-semibold inter text-sm text-[#434343]">
+                <p className="font-semibold text-sm text-[#434343]">
                   {displayName}
                 </p>
                 <p className="text-xs text-[#434343] capitalize">{displayRole}</p>
@@ -115,7 +152,7 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
               className="w-full flex items-center justify-center gap-2 py-2.5 
                         bg-primary-red text-white rounded-lg 
                         font-semibold text-sm transition 
-                        hover:bg-[#B21E1E]"
+                        hover:bg-[#B21E1E] cursor-pointer"
             >
               <FaUser size={14} /> Profil Saya
             </button>
@@ -126,7 +163,7 @@ export default function Navbar({ toggleSidebar, isSidebarOpen, isMobile }) {
               className="w-full flex items-center justify-center gap-2 py-2.5 
                         text-primary-red bg-[#FFEAEB] hover:bg-[#FFE1E3] 
                         rounded-lg font-semibold text-sm transition 
-                        disabled:cursor-not-allowed disabled:opacity-70"
+                        disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
             >
               {isLoggingOut ? (
                 <>

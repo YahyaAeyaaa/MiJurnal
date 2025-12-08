@@ -1,13 +1,44 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 
 export default function FilterModal({
   open,
   onClose,
   filters,
-  setFilters,
   onApply,
   onReset,
 }) {
+  const [tempFilters, setTempFilters] = useState({
+    status: "",
+    start: "",
+    end: "",
+  });
+
+  useEffect(() => {
+    if (open) {
+      setTempFilters(filters);
+    }
+  }, [open, filters]);
+
+  const handleApply = () => {
+    onApply(tempFilters);
+  };
+
+  const handleReset = () => {
+    // Reset local state
+    const resetValues = {
+      status: "",
+      start: "",
+      end: "",
+    };
+    setTempFilters(resetValues);
+    onReset();
+  };
+
+  const handleClose = () => {
+    setTempFilters(filters);
+    onClose();
+  };
+
   if (!open) return null;
 
   return (
@@ -21,11 +52,11 @@ export default function FilterModal({
         {/* STATUS */}
         <label className="text-sm font-semibold">Status</label>
         <select
-          value={filters.status}
+          value={tempFilters.status}
           onChange={(e) =>
-            setFilters((f) => ({ ...f, status: e.target.value }))
+            setTempFilters((f) => ({ ...f, status: e.target.value }))
           }
-          className="w-full mt-1 mb-4 border border-gray-300 p-2 rounded-lg"
+          className="w-full mt-1 mb-4 border border-gray-300 p-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#AA494E]"
         >
           <option value="">Semua</option>
           <option value="Basic">Basic</option>
@@ -41,11 +72,11 @@ export default function FilterModal({
             </label>
             <input
               type="date"
-              value={filters.start}
+              value={tempFilters.start}
               onChange={(e) =>
-                setFilters((f) => ({ ...f, start: e.target.value }))
+                setTempFilters((f) => ({ ...f, start: e.target.value }))
               }
-              className="w-full mt-1 border border-gray-300 p-2 rounded-lg"
+              className="w-full mt-1 border border-gray-300 p-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#AA494E]"
             />
           </div>
 
@@ -55,11 +86,11 @@ export default function FilterModal({
             </label>
             <input
               type="date"
-              value={filters.end}
+              value={tempFilters.end}
               onChange={(e) =>
-                setFilters((f) => ({ ...f, end: e.target.value }))
+                setTempFilters((f) => ({ ...f, end: e.target.value }))
               }
-              className="w-full mt-1 border border-gray-300 p-2 rounded-lg"
+              className="w-full mt-1 border border-gray-300 p-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#AA494E]"
             />
           </div>
         </div>
@@ -67,23 +98,23 @@ export default function FilterModal({
         {/* BUTTONS */}
         <div className="flex justify-between mt-6">
           <button
-            onClick={onReset}
-            className="px-4 py-2 border rounded-lg"
+            onClick={handleReset}
+            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
           >
             Reset
           </button>
 
           <div className="flex gap-3">
             <button
-              onClick={onClose}
-              className="px-4 py-2 border rounded-lg"
+              onClick={handleClose}
+              className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
               Batal
             </button>
 
             <button
-              onClick={onApply}
-              className="px-4 py-2 bg-[#AA494E] text-white rounded-lg"
+              onClick={handleApply}
+              className="px-4 py-2 bg-[#AA494E] text-white rounded-lg hover:bg-[#8B3A3E] transition-colors"
             >
               Terapkan
             </button>

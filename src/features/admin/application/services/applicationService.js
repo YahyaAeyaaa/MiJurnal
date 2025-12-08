@@ -532,6 +532,7 @@ export const transformApplicationData = (apiApplication) => ({
   image: apiApplication.image || '/images/phone1.png',
   buttonText: apiApplication.button_text,
   buttonLink: apiApplication.button_link,
+  link: apiApplication.link || apiApplication.button_link,
   textColor: apiApplication.text_color,
   colorGradientStart: apiApplication.color_gradient_start,
   colorGradientEnd: apiApplication.color_gradient_end,

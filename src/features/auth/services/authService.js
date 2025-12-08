@@ -5,6 +5,7 @@ const STORAGE_KEYS = {
   token: "token",
   user: "user",
   rememberedEmail: "remembered_email",
+  rememberedCredentials: "remembered_credentials",
 };
 
 const readFromStorages = (key) => {
@@ -33,8 +34,9 @@ const writeSessionData = (payload, targetStorage) => {
   storage.setItem(STORAGE_KEYS.user, JSON.stringify(payload));
 };
 
-export const login = async ({ email, password }) => {
-  const response = await apiClient.post("/auth/login", { email, password });
+export const login = async ({ email, password, loginType = "admin" }) => {
+  const endpoint = loginType === "school" ? "/auth/login-school" : "/auth/login";
+  const response = await apiClient.post(endpoint, { email, password });
   return response.data;
 };
 
@@ -73,6 +75,33 @@ export const clearRememberedEmail = () => {
   localStorage.removeItem(STORAGE_KEYS.rememberedEmail);
 };
 
+export const saveRememberedCredentials = (email, password) => {
+  if (typeof window === "undefined" || !email || !password) return;
+  const credentials = { email, password };
+  localStorage.setItem(STORAGE_KEYS.rememberedCredentials, JSON.stringify(credentials));
+  // Tetap simpan email untuk backward compatibility
+  saveRememberedEmail(email);
+};
+
+export const getRememberedCredentials = () => {
+  if (typeof window === "undefined") return null;
+  const stored = localStorage.getItem(STORAGE_KEYS.rememberedCredentials);
+  if (!stored) return null;
+  
+  try {
+    return JSON.parse(stored);
+  } catch (error) {
+    console.error("Failed to parse remembered credentials", error);
+    return null;
+  }
+};
+
+export const clearRememberedCredentials = () => {
+  if (typeof window === "undefined") return;
+  localStorage.removeItem(STORAGE_KEYS.rememberedCredentials);
+  clearRememberedEmail();
+};
+
 export const getStoredUser = () => {
   const raw = readFromStorages(STORAGE_KEYS.user);
   if (!raw) return null;
@@ -86,10 +115,55 @@ export const getStoredUser = () => {
   }
 };
 
+//  untuk ambil role dari response
+const extractUserRole = (data) => {
+  if (data?.profile?.user?.role) {
+    return data.profile.user.role;
+  }
+  
+  if (data?.roles && data.roles.length > 0) {
+    return data.roles[0].name;
+  }
+  
+  return null;
+};
+
 export const getCurrentUser = async () => {
-  // Saat ini backend belum menyediakan endpoint /auth/me,
-  // jadi kita ambil data user dari storage yang di-set saat login.
   return getStoredUser();
+};
+
+/**
+ * Update session user data (e.g., after profile update)
+ * @param {Object} updatedProfile - Updated profile data
+ */
+export const updateSessionUser = (updatedProfile) => {
+  if (!updatedProfile || typeof window === "undefined") return;
+
+  const storage = getActiveSessionStorage();
+  if (!storage) return;
+
+  const currentUser = getStoredUser();
+  if (!currentUser) return;
+
+  // Update profile data in user object
+  const updatedUser = {
+    ...currentUser,
+    profile: {
+      ...currentUser.profile,
+      ...updatedProfile,
+    },
+  };
+
+  // Save updated user to storage
+  storage.setItem(STORAGE_KEYS.user, JSON.stringify(updatedUser));
+
+  // Trigger storage event to notify subscribers
+  // Note: storage event only fires in other tabs/windows, so we'll dispatch a custom event
+  window.dispatchEvent(new Event("storage"));
+  
+  // Also manually trigger the update for same-tab listeners
+  // We'll use a custom event for this
+  window.dispatchEvent(new CustomEvent("sessionUserUpdated", { detail: updatedUser }));
 };
 
 export const subscribeToSessionUser = (callback) => {
@@ -112,11 +186,22 @@ export const subscribeToSessionUser = (callback) => {
     .catch((error) => console.error("Failed to initialize session user:", error));
 
   const handleStorage = () => emit(getStoredUser());
+  const handleSessionUpdate = (event) => {
+    // Handle custom event for same-tab updates
+    if (event.detail) {
+      emit(event.detail);
+    } else {
+      emit(getStoredUser());
+    }
+  };
+
   window.addEventListener("storage", handleStorage);
+  window.addEventListener("sessionUserUpdated", handleSessionUpdate);
 
   return () => {
     isActive = false;
     window.removeEventListener("storage", handleStorage);
+    window.removeEventListener("sessionUserUpdated", handleSessionUpdate);
   };
 };
 
@@ -129,20 +214,23 @@ const extractErrorMessage = (error) => {
   );
 };
 
-export const handleLoginFlow = async ({ credentials, remember, redirectPath, navigate }) => {
+export const handleLoginFlow = async ({ credentials, remember, redirectPath, navigate, loginType = "admin" }) => {
   try {
-    const { data, meta } = await login(credentials);
+    const { data, meta } = await login({ ...credentials, loginType });
     persistSession(data, remember);
 
-    // Simpan email jika "Ingat Saya" dicentang
-    if (remember && credentials.email) {
-      saveRememberedEmail(credentials.email);
+    // Simpan email dan password jika "Ingat Saya" dicentang
+    if (remember && credentials.email && credentials.password) {
+      saveRememberedCredentials(credentials.email, credentials.password);
     } else {
-      // Hapus email yang tersimpan jika "Ingat Saya" tidak dicentang
-      clearRememberedEmail();
+      // Hapus credentials yang tersimpan jika "Ingat Saya" tidak dicentang
+      clearRememberedCredentials();
     }
 
     const welcomeName = data?.profile?.name;
+    
+    // ambil role untuk redirect logic
+    const userRole = extractUserRole(data);
 
     Toasts(
       "success",
@@ -151,9 +239,18 @@ export const handleLoginFlow = async ({ credentials, remember, redirectPath, nav
       welcomeName ? `Selamat datang, ${welcomeName}!` : undefined
     );
 
-    navigate(redirectPath, { replace: true });
+    // redirect berdasarkan role
+    let finalRedirectPath = redirectPath;
+    
+    if (userRole === "school") {
+      finalRedirectPath = "/sekolah/dashboard";
+    } else if (userRole === "admin") {
+      finalRedirectPath = "/admin/dashboard";
+    }
 
-    return { success: true, data, meta };
+    navigate(finalRedirectPath, { replace: true });
+
+    return { success: true, data, meta, role: userRole };
   } catch (error) {
     const message = extractErrorMessage(error);
     Toasts("error", 4000, "Login gagal", message);
@@ -193,9 +290,14 @@ export default {
   getStoredUser,
   getCurrentUser,
   subscribeToSessionUser,
+  updateSessionUser,
   clearSession,
   saveRememberedEmail,
   getRememberedEmail,
   clearRememberedEmail,
+  extractUserRole,
+  saveRememberedCredentials,
+  getRememberedCredentials,
+  clearRememberedCredentials,
 };
 

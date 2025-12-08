@@ -15,7 +15,7 @@ export default function PremiumCard({
 
   const handleClick = () => {
     if (isFree) return;
-    navigate("/admin/checkout-premium");
+    navigate("/sekolah/checkout-premium");
   };
 
   return (

@@ -37,7 +37,7 @@ export const NAV_ITEMS = [
       {
         label: "Riwayat Transaksi",
         icon: "icon-park-outline:bank-card-one",
-        to: "/admin/transaksi",
+        to: "/admin/riwayat-transaksi",
         isParent: true,
       },
       {

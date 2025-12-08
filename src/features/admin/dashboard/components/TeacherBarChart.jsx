@@ -63,7 +63,7 @@ export default function TeacherBarChart({ data }) {
               tickLine={false}
               axisLine={false}
               domain={[0, 25]}
-              ticks={[0, 5, 10, 15, 20, 25]}
+              ticks={false}
             />
             <Tooltip content={<CustomTooltip />} />
             <Legend content={<CustomLegend />} />
@@ -71,7 +71,7 @@ export default function TeacherBarChart({ data }) {
               dataKey="totalGuru" 
               name="Total Guru"
               fill="#3B82F6" 
-              radius={[4, 4, 0, 0]}
+              radius={[4, 2, 0, 0]}
             />
             <Bar 
               dataKey="guruBaru" 

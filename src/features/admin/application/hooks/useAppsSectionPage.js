@@ -127,9 +127,6 @@ export const useAppsSectionPage = () => {
             }
 
             const formData = prepareFormData(appData);
-            
-            // Set default values
-            formData.append('button_text', 'Selengkapnya');
             formData.append('is_active', '1');
             
             // Panggil API untuk create aplikasi
@@ -157,9 +154,6 @@ export const useAppsSectionPage = () => {
         setIsSaving(true);
         try {
             const formData = prepareFormData(appData);
-            
-            // Set default values
-            formData.append('button_text', 'Selengkapnya');
             formData.append('is_active', appData.isActive ? '1' : '0');
             
             // Panggil API untuk update aplikasi
