@@ -58,6 +58,12 @@ import PremiumPage from "../features/admin/rebuild/premium/pages/PremiumPage";
 import CreatePremiumPage from "../features/admin/rebuild/premium/pages/CreatePremiumPage";
 import EditPremiumPage from "../features/admin/rebuild/premium/pages/EditPremiumPage";
 import DetailPremiumPage from "../features/admin/rebuild/premium/pages/DetailPremiumPage";
+import PengajarPage from "../features/admin/sekolah/user/pengajar/pages/PengajarPage";
+import DetailPengajarPage from "../features/admin/sekolah/user/pengajar/pages/DetailPengajarPage";
+import SiswaPage from "../features/admin/sekolah/user/siswa/pages/SiswaPage";
+import DetailSiswaPage from "../features/admin/sekolah/user/siswa/pages/DetailSiswaPage";
+import PricingPage from "../features/admin/sekolah/premium/pages/PricingPage";
+import CheckoutPremium from "../features/admin/sekolah/premium/pages/CheckoutPremium";
 
 export const router = createBrowserRouter([
   {
@@ -299,10 +305,30 @@ export const router = createBrowserRouter([
         path: "premium/detail/:id",
         element: <DetailPremiumPage />
       },
-      // {
-      //   path: "transaksi",
-      //   element: <TransaksiPage />
-      // },
+      {
+        path: "pengajar",
+        element: <PengajarPage />
+      },
+      {
+        path: "pengajar/:id",
+        element: <DetailPengajarPage />
+      },
+      {
+        path: "siswa",
+        element: <SiswaPage />
+      },
+      {
+        path: "siswa/:id",
+        element: <DetailSiswaPage />
+      },
+      {
+        path: "paket-premium",
+        element: <PricingPage />
+      },
+      {
+        path: "checkout-premium",
+        element: <CheckoutPremium />
+      },
     ]
   },
   {

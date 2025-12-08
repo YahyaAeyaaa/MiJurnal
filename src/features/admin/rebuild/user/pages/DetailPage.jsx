@@ -112,7 +112,7 @@ export default function DetailPage() {
           <div className="bg-white shadow-md rounded-xl p-6">
             <div className="flex items-center gap-4 mb-4">
               <Icon
-                icon="fa6-solid:users-rectangle"
+                icon="mdi:google-classroom"
                 className="text-[#CA2323] text-xl"
               />
               <h3 className="font-semibold text-lg">Koneksi Pengguna</h3>

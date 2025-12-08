@@ -96,6 +96,27 @@ export const NAV_ITEMS = [
           },
         ],
       },
+      {
+        label: "Daftar Pengguna",
+        icon: "heroicons:newspaper-solid",
+        isParent: true,
+        children: [
+          {
+            label: "Pengajar",
+            to: "/admin/pengajar",
+          },
+          {
+            label: "Siswa",
+            to: "/admin/siswa",
+          },
+        ],
+      },
+      {
+        label: "Paket Premium",
+        icon: "streamline:web-solid",
+        to: "/admin/paket-premium",
+        isParent: true,
+      },
     ],
   },
 ];

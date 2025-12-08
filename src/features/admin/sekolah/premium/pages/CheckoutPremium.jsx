@@ -1,0 +1,228 @@
+import { Icon } from "@iconify/react";
+import { useNavigate } from "react-router-dom";
+import BreadCrumbs from "../../../../../components/common/BreadCrumbs";
+
+export default function CheckoutPremium() {
+    const navigate = useNavigate();
+
+    const EWALLET_OPTIONS = [
+  { name: "QRIS", logo: "/qris.png" },
+  { name: "Gopay", logo: "gopay.png" },
+  { name: "Dana", logo: "/dana.png" },
+  { name: "OVO", logo: "/ovo.png" },
+  { name: "LinkAja", logo: "/icons/linkaja.png" },
+];
+
+const BANK_OPTIONS = [
+  { name: "Bank Central Indonesia", short: "BCA", logo: "/icons/bca.png" },
+  { name: "Bank Negara Indonesia", short: "BNI", logo: "/icons/bni.png" },
+  { name: "Bank Rakyat Indonesia", short: "BRI", logo: "/icons/bri.png" },
+  { name: "Bank Mandiri", short: "Mandiri", logo: "/icons/mandiri.png" },
+];
+
+
+  return (
+    <div className="px-10 py-10 bg-[#FAFAFA] min-h-screen flex flex-col gap-6">
+
+      {/* BREADCRUMBS */}
+      <BreadCrumbs />
+
+      {/* MAIN CONTENT */}
+      <div className="flex gap-8">
+
+        {/* LEFT — Checkout Form */}
+        <div className="flex-1 bg-white rounded-2xl p-8 shadow-sm border border-[#E8E8E8]">
+
+          {/* Top Card Title */}
+<div className="flex justify-between items-center border-b border-[#E8E8E8] pb-2">
+  <h2 className="font-bold text-[20px] text-[#000405]">Checkout</h2>
+  <button className="text-[#818181] text-[12px] font-medium underline" onClick={() => navigate(-1)}>
+    Ubah Paket
+  </button>
+</div>
+
+
+          {/* Package Box */}
+<div className="border border-[#E7E7E7] rounded-2xl p-5 mt-5 shadow-sm bg-[#FFFDFD] flex justify-between">
+  <div className="flex gap-3">
+  <img src="/logo.png" alt="logo" className="w-12 h-12 object-contain rounded-full" />
+
+  <div>
+    <p className="font-bold text-[18px] text-[#CA2323] leading-none mt-0.5">
+      Paket Premium 1 Bulan
+    </p>
+    <p className="text-[13px] text-[#555] mt-1">Untuk pengguna setia MiJurnal</p>
+
+<div className="mt-4 text-sm space-y-1 text-[#464646] font-bold">
+
+  {/* Point 1 */}
+  <div className="flex gap-3 items-start">
+    <div className="flex flex-col items-center">
+      <span className="w-2.5 h-2.5 rounded-full bg-[#464646]"></span>
+      <span className="w-[2px] h-2.5 bg-[#C4C4C4]"></span>
+    </div>
+
+    <p>
+      <span className="font-bold">Berlaku Mulai:</span>{" "}
+      <span className="font-medium">Hari ini</span>
+    </p>
+  </div>
+
+  {/* Point 2 */}
+  <div className="flex gap-3 items-start">
+    <span className="w-2.5 h-2.5 rounded-full bg-[#464646] mt-[-2px]"></span>
+    <p>
+      <span className="font-bold">Berakhir Pada:</span>{" "}
+      <span className="font-medium">30 Januari 2026</span>
+    </p>
+  </div>
+
+</div>
+
+
+
+
+
+  </div>
+</div>
+
+
+  <div className="text-right">
+    <p className="text-[#CA2323] font-bold text-[20px] leading-tight">
+      Rp.100.000
+    </p>
+    <p className="text-[13px] text-[#777]">selama 1 bulan</p>
+  </div>
+</div>
+
+
+          {/* Payment Method Title */}
+          <h3 className="mt-8 font-bold text-[20px] text-[#000405]">Metode Pembayaran</h3>
+
+          {/* Payment Options */}
+<div className="grid grid-cols-2 gap-6 mt-4">
+
+  {/* E-Wallet */}
+  <div>
+    <p className="text-[12px] text-[#464646] mb-3 font-medium">E-Wallet</p>
+
+    {EWALLET_OPTIONS.map((e, i) => (
+      <label
+        key={i}
+        className="flex items-center gap-3 px-4 py-2 border border-[#E0E0E0] rounded-xl mb-2 cursor-pointer hover:border-[#D3322A] transition"
+      >
+        <input type="radio" name="ewallet" className="accent-[#CA2323]" />
+
+        <img src={e.logo} alt={e.name} className="w-6 h-6 object-contain" />
+
+        <span className="text-[14px]">{e.name}</span>
+      </label>
+    ))}
+  </div>
+
+  {/* BANK TRANSFER */}
+  <div>
+    <p className="text-[12px] text-[#464646] mb-3 font-medium">Transfer Bank :</p>
+
+    {BANK_OPTIONS.map((bank, i) => (
+      <label
+        key={i}
+        className="flex items-center gap-3 px-4 py-2 border border-[#E0E0E0] rounded-xl mb-2 cursor-pointer hover:border-[#D3322A] transition"
+      >
+        <input type="radio" name="bank" className="accent-[#CA2323]" />
+
+        <img src={bank.logo} alt={bank.name} className="w-7 h-7 object-contain" />
+
+        <span className="text-[14px]">{bank.name}</span>
+      </label>
+    ))}
+  </div>
+
+</div>
+
+        </div>
+
+        {/* RIGHT — Summary Card */}
+<div className="w-[340px] bg-white rounded-2xl p-6 shadow-sm border border-[#E8E8E8] h-fit">
+
+  {/* Title */}
+  <h3 className="font-bold text-[18px] text-[#000405] pb-3 border-b border-[#E8E8E8]">
+    Ringkasan
+  </h3>
+
+  {/* ITEM SECTION */}
+  <div className="mt-4">
+    <p className="text-[12px] text-[#000405] font-medium">Item</p>
+
+    <div className="flex items-center gap-3 mt-2">
+      <img src="/logo.png" className="w-12 h-12 rounded-full object-contain" />
+
+      <div>
+        <p className="font-bold text-[15px] text-[#000]">Paket Premium 1 Bulan</p>
+        <p className="text-[#CA2323] text-[14px] font-bold">Rp 100.000 / 1 bulan</p>
+      </div>
+    </div>
+  </div>
+
+  {/* MASA BERLAKU */}
+<div className="mt-6 space-y-4">
+
+  {/* Point 1 */}
+  <div className="flex gap-3 items-start">
+    <div className="flex flex-col items-center">
+      <span className="w-2.5 h-2.5 rounded-full bg-[#464646]"></span>
+      <span className="w-[2px] h-6 bg-[#C4C4C4]"></span>
+    </div>
+
+    <p className="text-[13px] text-[#3F3F3F]">
+      <span className="font-bold">Berlaku Mulai:</span> Hari ini
+    </p>
+  </div>
+
+  {/* Point 2 */}
+  <div className="flex gap-3 items-start">
+    <span className="w-2.5 h-2.5 rounded-full bg-[#464646] mt-[2px]"></span>
+    <p className="text-[13px] text-[#3F3F3F]">
+      <span className="font-bold">Berakhir Pada:</span> 30 Januari 2026
+    </p>
+  </div>
+
+</div>
+
+
+  {/* BIAYA LAYANAN + METODE PEMBAYARAN */}
+  <div className="mt-6 space-y-2 text-[13px] text-[#3F3F3F]">
+
+    <div className="flex justify-between text-[#000405] font-bold">
+      <span>Biaya Layanan</span>
+      <span className="font-medium">Rp 10.000</span>
+    </div>
+
+    <div className="flex justify-between text-[#000405] font-bold">
+      <span>Metode Pembayaran</span>
+      <span className="font-medium">GoPay</span>
+    </div>
+
+  </div>
+
+  {/* SEPARATOR */}
+  <div className="border-b border-[#E8E8E8] mt-4"></div>
+
+  {/* TOTAL */}
+  <div className="flex justify-between mt-4 text-[15px]">
+    <span className="font-bold text-[#000405]">Total Bayar</span>
+    <span className="text-[#CA2323] font-bold">Rp 100.000</span>
+  </div>
+
+  {/* BUTTON */}
+  <button className="mt-5 bg-[#AA494E] hover:bg-[#B7281F] duration-200 text-white w-full py-3 rounded-xl font-semibold text-[15px] flex items-center justify-center gap-2">
+    <Icon icon="mingcute:card-pay-fill" />
+    Bayar Sekarang
+  </button>
+
+</div>
+
+      </div>
+    </div>
+  );
+}
