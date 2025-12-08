@@ -13,8 +13,8 @@ export const profileSchema = z.object({
   phone_number: z
     .string()
     .trim()
-    .min(10, "Nomor telepon minimal 10 digit")
-    .max(12, "Nomor telepon maksimal 12 digit")
+    .min(12, "Nomor telepon minimal 12 digit")
+    .max(15, "Nomor telepon maksimal 15 digit")
     .regex(/^[0-9]+$/, "Nomor telepon hanya boleh berisi angka")
     .min(1, "Nomor telepon wajib diisi"),
   office_address: z
