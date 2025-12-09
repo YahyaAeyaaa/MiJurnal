@@ -12,14 +12,13 @@ import { Toasts } from "../../../../../utils/Toast";
 import LoadingSpinner from "../../../../../components/LoadingSpinner";
 import { profileSchema } from "../schemas/profileSchema";
 import { validateForm } from "../helper/validation";
-import { User } from "lucide-react";
 
 const UbahProfile = () => {
   const navigate = useNavigate();
   const { profile, isLoading: isLoadingProfile, error: profileError, refresh } = useProfile();
 
   const [formData, setFormData] = useState({
-    image: undefined, // undefined = no change, null = delete, File = new image
+    image: null,
     email: "",
     phone_number: "",
     office_address: "",
@@ -33,7 +32,7 @@ const UbahProfile = () => {
   useEffect(() => {
     if (profile) {
       setFormData({
-        image: undefined, // undefined means no change to photo
+        image: null, // Keep as null, user needs to select new image if they want to update
         email: profile.email || "",
         phone_number: profile.phone || "",
         office_address: profile.address || "",
@@ -86,10 +85,9 @@ const UbahProfile = () => {
       formDataToSend.append("email", formData.email);
       formDataToSend.append("phone_number", formData.phone_number);
       formDataToSend.append("address", formData.office_address);
+
       if (formData.image instanceof File) {
         formDataToSend.append("photo", formData.image);
-      } else if (formData.image === null) {
-        formDataToSend.append("photo", ""); 
       }
 
       const updatedProfile = await updateProfile(formDataToSend);
@@ -105,7 +103,7 @@ const UbahProfile = () => {
             email: formData.email,
             address: formData.office_address,
             phone: formData.phone_number,
-            photo: updatedProfile.photo || null, // Always update photo, even if null
+            ...(updatedProfile.photo && { photo: updatedProfile.photo }),
           }
         };
         
@@ -183,13 +181,8 @@ const UbahProfile = () => {
             accept="image/*"
             onChange={handleImageChange}
             error={errors.image}
-            note={profile?.photo ? "Kosongkan jika tidak ingin mengubah foto" : ""}
-            value={profile?.photo}
-            fallback={
-              <div className="w-full h-48 bg-gray-100 rounded-lg flex items-center justify-center">
-                <User className="w-16 h-16 text-gray-400" />
-              </div>
-            }
+            note={profile?.image ? "Kosongkan jika tidak ingin mengubah foto" : ""}
+            value={profile?.image}
           />
 
           <InputField

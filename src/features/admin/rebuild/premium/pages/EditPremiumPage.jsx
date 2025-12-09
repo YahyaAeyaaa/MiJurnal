@@ -119,18 +119,19 @@ export default function EditPremiumPage() {
           />
         </FormSectionWrapper>
 
-        <div className="flex flex-col sm:flex-row justify-end gap-3 p-5 bg-white rounded-[10px]">
+       <div className="flex justify-center sm:justify-end items-center gap-3 p-5 bg-white rounded-[10px]">
           <Button
             type="button"
             onClick={() => navigate(-1)}
-            className="bg-[#8B8B8B] text-white font-bold rounded-lg hover:bg-gray-500"
+            className="px-5 py-2 bg-[#8B8B8B] text-white font-bold rounded-lg hover:bg-gray-500"
           >
             Kembali
           </Button>
+
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="bg-[#AA494E] text-white font-bold rounded-lg hover:bg-[#B21E1E] disabled:opacity-60 disabled:cursor-not-allowed"
+            className="px-5 py-2 bg-[#AA494E] text-white font-bold rounded-lg hover:bg-[#B21E1E] disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {isSubmitting ? "Menyimpan..." : "Simpan"}
           </Button>

@@ -128,11 +128,11 @@ const NewsPage = () => {
           />
         </FormSectionWrapper>
 
-        <div className="flex flex-col sm:flex-row justify-end items-stretch sm:items-center p-5 bg-white rounded-[10px] gap-3">
+        <div className="flex justify-center sm:justify-end items-center gap-3 p-5 bg-white rounded-[10px]">
           <Button
             type="button"
             onClick={() => navigate(-1)}
-            className="w-full sm:w-auto bg-[#8B8B8B] text-[13px] font-bold rounded-lg hover:bg-gray-500 text-white"
+            className="px-5 py-2 bg-[#8B8B8B] text-white font-bold rounded-lg hover:bg-gray-500"
           >
             Kembali
           </Button>
@@ -140,12 +140,11 @@ const NewsPage = () => {
           <Button
             type="submit"
             disabled={loading}
-            className="w-full sm:w-auto bg-[#AA494E] text-[13px] font-bold rounded-lg hover:bg-[#B21E1E] text-white"
+            className="px-5 py-2 bg-[#AA494E] text-white font-bold rounded-lg hover:bg-[#B21E1E] disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {loading ? "Menyimpan..." : "Simpan"}
           </Button>
         </div>
-
       </form>
     </div>
   );

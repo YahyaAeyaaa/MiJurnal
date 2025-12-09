@@ -164,7 +164,7 @@ export default function UserPage() {
             />
 
             <div className="mt-8 flex flex-col">
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-gray-600 hidden md:block">
                 Menampilkan {filteredUsers.length} dari {totalItems} data
               </div>
 
