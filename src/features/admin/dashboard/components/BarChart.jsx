@@ -3,11 +3,22 @@ import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'rec
 
 const CustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
-    const currentData = payload[0];
+    const tahunLaluData = payload.find(p => p.dataKey === 'tahunLalu');
+    const tahunIniData = payload.find(p => p.dataKey === 'tahunIni');
+    
     return (
       <div className="bg-white px-3 py-2 rounded-lg shadow-md border border-gray-100">
-        <p className="text-xs font-medium text-gray-600 mb-1">Tahun {label}</p>
-        <p className="text-sm font-semibold text-gray-800">{currentData.value} Siswa</p>
+        <p className="text-xs font-medium text-gray-600 mb-2">Tahun {label}</p>
+        {tahunLaluData && (
+          <p className="text-xs text-gray-600 mb-1">
+            Tahun Lalu: <span className="font-semibold text-blue-500">{tahunLaluData.value || 0} Siswa</span>
+          </p>
+        )}
+        {tahunIniData && (
+          <p className="text-xs text-gray-600">
+            Tahun Ini: <span className="font-semibold text-emerald-500">{tahunIniData.value || 0} Siswa</span>
+          </p>
+        )}
       </div>
     );
   }

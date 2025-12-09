@@ -14,12 +14,14 @@ import { useTestimonials } from './hooks/useTestimonials';
 import { ChevronLeft , ChevronRight } from 'lucide-react';
 
 export default function DashboardPage() {
+  const [filterParams, setFilterParams] = React.useState({});
+
   // Dashboard data hook
   const {
     loading,
     chartData,
     dashboardCardsData,
-  } = useDashboard();
+  } = useDashboard(filterParams);
   
   // Testimonials with pagination
   const {
@@ -51,8 +53,8 @@ export default function DashboardPage() {
               Halo, Nama Admin, selamat datang kembali di panel admin MiJurnal.
             </p>
           </div>
-
-          <FilterPeriode />
+          {/* FilterPeriode component */}
+          <FilterPeriode onFilterChange={setFilterParams} />
         </div>
 
         {/* Stats Grid */}
