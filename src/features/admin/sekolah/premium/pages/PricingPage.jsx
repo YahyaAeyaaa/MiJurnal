@@ -14,7 +14,7 @@ export default function PricingPage() {
         Tak perlu repot urus pencatatan. Serahkan pada MiJurnal untuk mengelola jurnal guru, siswa, dan fitur jurnal lainnya yang segera tersedia.
       </p>
 
-      <div className="grid grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         
 
         {/* Loading */}
