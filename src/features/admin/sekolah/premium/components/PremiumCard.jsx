@@ -2,6 +2,7 @@ import { FaRegCircleCheck } from "react-icons/fa6";
 import { useNavigate } from "react-router-dom";
 
 export default function PremiumCard({
+  id,
   title,
   subtitle,
   price,
@@ -13,11 +14,10 @@ export default function PremiumCard({
 }) {
   const navigate = useNavigate();
 
-  // PremiumCard.jsx
-const handleClick = () => {
-  if (isFree) return;
-  navigate(`/sekolah/checkout-premium?id=${id}`); // kirim id paket
-};
+ const handleClick = () => {
+    if (isFree) return;
+    navigate(`/sekolah/checkout-premium/${id}`);
+  };
 
   return (
    <div

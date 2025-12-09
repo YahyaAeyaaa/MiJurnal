@@ -1,17 +1,13 @@
-// CheckoutPremium.jsx
 import { Icon } from "@iconify/react";
-import { useNavigate, useSearchParams, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import BreadCrumbs from "../../../../../components/common/BreadCrumbs";
 import usePremiumDetail from "../hooks/usePremiumDetail";
 
 export default function CheckoutPremium() {
   const navigate = useNavigate();
-  const [search] = useSearchParams();
   const { id } = useParams();
 
   const { data: packageDetail, loading, error } = usePremiumDetail(id);
-
-  console.log("Query ID:", id);
 
   const EWALLET_OPTIONS = [
     { name: "QRIS", logo: "/qris.png" },
@@ -28,10 +24,11 @@ export default function CheckoutPremium() {
     { name: "Bank Mandiri", short: "Mandiri", logo: "/icons/mandiri.png" },
   ];
 
-  if (!id) return <p>Memuat paket...</p>;
-  if (loading) return <p>Loading paket...</p>;
-  if (error) return <p className="text-red-500">Error: {error}</p>;
-  if (!packageDetail) return <p>Data paket tidak ditemukan</p>;
+  // Loading & Error States
+  if (!id) return <p className="p-10">Memuat paket...</p>;
+  if (loading) return <p className="p-10">Loading paket...</p>;
+  if (error) return <p className="text-red-500 p-10">Error: {error}</p>;
+  if (!packageDetail) return <p className="p-10">Data paket tidak ditemukan</p>;
 
   return (
     <div className="px-10 py-10 bg-[#FAFAFA] min-h-screen flex flex-col gap-6">
@@ -56,7 +53,9 @@ export default function CheckoutPremium() {
             <div className="flex gap-3">
               <img src="/logo.png" alt="logo" className="w-12 h-12 object-contain rounded-full" />
               <div>
-                <p className="font-bold text-[18px] text-[#CA2323] leading-none mt-0.5">{packageDetail.name}</p>
+                <p className="font-bold text-[18px] text-[#CA2323] leading-none mt-0.5">
+                  {packageDetail.name}
+                </p>
                 <p className="text-[13px] text-[#555] mt-1">Untuk pengguna setia MiJurnal</p>
 
                 <div className="mt-4 space-y-5 relative">
@@ -92,8 +91,11 @@ export default function CheckoutPremium() {
             <div>
               <p className="text-[12px] text-[#464646] mb-3 font-medium">E-Wallet</p>
               {EWALLET_OPTIONS.map((e, i) => (
-                <label key={i} className="flex items-center gap-3 px-4 py-2 border border-[#E0E0E0] rounded-xl mb-2 cursor-pointer hover:border-[#D3322A] transition">
-                  <input type="radio" name="ewallet" className="accent-[#CA2323]" />
+                <label
+                  key={i}
+                  className="flex items-center gap-3 px-4 py-2 border border-[#E0E0E0] rounded-xl mb-2 cursor-pointer hover:border-[#D3322A] transition"
+                >
+                  <input type="radio" name="payment" value={e.name} className="accent-[#CA2323]" />
                   <img src={e.logo} alt={e.name} className="w-6 h-6 object-contain" />
                   <span className="text-[14px]">{e.name}</span>
                 </label>
@@ -104,8 +106,11 @@ export default function CheckoutPremium() {
             <div>
               <p className="text-[12px] text-[#464646] mb-3 font-medium">Transfer Bank :</p>
               {BANK_OPTIONS.map((bank, i) => (
-                <label key={i} className="flex items-center gap-3 px-4 py-2 border border-[#E0E0E0] rounded-xl mb-2 cursor-pointer hover:border-[#D3322A] transition">
-                  <input type="radio" name="bank" className="accent-[#CA2323]" />
+                <label
+                  key={i}
+                  className="flex items-center gap-3 px-4 py-2 border border-[#E0E0E0] rounded-xl mb-2 cursor-pointer hover:border-[#D3322A] transition"
+                >
+                  <input type="radio" name="payment" value={bank.short} className="accent-[#CA2323]" />
                   <img src={bank.logo} alt={bank.name} className="w-7 h-7 object-contain" />
                   <span className="text-[14px]">{bank.name}</span>
                 </label>
@@ -116,16 +121,24 @@ export default function CheckoutPremium() {
           {/* Description / Benefits */}
           <div className="mt-8">
             <h3 className="font-bold text-[16px] text-[#000405] mb-2">Deskripsi</h3>
-            <div className="text-[14px] text-[#555]">{packageDetail.description}</div>
+            <div
+              className="text-[14px] text-[#555] prose prose-sm max-w-none"
+              dangerouslySetInnerHTML={{ __html: packageDetail.description }}
+            />
 
             <h3 className="font-bold text-[16px] text-[#000405] mt-4 mb-2">Manfaat</h3>
-            <div className="text-[14px] text-[#555]">{packageDetail.benefits}</div>
+            <div
+              className="text-[14px] text-[#555] prose prose-sm max-w-none"
+              dangerouslySetInnerHTML={{ __html: packageDetail.benefits }}
+            />
           </div>
         </div>
 
         {/* RIGHT — Summary Card */}
         <div className="w-full lg:w-[340px] bg-white rounded-2xl p-6 shadow-sm border border-[#E8E8E8] h-fit">
-          <h3 className="font-bold text-[18px] text-[#000405] pb-3 border-b border-[#E8E8E8]">Ringkasan</h3>
+          <h3 className="font-bold text-[18px] text-[#000405] pb-3 border-b border-[#E8E8E8]">
+            Ringkasan
+          </h3>
 
           <div className="mt-4">
             <p className="text-[12px] text-[#000405] font-medium">Item</p>
