@@ -51,18 +51,17 @@ const UbahProfile = () => {
   };
 
   const handleImageChange = (e) => {
-    const { name, value, error } = e.target;
-
-    if (error) {
-      setErrors((prev) => ({ ...prev, [name]: error }));
-    } else {
-      setErrors((prev) => ({ ...prev, [name]: "" }));
+    const file = e.target?.value;
+    
+    if (file instanceof File) {
+      setFormData((prev) => ({ ...prev, image: file }));
+    } else if (file === null) {
+      setFormData((prev) => ({ ...prev, image: "" }));
     }
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value, 
-    }));
+    
+    if (errors.image) {
+      setErrors((prev) => ({ ...prev, image: "" }));
+    }
   };
 
   const handleSubmit = async () => {
@@ -88,38 +87,20 @@ const UbahProfile = () => {
 
       if (formData.image instanceof File) {
         formDataToSend.append("photo", formData.image);
+      } else if (formData.image === "") {
+        formDataToSend.append("photo", "");
       }
 
       const updatedProfile = await updateProfile(formDataToSend);
 
       if (updatedProfile) {
-        const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
-        
-        const updatedUserData = {
-          ...storedUser,
-          profile: {
-            ...storedUser.profile,
-            name: formData.username,
-            email: formData.email,
-            address: formData.office_address,
-            phone: formData.phone_number,
-            ...(updatedProfile.photo && { photo: updatedProfile.photo }),
-          }
-        };
-        
-        localStorage.setItem("user", JSON.stringify(updatedUserData));
-        
         Toasts("success", 3000, "Berhasil", "Profil berhasil diperbarui");
-        
         await refresh();
-        
         setTimeout(() => {
           navigate("/admin/profile");
-          window.location.reload();
         }, 1000);
       }
     } catch (error) {
-      // Handle validation errors from API
       if (error.errors) {
         const backendErrors = {};
         Object.keys(error.errors).forEach((key) => {
@@ -181,7 +162,7 @@ const UbahProfile = () => {
             accept="image/*"
             onChange={handleImageChange}
             error={errors.image}
-            note={profile?.image ? "Kosongkan jika tidak ingin mengubah foto" : ""}
+            note={profile?.photo ? "Kosongkan jika tidak ingin mengubah foto" : ""}
             value={profile?.image}
           />
 
