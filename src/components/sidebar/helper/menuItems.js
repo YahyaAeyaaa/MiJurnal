@@ -29,7 +29,7 @@ export const NAV_ITEMS = [
     section: "Kelola Aplikasi",
     items: [
       {
-        label: "Pengguna",
+        label: "Data Pengguna",
         icon: "fa7-solid:users",
         to: "/admin/user",
         isParent: true,

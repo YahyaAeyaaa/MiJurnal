@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Calendar, ChevronDown } from 'lucide-react';
 
-export default function FilterPeriode() {
+export default function FilterPeriode({ onFilterChange }) {
   const [isOpen, setIsOpen] = useState(false);
   const [startDate, setStartDate] = useState('01 Desember 2025');
   const [endDate, setEndDate] = useState('31 Desember 2025');
+  const [startDateValue, setStartDateValue] = useState('2025-12-01');
+  const [endDateValue, setEndDateValue] = useState('2025-12-31');
 
   return (
     <div className="relative">
@@ -41,9 +43,11 @@ export default function FilterPeriode() {
               <input
                 type="date"
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2D9CDB]"
-                defaultValue="2025-12-01"
+                value={startDateValue}
                 onChange={(e) => {
-                  const date = new Date(e.target.value);
+                  const dateValue = e.target.value;
+                  setStartDateValue(dateValue);
+                  const date = new Date(dateValue);
                   setStartDate(date.toLocaleDateString('id-ID', { 
                     day: '2-digit', 
                     month: 'long', 
@@ -58,9 +62,11 @@ export default function FilterPeriode() {
               <input
                 type="date"
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2D9CDB]"
-                defaultValue="2025-12-31"
+                value={endDateValue}
                 onChange={(e) => {
-                  const date = new Date(e.target.value);
+                  const dateValue = e.target.value;
+                  setEndDateValue(dateValue);
+                  const date = new Date(dateValue);
                   setEndDate(date.toLocaleDateString('id-ID', { 
                     day: '2-digit', 
                     month: 'long', 
@@ -71,7 +77,15 @@ export default function FilterPeriode() {
             </div>
 
             <button
-              onClick={() => setIsOpen(false)}
+              onClick={() => {
+                setIsOpen(false);
+                if (onFilterChange) {
+                  onFilterChange({
+                    date_from: startDateValue,
+                    date_to: endDateValue
+                  });
+                }
+              }}
               className="w-full bg-[#2D9CDB] text-white py-2 rounded-lg text-sm font-semibold hover:bg-[#2589C8] transition-colors"
             >
               Terapkan Filter

@@ -1,14 +1,10 @@
 import { useState, useRef, useEffect } from "react";
 import { AlignJustify, ChevronDown, LogOut, Mail, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { 
-  getStoredUser, 
-  subscribeToSessionUser, 
-  logout as logoutUser 
-} from "../../features/auth/services/authService";
+import { logout as logoutUser } from "../../features/auth/services/authService";
+import { useProfile } from "../../features/admin/rebuild/profile/hooks/useProfile";
 import { FaUser } from "react-icons/fa6";
-
-const DEFAULT_AVATAR = "/images/catphoto.jpeg";
+import { User } from "lucide-react";
 
 export default function Navbar({ 
   toggleSidebar, 
@@ -20,8 +16,7 @@ export default function Navbar({
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const [sessionUser, setSessionUser] = useState(() => getStoredUser());
-  const [isLoadingProfile, setIsLoadingProfile] = useState(!getStoredUser());
+  const { profile, isLoading: isLoadingProfile } = useProfile();
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
 
@@ -37,19 +32,11 @@ export default function Navbar({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  useEffect(() => {
-    const unsubscribe = subscribeToSessionUser((user) => {
-      setSessionUser(user);
-      setIsLoadingProfile(false);
-    });
-    return unsubscribe;
-  }, []);
-
-  const profile = sessionUser?.profile || {};
-  const displayName = profile.name || sessionUser?.name || "Nama saya Mijurnal";
-  const displayEmail = sessionUser?.email || profile.email || "user@email.com";
-  const displayRole = sessionUser?.role || profile.role || "Adminnya Mijurnal";
-  const avatar = profile.photo || sessionUser?.photo || profile?.image || sessionUser?.image || DEFAULT_AVATAR;
+  // Get profile data from API endpoint
+  const displayName = profile?.name || "Nama saya Mijurnal";
+  const displayEmail = profile?.email || "user@email.com";
+  const displayRole = profile?.role || "Adminnya Mijurnal";
+  const avatar = profile?.image || "/images/catphoto.jpeg";
 
   const handleLogout = async () => {
     if (isLoggingOut) return;
@@ -90,16 +77,17 @@ export default function Navbar({
           disabled={isLoadingProfile}
         >
           {isLoadingProfile ? (
-            <div className="w-10 h-10 md:w-12.5 md:h-12.5 rounded-full bg-gray-200 animate-pulse" />
-          ) : (
+            <div className="w-12 h-12 rounded-full bg-gray-200 animate-pulse" />
+          ) : avatar ? (
             <img
               src={avatar}
               alt="User"
-              className="w-10 h-10 md:w-12.5 md:h-12.5 rounded-full border-none object-cover"
-              onError={(e) => {
-                e.target.src = DEFAULT_AVATAR;
-              }}
+              className="w-12 h-12 rounded-full object-cover"
             />
+          ) : (
+            <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
+              <User className="w-6 h-6 text-gray-400" />
+            </div>
           )}
 
           <div className="hidden sm:flex flex-col items-start leading-tight">
@@ -125,15 +113,16 @@ export default function Navbar({
             <div className="flex items-center gap-3 mb-4">
               {isLoadingProfile ? (
                 <div className="w-12 h-12 rounded-full bg-gray-200 animate-pulse" />
-              ) : (
+              ) : avatar ? (
                 <img
                   src={avatar}
                   alt="User"
                   className="w-12 h-12 rounded-full object-cover"
-                  onError={(e) => {
-                    e.target.src = DEFAULT_AVATAR;
-                  }}
                 />
+              ) : (
+                <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
+                  <User className="w-6 h-6 text-gray-400" />
+                </div>
               )}
               <div>
                 <p className="font-semibold text-sm text-[#434343]">

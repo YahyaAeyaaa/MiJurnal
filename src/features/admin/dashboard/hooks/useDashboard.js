@@ -8,15 +8,15 @@ import { LayoutGrid, UserRound, MessageSquareText, UsersRound } from "lucide-rea
  * Custom hook for managing dashboard data
  * @returns {Object} Dashboard data, loading state, and helper functions
  */
-export const useDashboard = () => {
+export const useDashboard = (filterParams = {}) => {
   const [loading, setLoading] = useState(true);
   const [dashboardData, setDashboardData] = useState(null);
   const [transformedData, setTransformedData] = useState(null);
 
-  const fetchDashboardData = useCallback(async () => {
+  const fetchDashboardData = useCallback(async (params = {}) => {
     try {
       setLoading(true);
-      const response = await getDashboardData();
+      const response = await getDashboardData(params);
 
       if (response?.data) {
         setDashboardData(response.data);
@@ -33,8 +33,8 @@ export const useDashboard = () => {
   }, []);
 
   useEffect(() => {
-    fetchDashboardData();
-  }, [fetchDashboardData]);
+    fetchDashboardData(filterParams);
+  }, [fetchDashboardData, filterParams.date_from, filterParams.date_to]);
 
   /**
    * Prepare dashboard cards data from countData
@@ -87,7 +87,7 @@ export const useDashboard = () => {
     userData: transformedData?.userData || [],
     appData: transformedData?.appData || [],
     teacherData: transformedData?.teacherData || [],
-    popularAppsData: [], // This data is not in the API response yet
+    popularAppsData: transformedData?.popularAppsData || [],
   };
 
   return {

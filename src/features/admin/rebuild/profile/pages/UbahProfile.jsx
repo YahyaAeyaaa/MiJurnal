@@ -12,13 +12,14 @@ import { Toasts } from "../../../../../utils/Toast";
 import LoadingSpinner from "../../../../../components/LoadingSpinner";
 import { profileSchema } from "../schemas/profileSchema";
 import { validateForm } from "../helper/validation";
+import { User } from "lucide-react";
 
 const UbahProfile = () => {
   const navigate = useNavigate();
   const { profile, isLoading: isLoadingProfile, error: profileError, refresh } = useProfile();
 
   const [formData, setFormData] = useState({
-    image: null,
+    image: undefined, // undefined = no change, null = delete, File = new image
     email: "",
     phone_number: "",
     office_address: "",
@@ -32,7 +33,7 @@ const UbahProfile = () => {
   useEffect(() => {
     if (profile) {
       setFormData({
-        image: null, // Keep as null, user needs to select new image if they want to update
+        image: undefined, // undefined means no change to photo
         email: profile.email || "",
         phone_number: profile.phone || "",
         office_address: profile.address || "",
@@ -51,20 +52,18 @@ const UbahProfile = () => {
   };
 
   const handleImageChange = (e) => {
-    // FileInput component passes event object with target.value containing the File object
-    const file = e.target?.value;
-    
-    if (file instanceof File) {
-      setFormData((prev) => ({ ...prev, image: file }));
-    } else if (file === null || file === undefined) {
-      // User cleared the file
-      setFormData((prev) => ({ ...prev, image: null }));
+    const { name, value, error } = e.target;
+
+    if (error) {
+      setErrors((prev) => ({ ...prev, [name]: error }));
+    } else {
+      setErrors((prev) => ({ ...prev, [name]: "" }));
     }
-    
-    // Clear error when user selects new image
-    if (errors.image) {
-      setErrors((prev) => ({ ...prev, image: "" }));
-    }
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value, 
+    }));
   };
 
   const handleSubmit = async () => {
@@ -87,22 +86,38 @@ const UbahProfile = () => {
       formDataToSend.append("email", formData.email);
       formDataToSend.append("phone_number", formData.phone_number);
       formDataToSend.append("address", formData.office_address);
-
-      // Always append photo if user selected a new image
       if (formData.image instanceof File) {
         formDataToSend.append("photo", formData.image);
+      } else if (formData.image === null) {
+        formDataToSend.append("photo", ""); 
       }
 
       const updatedProfile = await updateProfile(formDataToSend);
 
       if (updatedProfile) {
+        const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+        
+        const updatedUserData = {
+          ...storedUser,
+          profile: {
+            ...storedUser.profile,
+            name: formData.username,
+            email: formData.email,
+            address: formData.office_address,
+            phone: formData.phone_number,
+            photo: updatedProfile.photo || null, // Always update photo, even if null
+          }
+        };
+        
+        localStorage.setItem("user", JSON.stringify(updatedUserData));
+        
         Toasts("success", 3000, "Berhasil", "Profil berhasil diperbarui");
-        // Refresh profile data to get updated photo URL
-        // This will also trigger refresh in Navbar via event system
+        
         await refresh();
-        // Navigate back to profile page after successful update
+        
         setTimeout(() => {
           navigate("/admin/profile");
+          window.location.reload();
         }, 1000);
       }
     } catch (error) {
@@ -160,9 +175,7 @@ const UbahProfile = () => {
     <div className="flex flex-col">
       <BreadCrumbs />
 
-      <div
-        className="bg-white p-6 mt-6 rounded-xl shadow-sm flex flex-col gap-8"
-      >
+      <div className="bg-white p-6 mt-6 rounded-xl shadow-sm flex flex-col gap-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <FileInput
             label="Masukkan Foto Profil"
@@ -170,8 +183,13 @@ const UbahProfile = () => {
             accept="image/*"
             onChange={handleImageChange}
             error={errors.image}
-            note={profile?.image ? "Kosongkan jika tidak ingin mengubah foto" : ""}
-            value={profile?.image}
+            note={profile?.photo ? "Kosongkan jika tidak ingin mengubah foto" : ""}
+            value={profile?.photo}
+            fallback={
+              <div className="w-full h-48 bg-gray-100 rounded-lg flex items-center justify-center">
+                <User className="w-16 h-16 text-gray-400" />
+              </div>
+            }
           />
 
           <InputField
@@ -220,14 +238,14 @@ const UbahProfile = () => {
       </div>
       
       <div className={`${CARD_STYLES.ACTION}`}>
-          <ActionButtons
-            onCancel={() => navigate(-1)}
-            cancelText="Batal"
-            saveText="Ubah"
-            onSave={handleSubmit}
-            loading={isSubmitting}
-          />
-        </div>
+        <ActionButtons
+          onCancel={() => navigate(-1)}
+          cancelText="Batal"
+          saveText="Ubah"
+          onSave={handleSubmit}
+          loading={isSubmitting}
+        />
+      </div>
     </div>
   );
 };

@@ -7,7 +7,13 @@ import {
 
 export function useTeamForm() {
 
-  const EMPTY_ROW = { position: "", file: null, preview: null, isExisting: false };
+  const EMPTY_ROW = { 
+    id: null, 
+    position: "", 
+    file: null, 
+    preview: null, 
+    isExisting: false 
+  };
 
   const [form, setForm] = useState({
     description: "",
@@ -25,6 +31,7 @@ export function useTeamForm() {
 
     if (data.items && data.items.length > 0) {
       teams = data.items.map((t) => ({
+        id: t.id || null, 
         position: t.position || "",
         file: null,
         preview: t.photo,
@@ -115,7 +122,6 @@ export function useTeamForm() {
       return { ...prev, teams: copy };
     });
 
-    // Clear error
     setErrors((prev) => {
       const newErrors = { ...prev };
       delete newErrors[`teams.${idx}.photo`];
@@ -157,7 +163,12 @@ export function useTeamForm() {
     fd.append("description", form.description);
 
     form.teams.forEach((t, i) => {
+      if (t.id) {
+        fd.append(`items[${i}][id]`, t.id);
+      }
+      
       fd.append(`items[${i}][position]`, t.position);
+      
       if (t.file) {
         fd.append(`items[${i}][photo]`, t.file);
       } else if (t.preview && t.isExisting) {
