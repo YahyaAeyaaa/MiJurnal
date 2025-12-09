@@ -51,20 +51,18 @@ const UbahProfile = () => {
   };
 
   const handleImageChange = (e) => {
-    // FileInput component passes event object with target.value containing the File object
-    const file = e.target?.value;
-    
-    if (file instanceof File) {
-      setFormData((prev) => ({ ...prev, image: file }));
-    } else if (file === null || file === undefined) {
-      // User cleared the file
-      setFormData((prev) => ({ ...prev, image: null }));
+    const { name, value, error } = e.target;
+
+    if (error) {
+      setErrors((prev) => ({ ...prev, [name]: error }));
+    } else {
+      setErrors((prev) => ({ ...prev, [name]: "" }));
     }
-    
-    // Clear error when user selects new image
-    if (errors.image) {
-      setErrors((prev) => ({ ...prev, image: "" }));
-    }
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value, 
+    }));
   };
 
   const handleSubmit = async () => {
@@ -88,7 +86,6 @@ const UbahProfile = () => {
       formDataToSend.append("phone_number", formData.phone_number);
       formDataToSend.append("address", formData.office_address);
 
-      // Always append photo if user selected a new image
       if (formData.image instanceof File) {
         formDataToSend.append("photo", formData.image);
       }
@@ -96,13 +93,29 @@ const UbahProfile = () => {
       const updatedProfile = await updateProfile(formDataToSend);
 
       if (updatedProfile) {
+        const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+        
+        const updatedUserData = {
+          ...storedUser,
+          profile: {
+            ...storedUser.profile,
+            name: formData.username,
+            email: formData.email,
+            address: formData.office_address,
+            phone: formData.phone_number,
+            ...(updatedProfile.photo && { photo: updatedProfile.photo }),
+          }
+        };
+        
+        localStorage.setItem("user", JSON.stringify(updatedUserData));
+        
         Toasts("success", 3000, "Berhasil", "Profil berhasil diperbarui");
-        // Refresh profile data to get updated photo URL
-        // This will also trigger refresh in Navbar via event system
+        
         await refresh();
-        // Navigate back to profile page after successful update
+        
         setTimeout(() => {
           navigate("/admin/profile");
+          window.location.reload();
         }, 1000);
       }
     } catch (error) {
@@ -160,9 +173,7 @@ const UbahProfile = () => {
     <div className="flex flex-col">
       <BreadCrumbs />
 
-      <div
-        className="bg-white p-6 mt-6 rounded-xl shadow-sm flex flex-col gap-8"
-      >
+      <div className="bg-white p-6 mt-6 rounded-xl shadow-sm flex flex-col gap-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <FileInput
             label="Masukkan Foto Profil"
@@ -220,14 +231,14 @@ const UbahProfile = () => {
       </div>
       
       <div className={`${CARD_STYLES.ACTION}`}>
-          <ActionButtons
-            onCancel={() => navigate(-1)}
-            cancelText="Batal"
-            saveText="Ubah"
-            onSave={handleSubmit}
-            loading={isSubmitting}
-          />
-        </div>
+        <ActionButtons
+          onCancel={() => navigate(-1)}
+          cancelText="Batal"
+          saveText="Ubah"
+          onSave={handleSubmit}
+          loading={isSubmitting}
+        />
+      </div>
     </div>
   );
 };

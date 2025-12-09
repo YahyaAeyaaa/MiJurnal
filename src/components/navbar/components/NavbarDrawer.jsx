@@ -135,7 +135,7 @@ const NavbarDrawer = ({ applications = [], isLoading = false }) => {
               )}
             </div>
           ))}
-          <Button className="mt-4 border border-red-500 text-red-500 rounded-lg hover:bg-red-500 hover:text-white">
+          <Button to="/login" className="mt-4 border border-red-500 text-red-500 rounded-lg hover:bg-red-500 hover:text-white">
             Masuk
           </Button>
         </div>
