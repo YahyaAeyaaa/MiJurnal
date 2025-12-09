@@ -53,7 +53,8 @@ const AddFeatureModal = ({ isOpen, onClose, onSave, isSubmitting = false }) => {
     };
 
     const handleFileChange = (e) => {
-        const { name, files, error } = e.target;
+        const { name, files, value, error } = e.target;
+        const file = files?.[0] || value || null;
 
         if (error) {
             setErrors(prev => ({
@@ -65,7 +66,7 @@ const AddFeatureModal = ({ isOpen, onClose, onSave, isSubmitting = false }) => {
 
         setFormData(prev => ({
             ...prev,
-            [name]: files ? files[0] : null
+            [name]: file
         }));
 
         if (errors[name]) {
