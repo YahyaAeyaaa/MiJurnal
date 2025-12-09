@@ -1,134 +1,56 @@
-import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import FaqTable from "../components/FaqTable";
 import AddFaqModal from "../components/AddFaqModal";
 import EditFaqModal from "../components/EditFaqModal";
 import useFaqs from "../hooks/useFaqs";
+import { useFaqSectionForm } from "../hooks/useFaqSectionForm";
 import BreadCrumbs from "../../../../components/common/BreadCrumbs";
 import InputField from "../../../../components/common/InputField";
-import { IoAddCircleOutline } from "react-icons/io5";
 import FormSectionWrapper from "../../../../components/FormSectionWrapper";
 import TextareaField from "../../../../components/common/TextareaField";
-import { useNavigate } from "react-router-dom";
 import Button from "../../../../components/common/Button";
+import LoadingSpinner from "../../../../components/LoadingSpinner";
 import DeleteConfirmModal from "../../../../components/DeleteConfirmModal";
-import { Toasts } from "../../../../utils/Toast";
-import { useDeleteModal } from "../../../../store/useDeleteModal";
 
 export default function FaqSectionPage() {
   const navigate = useNavigate();
+
   const {
-    faqData,
+    faqs,
+    recordMap,
     sectionData,
-    isLoadingFaq,
-    faqError,
-    isSavingCta,
-    isSubmittingFaq,
-    isDeletingFaq,
-    isUpdatingFaq,
-    addFaq,
-    updateFaqById,
-    deleteFaqById,
-    saveAllData,
+    isLoading,
+    isModalOpen,
+    setIsModalOpen,
+    isEditModalOpen,
+    setIsEditModalOpen,
+    selectedFaq,
+    handleAddFaq,
+    handleConfirmAdd,
+    handleEdit,
+    handleConfirmEdit,
+    handleDelete,
+    refetchFaqs,
+    editErrors,
+    addErrors,
+    clearAddError,
+    clearEditError
   } = useFaqs();
 
-  const [openAdd, setOpenAdd] = useState(false);
-  const [openEdit, setOpenEdit] = useState(false);
-  const [selectedFaq, setSelectedFaq] = useState(null);
-  const [formData, setFormData] = useState({
-    judul_section: "",
-    judul_box: "",
-    deskripsi: "",
-  });
-  const [isFormInitialized, setIsFormInitialized] = useState(false);
+  const { formData, setFormData, errors, loading, submit } = useFaqSectionForm(
+    sectionData,
+    faqs,
+    recordMap
+  );
 
-  useEffect(() => {
-    if (sectionData && !isFormInitialized) {
-      const hasData = sectionData.title || sectionData.cta_title || sectionData.cta_description;
-      if (hasData) {
-        setFormData({
-          judul_section: sectionData.title || "",
-          judul_box: sectionData.cta_title || "",
-          deskripsi: sectionData.cta_description || "",
-        });
-        setIsFormInitialized(true);
-      }
-    }
-  }, [sectionData, isFormInitialized]);
-
-  const { openDeleteModal } = useDeleteModal();
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const handleAddFaq = (newFaq) => {
-    const success = addFaq(newFaq);
-
-    if (success) {
-      setOpenAdd(false);
-    }
-  };
-
-  const handleEditFaq = (faq) => {
-    setSelectedFaq(faq);
-    setOpenEdit(true);
-  };
-
-  const confirmDeleteFaq = async (faq) => {
-    if (!faq?.id) {
-      Toasts("error", 3000, "Gagal", "FAQ tidak memiliki ID yang valid.");
-      return false;
-    }
-
-    const success = await deleteFaqById(faq.id);
-    return success;
-  };
-
-  const handleDeleteClick = (faq) => {
-    if (!faq?.id) {
-      Toasts("error", 3000, "Gagal", "FAQ tidak memiliki ID yang valid.");
-      return;
-    }
-
-    openDeleteModal(faq.id, () => confirmDeleteFaq(faq));
-  };
-
-  const handleUpdateFaq = async (updatedFaq) => {
-    if (!updatedFaq?.id) return false;
-    const success = await updateFaqById(updatedFaq.id, {
-      title: updatedFaq.title,
-      question: updatedFaq.question,
-      answer: updatedFaq.answer,
-      cta_title: updatedFaq.cta_title,
-      cta_description: updatedFaq.cta_description,
-    });
-    
-    // Update formData jika title atau CTA berubah
-    if (success && updatedFaq.title) {
-      setFormData((prev) => ({
-        ...prev,
-        judul_section: updatedFaq.title || prev.judul_section,
-        judul_box: updatedFaq.cta_title || prev.judul_box,
-        deskripsi: updatedFaq.cta_description || prev.deskripsi,
-      }));
-    }
-    
-    return success;
-  };
+  if (isLoading) {
+    return <LoadingSpinner />;
+  }
 
   const handleSaveAll = async () => {
-    const success = await saveAllData({
-      title: formData.judul_section,
-      cta_title: formData.judul_box,
-      cta_description: formData.deskripsi,
-    });
-
+    const success = await submit(faqs, recordMap);
     if (success) {
-      setIsFormInitialized(true);
+      await refetchFaqs();
     }
   };
 
@@ -136,41 +58,32 @@ export default function FaqSectionPage() {
     <div className="flex flex-col gap-6 max-w-7xl">
       <BreadCrumbs manual={[{ label: "FAQ Section" }]} />
 
-      <div className="bg-white p-7.5 rounded-[10px]">
+      <FormSectionWrapper
+        title="Judul FAQ Section"
+        description="Judul akan tampil sebagai heading utama section FAQ"
+      >
         <InputField
           label="Masukkan Judul FAQ Section"
-          name="judul_section"
+          name="title"
           placeholder="Masukkan judul FAQ section"
-          value={formData.judul_section}
-          onChange={handleChange}
+          value={formData.title}
+          onChange={(e) =>
+            setFormData((prev) => ({ ...prev, title: e.target.value }))
+          }
+          error={errors.title}
           required
         />
+      </FormSectionWrapper>
 
-        <div className="flex items-center justify-end mt-8 mb-4">
-          <button
-            onClick={() => setOpenAdd(true)}
-            type="button"
-            className="flex items-center gap-1 inter text-xs md:text-[15px] font-medium group"
-          >
-            <IoAddCircleOutline className="h-3 w-3 md:w-5 md:h-5 text-primary-red" />
-            <span className="relative bg-gradient-to-b from-primary-orange to-primary-red bg-clip-text text-transparent after:content-[''] after:absolute after:left-0 after:-bottom-[2px] after:w-0 after:h-[1px] after:bg-gradient-to-r after:from-[#E45E14] after:to-[#CA2323] group-hover:after:w-full after:transition-all after:duration-300">
-              Tambah FAQ Baru (Maks 5)
-            </span>
-          </button>
-        </div>
-
-        <FaqTable
-          data={faqData}
-          onEdit={handleEditFaq}
-          onDelete={handleDeleteClick} 
-        />
-        {isLoadingFaq && (
-          <p className="mt-4 text-sm text-gray-500 italic">Memuat data FAQ...</p>
-        )}
-        {faqError && !isLoadingFaq && (
-          <p className="mt-4 text-sm text-red-500">{faqError}</p>
-        )}
-      </div>
+      <FormSectionWrapper
+        title="List FAQ"
+        description="Maksimal 5 FAQ"
+        showButton
+        onButtonClick={handleAddFaq}
+        buttonText="Tambah FAQ"
+      >
+        <FaqTable data={faqs} onEdit={handleEdit} onDelete={handleDelete} />
+      </FormSectionWrapper>
 
       <FormSectionWrapper
         title="Call-to-Action (CTA) Box"
@@ -178,60 +91,68 @@ export default function FaqSectionPage() {
       >
         <InputField
           label="Masukkan Judul box FAQ"
-          name="judul_box"
+          name="cta_title"
           placeholder="Misalnya: Apakah Anda memiliki pertanyaan lebih lanjut?"
-          value={formData.judul_box}
-          onChange={handleChange}
-          required
+          value={formData.cta_title}
+          onChange={(e) =>
+            setFormData((prev) => ({ ...prev, cta_title: e.target.value }))
+          }
           note="Headline akan tampil di bagian atas box FAQ"
+          error={errors.cta_title}
         />
 
         <TextareaField
           label="Masukkan Deskripsi"
-          name="deskripsi"
+          name="cta_description"
           placeholder="Masukkan subheadline sebagai pendukung headline yang Anda buat"
-          value={formData.deskripsi}
-          onChange={handleChange}
+          value={formData.cta_description}
+          onChange={(e) =>
+            setFormData((prev) => ({ ...prev, cta_description: e.target.value }))
+          }
           inputStyle="!mb-0"
-          required
-          note="Subheadline akan tampil di bagian bawah headline dalam slider"
+          note="Subheadline akan tampil di bagian bawah headline"
+          error={errors.cta_description}
         />
       </FormSectionWrapper>
 
-      <div className="flex flex-col sm:flex-row justify-end items-start sm:items-center p-5 bg-white rounded-[10px] gap-3">
-        <div className="flex gap-3 self-end sm:self-auto">
+      <div className="flex justify-between items-center bg-white p-5 rounded-lg">
+        <p className="text-[13px] text-[#8B8B8B]">
+          FAQ ditambahkan: {faqs.length} / 5
+        </p>
+
+        <div className="flex gap-3">
           <Button
             onClick={() => navigate(-1)}
-            className="bg-[#8B8B8B] text-[13px] font-bold rounded-lg hover:bg-gray-500 text-white"
+            className="bg-gray-500 rounded-[8px] text-white"
           >
             Kembali
           </Button>
+
           <Button
             onClick={handleSaveAll}
-            loading={isSavingCta || isSubmittingFaq}
-            loadingText="Menyimpan..."
-            disabled={isSavingCta || isSubmittingFaq}
-            className="bg-[#AA494E] text-[13px] font-bold rounded-lg hover:bg-[#B21E1E] text-white"
+            disabled={loading || faqs.length === 0}
+            className="bg-[#AA494E] text-white rounded-[8px] disabled:opacity-50"
           >
-            Simpan
+            {loading ? "Menyimpan..." : "Simpan"}
           </Button>
         </div>
       </div>
 
       <AddFaqModal
-        isOpen={openAdd}
-        onClose={() => setOpenAdd(false)}
-        onSave={handleAddFaq}
-        isLoading={isSubmittingFaq}
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSave={handleConfirmAdd}
+        errors={addErrors}
+        onClearError={clearAddError}
       />
 
       <EditFaqModal
-        isOpen={openEdit}
-        onClose={() => setOpenEdit(false)}
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
         faq={selectedFaq}
-        sectionData={sectionData}
-        onUpdate={handleUpdateFaq}
-        isSubmitting={isUpdatingFaq}
+        onUpdate={handleConfirmEdit}
+        errors={editErrors}
+        onClearError={clearEditError}
       />
 
       <DeleteConfirmModal />

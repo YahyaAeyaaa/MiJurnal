@@ -2,9 +2,8 @@ import { useState, useEffect } from "react";
 import InputField from "../../../../components/common/InputField";
 import ModalWrapper from "../../../../components/ModalWrapper";
 import TextareaField from "../../../../components/common/TextareaField";
-import { Toasts } from "../../../../utils/Toast";
 
-export default function AddFaqModal({ isOpen, onClose, onSave }) {
+export default function AddFaqModal({ isOpen, onClose, onSave, errors = {}, onClearError }) {
   const [formData, setFormData] = useState({
     question: "",
     answer: "",
@@ -23,19 +22,14 @@ export default function AddFaqModal({ isOpen, onClose, onSave }) {
       ...prev,
       [name]: files ? files[0] : value,
     }));
+
+    if (errors[name] && onClearError) {
+      onClearError(name);
+    }
   };
 
   const handleSave = () => {
-    const { question, answer } = formData;
-
-    if (!question.trim() || !answer.trim()) {
-      Toasts("error", 3000, "Gagal", "Pertanyaan dan jawaban wajib diisi.");
-      return;
-    }
-
     onSave(formData);
-    setFormData({ question: "", answer: "" });
-    onClose();
   };
 
   return (
@@ -58,6 +52,7 @@ export default function AddFaqModal({ isOpen, onClose, onSave }) {
           onChange={handleChange}
           placeholder="Masukkan pertanyaan..."
           required
+          error={errors.question}
         />
         <TextareaField
           name="answer"
@@ -66,6 +61,7 @@ export default function AddFaqModal({ isOpen, onClose, onSave }) {
           onChange={handleChange}
           placeholder="Masukkan jawaban..."
           required
+          error={errors.answer}
         />
       </div>
     </ModalWrapper>

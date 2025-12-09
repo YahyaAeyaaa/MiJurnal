@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import ModalWrapper from "../../../../components/ModalWrapper";
 import TextareaField from "../../../../components/common/TextareaField";
 import InputField from "../../../../components/common/InputField";
-import { Toasts } from "../../../../utils/Toast";
 
 export default function EditFaqModal({
   isOpen,
@@ -11,23 +10,19 @@ export default function EditFaqModal({
   sectionData,
   onUpdate,
   isSubmitting = false,
+  errors = {},
+  onClearError,
 }) {
   const [formData, setFormData] = useState({
-    title: "",
     question: "",
     answer: "",
-    cta_title: "",
-    cta_description: "",
   });
 
   useEffect(() => {
     if (faq || sectionData) {
       setFormData({
-        title: faq?.title || sectionData?.title || "",
         question: faq?.question || "",
         answer: faq?.answer || "",
-        cta_title: faq?.cta_title || sectionData?.cta_title || "",
-        cta_description: faq?.cta_description || sectionData?.cta_description || "",
       });
     }
   }, [faq, sectionData]);
@@ -38,28 +33,21 @@ export default function EditFaqModal({
       ...prev,
       [name]: files ? files[0] : value,
     }));
+
+    if (errors[name] && onClearError) {
+      onClearError(name);
+    }
   };
 
   const handleUpdate = async () => {
     if (isSubmitting) return;
-    const { title, question, answer, cta_title, cta_description } = formData;
+    const {  question, answer, } = formData;
 
-    if (!question.trim() || !answer.trim()) {
-      Toasts("error", 3000, "Gagal", "Pertanyaan dan jawaban wajib diisi.");
-      return;
-    }
-
-    const isSuccess = await onUpdate?.({
+    await onUpdate?.({
       ...faq,
-      title,
       question,
       answer,
-      cta_title,
-      cta_description,
     });
-    if (isSuccess) {
-      onClose();
-    }
   };
 
   return (
@@ -76,19 +64,13 @@ export default function EditFaqModal({
     >
       <div className="space-y-4">
         <InputField
-          name="title"
-          label="Judul FAQ Section"
-          value={formData.title}
-          onChange={handleChange}
-          placeholder="Masukkan judul FAQ section"
-        />
-        <InputField
           name="question"
           label="Pertanyaan"
           value={formData.question}
           onChange={handleChange}
           placeholder="Masukkan pertanyaan..."
           required
+          error={errors.question}
         />
         <TextareaField
           name="answer"
@@ -97,20 +79,7 @@ export default function EditFaqModal({
           onChange={handleChange}
           placeholder="Masukkan jawaban..."
           required
-        />
-        <InputField
-          name="cta_title"
-          label="Judul Box FAQ (CTA)"
-          value={formData.cta_title}
-          onChange={handleChange}
-          placeholder="Misalnya: Apakah Anda memiliki pertanyaan lebih lanjut?"
-        />
-        <TextareaField
-          name="cta_description"
-          label="Deskripsi CTA"
-          value={formData.cta_description}
-          onChange={handleChange}
-          placeholder="Masukkan subheadline sebagai pendukung headline yang Anda buat"
+          error={errors.answer}
         />
       </div>
     </ModalWrapper>
