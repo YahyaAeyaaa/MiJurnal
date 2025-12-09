@@ -3,6 +3,19 @@ import { z } from "zod";
 export const profileSchema = z.object({
   username: z
     .string()
+    .min(1, "Nama pengguna harus diisi")
+    .trim(),
+  email: z
+    .string()
+    .trim()
+    .email("Format email tidak valid")
+    .min(1, "Alamat email wajib diisi"),
+  phone_number: z
+    .string()
+    .trim()
+    .min(12, "Nomor telepon minimal 12 digit")
+    .max(15, "Nomor telepon maksimal 15 digit")
+    .regex(/^[0-9]+$/, "Nomor telepon hanya boleh berisi angka")
     .min(1, "Nama pengguna wajib diisi")
     .trim(),
   email: z.string().superRefine((val, ctx) => {
