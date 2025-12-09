@@ -12,6 +12,7 @@ import LoadingSpinner from '../../../components/LoadingSpinner';
 import { useDashboard } from './hooks/useDashboard';
 import { useTestimonials } from './hooks/useTestimonials';
 import { ChevronLeft , ChevronRight } from 'lucide-react';
+import { useProfile } from '../rebuild/profile/hooks/useProfile';
 
 export default function DashboardPage() {
   const [filterParams, setFilterParams] = React.useState({});
@@ -32,6 +33,11 @@ export default function DashboardPage() {
     goToPrevPage,
   } = useTestimonials(1, 2); // 2 items per page for dashboard display
 
+  // User profile for greeting
+  const { profile, isLoading: isLoadingProfile } = useProfile();
+
+  const displayName = profile?.name || 'Admin';
+
   if (loading) {
     return (
       <div className='min-h-screen'>
@@ -46,11 +52,13 @@ export default function DashboardPage() {
     <div className='min-h-screen'>
       <div className='max-w-7xl mx-auto'>
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
+        <div className="flex md:items-center md:justify-between mb-6 flex-col md:flex-row gap-4">
           <div>
             <h1 className="text-[25px] font-bold text-gray-800">Dashboard</h1>
-            <p className="text-gray-600">
-              Halo, Nama Admin, selamat datang kembali di panel admin MiJurnal.
+            <p className="text-gray-600 hidden md:block">
+              {isLoadingProfile
+                ? 'Halo, memuat profil...'
+                : `Halo, ${displayName}, selamat datang kembali di panel admin MiJurnal.`}
             </p>
           </div>
           {/* FilterPeriode component */}
