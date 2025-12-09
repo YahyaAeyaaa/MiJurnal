@@ -87,10 +87,9 @@ export default function UserPage() {
             </button>
           </div>
 
-          {/* DOWNLOAD BUTTONS */}
-          <div className="flex justify-end w-full lg:w-auto">
-    <ExportButtons />
-  </div>
+          <div className="ml-auto">
+  <ExportButtons />
+</div>
         </div>
 
         {loading ? (
@@ -120,13 +119,24 @@ export default function UserPage() {
                   ),
                 },
 
-            {
-              label: (
-                <div className="flex items-center gap-2 cursor-pointer">
-                  Tanggal Bergabung
-                </div>
-              ),
-            },
+                {
+                  label: (
+                    <div
+                      className="flex items-center gap-2 cursor-pointer"
+                      onClick={() => handleSort("tanggal")}
+                    >
+                      Tanggal Bergabung
+                      <Icon
+                        icon={
+                          sortConfig.key === "tanggal" && sortConfig.direction === "desc"
+                            ? "mingcute:arrow-up-line"
+                            : "mingcute:arrow-down-line"
+                        }
+                        className="text-white"
+                      />
+                    </div>
+                  ),
+                },
 
                 { label: "Role" },
                 { label: "Status", className: "text-center" },
@@ -156,11 +166,11 @@ export default function UserPage() {
             />
 
             <div className="mt-8 flex flex-col">
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-gray-600 hidden md:block">
                 Menampilkan {filteredUsers.length} dari {totalItems} data
               </div>
 
-              <div className="flex justify-end">
+              <div className="flex justify-center md:justify-end w-full">
                 <Pagination
                   currentPage={currentPage}
                   totalPages={lastPage}

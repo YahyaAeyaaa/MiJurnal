@@ -84,52 +84,15 @@ export default function DetailUserPage() {
         </div>
 
         <div className="lg:col-span-2 flex flex-col gap-6">
-          {/* Data Diri */}
-          <div className="bg-white shadow-md rounded-xl p-6">
-            <div className="flex items-center gap-4 mb-4">
-              <Icon
-                icon="material-symbols:info-outline"
-                className="text-[#CA2323] text-xl"
-              />
-              <h3 className="font-semibold text-lg">Data Diri Pengguna</h3>
-            </div>
+          <UserInfoCard user={user} mappedRole={mappedRole} />
 
-            <div className="w-full h-[1px] bg-gray-200 mb-6"></div>
+          <UserStatsCard
+            user={user}
+            isTeacher={isTeacher}
+            isStudent={isStudent}
+            isSchool={isSchool}
+          />
 
-            <div className="grid md:grid-cols-2 gap-4 text-sm">
-              <DetailRow label="Nama Pengguna" value={user.nama} />
-              <DetailRow
-                label="Nomor Identitas (NISN/NIP)"
-                value="1234567890"
-              />
-              <DetailRow label="Email" value={user.email} />
-              <DetailRow label="Tanggal Lahir" value={user.ttl} />
-              <DetailRow label="Jenis Kelamin" value="Laki-Laki" />
-              <DetailRow label="Role" value={user.role} />
-              <DetailRow label="Alamat" value={user.alamat} span />
-            </div>
-          </div>
-
-          {/* Koneksi Pengguna */}
-          <div className="bg-white shadow-md rounded-xl p-6">
-            <div className="flex items-center gap-4 mb-4">
-              <Icon
-                icon="mdi:google-classroom"
-                className="text-[#CA2323] text-xl"
-              />
-              <h3 className="font-semibold text-lg">Koneksi Pengguna</h3>
-            </div>
-
-            <div className="w-full h-[1px] bg-gray-200 mb-6"></div>
-
-            <div className="flex gap-6 flex-wrap justify-center">
-  {Object.entries(user.stats).map(([key, val]) => (
-    <CircleStat key={key} type={key} value={val} />
-  ))}
-</div>
-          </div>
-
-          {/* BUTTON BACK */}
           <div className="bg-white shadow-md rounded-xl p-4 flex justify-end">
             <button
               className="px-6 py-2 bg-[#8B8B8B] text-white hover:bg-gray-600 rounded-lg transition-colors"
