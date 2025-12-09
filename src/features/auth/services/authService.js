@@ -115,7 +115,7 @@ export const getStoredUser = () => {
   }
 };
 
-// Ambil role dari response login atau dari user yang tersimpan
+//  untuk ambil role dari response
 const extractUserRole = (data) => {
   if (data?.profile?.user?.role) {
     return data.profile.user.role;
@@ -126,13 +126,6 @@ const extractUserRole = (data) => {
   }
   
   return null;
-};
-
-// Ambil role dari session yang tersimpan
-export const getSessionRole = () => {
-  const user = getStoredUser();
-  if (!user) return null;
-  return extractUserRole(user);
 };
 
 export const getCurrentUser = async () => {

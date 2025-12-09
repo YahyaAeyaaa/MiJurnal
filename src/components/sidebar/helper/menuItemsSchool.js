@@ -38,9 +38,9 @@ export const NAV_ITEMS_SCHOOL = [
         ],
       },
       {
-        label: "Riwayat Transaksi",
+        label: "Transaksi",
         icon: "icon-park-outline:bank-card-one",
-        to: "/sekolah/riwayat-transaksi",
+        to: "/sekolah/transaksi",
         isParent: true,
       },
       {
