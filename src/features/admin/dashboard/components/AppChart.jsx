@@ -3,10 +3,11 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 
 const CustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
+    const value = payload[0].value || 0;
     return (
       <div className="bg-white p-3 border border-gray-200 rounded-lg shadow-lg">
-        <p className="text-sm font-medium text-gray-800">Banyak Aplikasi</p>
-        <p className="text-xs text-gray-500">Oct 18th, 2023</p>
+        <p className="text-sm font-medium text-gray-800">Jumlah Transaksi</p>
+        <p className="text-xs text-gray-500">Tahun {label}: {value} kali</p>
       </div>
     );
   }
@@ -17,8 +18,8 @@ export default function CustomAppChart({ data }) {
   return (
     <div className="bg-white rounded-lg p-6 ">
       <div className="mb-6">
-        <h3 className="text-lg font-semibold text-gray-800">Chart Aplikasi</h3>
-        <p className="text-sm text-gray-600">Statistik Penambahan Aplikasi</p>
+        <h3 className="text-md font-bold text-gray-800">Chart Transaksi</h3>
+        <p className="text-sm text-gray-600">Statistik Jumplah Transaksi</p>
       </div>
       
       <div className="h-80">
@@ -44,7 +45,7 @@ export default function CustomAppChart({ data }) {
             <Tooltip content={<CustomTooltip />} />
             <Area 
               type="monotone" 
-              dataKey="apps" 
+              dataKey="transactions" 
               stroke="#3B82F6" 
               strokeWidth={3}
               fill="url(#colorBlue)"
