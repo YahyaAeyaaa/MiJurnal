@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const testimonialSchema = (mode = "add") =>
   z.object({
-    user_name: z.string().min(1, "Nama pengguna wajib diisi"),
+    user_name: z.string().min(1, "Nama user wajib diisi"),
     review: z.string().min(1, "Alasan pengguna wajib diisi"),
     app_name: z.string().min(1, "Nama aplikasi wajib diisi"),
     rating: z.number().min(1, "Rating minimal 1 bintang"),

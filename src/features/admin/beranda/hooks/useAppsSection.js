@@ -33,6 +33,7 @@ export const useAppsSection = (sectionId) => {
         fullData: {
           id: item.id,
           name: item.name,
+          slug: item.slug,
           image: item.image ?? "/img/default.png",
           description: item.description,
           buttonText: item.button_text,
@@ -64,6 +65,7 @@ export const useAppsSection = (sectionId) => {
             uniqueApps.push({
               id: appId,
               name: record.application.name,
+              slug: record.application.slug,
               image: record.application.image ?? "/img/default.png",
               description: record.application.description,
               buttonText: record.application.button_text,

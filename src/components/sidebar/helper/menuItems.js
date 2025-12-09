@@ -29,7 +29,7 @@ export const NAV_ITEMS = [
     section: "Kelola Aplikasi",
     items: [
       {
-        label: "Pengguna",
+        label: "Data Pengguna",
         icon: "fa7-solid:users",
         to: "/admin/user",
         isParent: true,
@@ -95,6 +95,27 @@ export const NAV_ITEMS = [
             to: "/admin/pesan-masuk",
           },
         ],
+      },
+      {
+        label: "Daftar Pengguna",
+        icon: "heroicons:newspaper-solid",
+        isParent: true,
+        children: [
+          {
+            label: "Pengajar",
+            to: "/admin/pengajar",
+          },
+          {
+            label: "Siswa",
+            to: "/admin/siswa",
+          },
+        ],
+      },
+      {
+        label: "Paket Premium",
+        icon: "streamline:web-solid",
+        to: "/admin/paket-premium",
+        isParent: true,
       },
     ],
   },

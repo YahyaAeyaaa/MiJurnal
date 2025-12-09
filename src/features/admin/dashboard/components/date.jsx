@@ -1,37 +1,43 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Calendar, ChevronDown } from 'lucide-react';
+import formatDate from '../../../helper/formatDate';
 
 /**
- * Reusable date range filter component.
+ * Reusable date range filter component shared by Admin & School dashboards.
  * Props:
- * - value: { from: string, to: string } (ISO date strings)
- * - onApply: ({ from, to }) => void
+ * - value: { from, to } in ISO string (controlled)
+ * - onApply: ({ from, to }) => void (used by School)
+ * - onFilterChange: ({ date_from, date_to }) => void (used by Admin)
+ * - defaultValue: { from, to } optional fallback when value empty
  */
-export default function FilterPeriode({ value, onApply }) {
+export default function FilterPeriode({
+  value,
+  onApply,
+  onFilterChange,
+  defaultValue,
+}) {
   const [isOpen, setIsOpen] = useState(false);
-  const [startDate, setStartDate] = useState(value?.from || '');
-  const [endDate, setEndDate] = useState(value?.to || '');
+  const [fromIso, setFromIso] = useState(value?.from || defaultValue?.from || '');
+  const [toIso, setToIso] = useState(value?.to || defaultValue?.to || '');
 
   useEffect(() => {
-    setStartDate(value?.from || '');
-    setEndDate(value?.to || '');
-  }, [value?.from, value?.to]);
+    setFromIso(value?.from || defaultValue?.from || '');
+    setToIso(value?.to || defaultValue?.to || '');
+  }, [value?.from, value?.to, defaultValue?.from, defaultValue?.to]);
 
-  const displayLabel = useMemo(() => {
-    const format = (date) =>
-      date
-        ? new Date(date).toLocaleDateString('id-ID', {
-            day: '2-digit',
-            month: 'long',
-            year: 'numeric',
-          })
-        : 'Semua tanggal';
-
-    return `${format(startDate)} - ${format(endDate)}`;
-  }, [startDate, endDate]);
+  const displayLabel = useMemo(
+    () =>
+      `${formatDate(fromIso, { empty: 'Semua tanggal', day: '2-digit' })} - ${formatDate(
+        toIso,
+        { empty: 'Semua tanggal', day: '2-digit' },
+      )}`,
+    [fromIso, toIso],
+  );
 
   const handleApply = () => {
-    onApply?.({ from: startDate || '', to: endDate || '' });
+    const payload = { from: fromIso || '', to: toIso || '' };
+    onApply?.(payload);
+    onFilterChange?.({ date_from: payload.from, date_to: payload.to });
     setIsOpen(false);
   };
 
@@ -70,8 +76,8 @@ export default function FilterPeriode({ value, onApply }) {
               <input
                 type="date"
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2D9CDB]"
-                value={startDate ? startDate : ''}
-                onChange={(e) => setStartDate(e.target.value)}
+                value={fromIso}
+                onChange={(e) => setFromIso(e.target.value)}
               />
             </div>
             
@@ -80,8 +86,8 @@ export default function FilterPeriode({ value, onApply }) {
               <input
                 type="date"
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2D9CDB]"
-                value={endDate ? endDate : ''}
-                onChange={(e) => setEndDate(e.target.value)}
+                value={toIso}
+                onChange={(e) => setToIso(e.target.value)}
               />
             </div>
 

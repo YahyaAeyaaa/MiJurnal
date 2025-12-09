@@ -62,10 +62,10 @@ const ContactByIdPage = () => {
       />
 
       <div className="bg-white rounded-[10px] p-6 md:p-8">
-        <div className="flex items-start justify-between mb-6">
+        <div className="flex flex-col md:flex-row md:items-start md:justify-between mb-6 gap-4">
           <div className="flex items-start gap-4 flex-1">
             <div
-              className="w-16 h-16 rounded-full flex items-center justify-center text-white font-bold text-xl"
+              className="w-12 h-12 md:w-16 md:h-16 rounded-full flex items-center justify-center text-white font-bold text-xl"
               style={{ backgroundColor: getGlobalColor(messageDetail.name) }}
             >
               {getInitials(messageDetail.name, messageDetail.email)}
@@ -77,7 +77,7 @@ const ContactByIdPage = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-4 flex-shrink-0">
+          <div className="flex items-center justify-start md:justify-end gap-2 md:gap-4">
             <div className="flex items-center gap-1 text-[#8B8B8B]">
               <p className="text-sm">{formattedDate}</p>
               <p className="text-xs">({daysAgo})</p>
@@ -92,7 +92,7 @@ const ContactByIdPage = () => {
             </button>
 
             <button
-              onClick={() => remove(id, () => navigate("/admin/pesan-masuk"))} 
+              onClick={() => remove(id, () => navigate("/admin/pesan-masuk"))}
               className="p-2 hover:bg-red-50 rounded-lg"
               title="Hapus"
             >

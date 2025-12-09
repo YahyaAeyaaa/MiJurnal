@@ -46,7 +46,7 @@ export const NAV_ITEMS_SCHOOL = [
       {
         label: "Paket Premium",
         icon: "material-symbols:crown",
-        to: "/sekolah/premium",
+        to: "/sekolah/paket-premium",
         isParent: true,
       },
     ],

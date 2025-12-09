@@ -72,7 +72,7 @@ const UbahPassword = () => {
           backendErrors[key] = Array.isArray(error.errors[key]) ? error.errors[key][0] : error.errors[key];
         });
         setErrors(backendErrors);
-        Toasts("error", 3000, "Validasi Gagal", "Harap periksa kembali data yang diinput");
+        Toasts("error", 3000, "Validasi Gagal", "Password lama salah. Silakan periksa kembali password Anda.");
       } else {
         Toasts("error", 3000, "Gagal", error.message || "Gagal memperbarui password. Silakan coba lagi.");
       }

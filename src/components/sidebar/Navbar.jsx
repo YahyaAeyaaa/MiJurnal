@@ -1,27 +1,22 @@
 import { useState, useRef, useEffect } from "react";
 import { AlignJustify, ChevronDown, LogOut, Mail, Loader2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { 
-  getStoredUser, 
-  subscribeToSessionUser, 
-  logout as logoutUser 
-} from "../../features/auth/services/authService";
+import { logout as logoutUser } from "../../features/auth/services/authService";
+import { useProfile } from "../../features/admin/rebuild/profile/hooks/useProfile";
 import { FaUser } from "react-icons/fa6";
+import { User } from "lucide-react";
+import { Icon } from "@iconify/react";
 
-const DEFAULT_AVATAR = "/images/catphoto.jpeg";
-
-export default function Navbar({ 
-  toggleSidebar, 
-  isSidebarOpen, 
+export default function Navbar({
+  toggleSidebar,
+  isSidebarOpen,
   isMobile,
-  role = "admin",         
-  schoolCode = "WeXo18",   
+  role = "admin",
+  schoolCode = "WeXo18",
 }) {
-
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const [sessionUser, setSessionUser] = useState(() => getStoredUser());
-  const [isLoadingProfile, setIsLoadingProfile] = useState(!getStoredUser());
+  const { profile, isLoading: isLoadingProfile } = useProfile();
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
 
@@ -37,19 +32,10 @@ export default function Navbar({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  useEffect(() => {
-    const unsubscribe = subscribeToSessionUser((user) => {
-      setSessionUser(user);
-      setIsLoadingProfile(false);
-    });
-    return unsubscribe;
-  }, []);
-
-  const profile = sessionUser?.profile || {};
-  const displayName = profile.name || sessionUser?.name || "Nama saya Mijurnal";
-  const displayEmail = sessionUser?.email || profile.email || "user@email.com";
-  const displayRole = sessionUser?.role || profile.role || "Adminnya Mijurnal";
-  const avatar = profile.photo || sessionUser?.photo || profile?.image || sessionUser?.image || DEFAULT_AVATAR;
+  const displayName = profile?.name || "Nama saya Mijurnal";
+  const displayEmail = profile?.email || "user@email.com";
+  const displayRole = profile?.role || "Adminnya Mijurnal";
+  const avatar = profile?.image || "/images/catphoto.jpeg";
 
   const handleLogout = async () => {
     if (isLoggingOut) return;
@@ -63,7 +49,7 @@ export default function Navbar({
 
   return (
     <header
-      className={`fixed top-0 right-0 h-[70px] bg-white shadow-sm z-50 flex items-center justify-between px-6 transition-all duration-500 ease-in-out
+      className={`fixed top-0 right-0 h-[70px] bg-white shadow-sm z-25 flex items-center justify-between px-6 transition-all duration-500 ease-in-out
       ${isMobile ? "left-0" : isSidebarOpen ? "left-[275px]" : "left-[64px]"}`}
     >
       <button
@@ -77,10 +63,10 @@ export default function Navbar({
         className="relative flex items-center justify-end gap-5 w-full"
         ref={dropdownRef}
       >
-
         {role === "sekolah" && (
           <div className="hidden inter md:flex items-center text-[#434343] px-4 py-1.5 rounded-lg font-semibold text-[17px]">
-            Kode Sekolah: <span className="ml-1 font-bold text-[#AA494E]">{schoolCode}</span>
+            Kode Sekolah:{" "}
+            <span className="ml-1 font-bold text-[#AA494E]">{schoolCode}</span>
           </div>
         )}
 
@@ -90,16 +76,17 @@ export default function Navbar({
           disabled={isLoadingProfile}
         >
           {isLoadingProfile ? (
-            <div className="w-10 h-10 md:w-12.5 md:h-12.5 rounded-full bg-gray-200 animate-pulse" />
-          ) : (
+            <div className="w-12 h-12 rounded-full bg-gray-200 animate-pulse" />
+          ) : avatar ? (
             <img
               src={avatar}
               alt="User"
-              className="w-10 h-10 md:w-12.5 md:h-12.5 rounded-full border-none object-cover"
-              onError={(e) => {
-                e.target.src = DEFAULT_AVATAR;
-              }}
+              className="w-12 h-12 rounded-full object-cover"
             />
+          ) : (
+            <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
+              <User className="w-6 h-6 text-gray-400" />
+            </div>
           )}
 
           <div className="hidden sm:flex flex-col items-start leading-tight">
@@ -121,60 +108,137 @@ export default function Navbar({
         </button>
 
         {isDropdownOpen && (
-          <div className="absolute right-0 top-[75px] bg-white rounded-[12px] shadow-lg border border-gray-200 p-5 w-[250px] animate-fadeIn">
-            <div className="flex items-center gap-3 mb-4">
-              {isLoadingProfile ? (
-                <div className="w-12 h-12 rounded-full bg-gray-200 animate-pulse" />
-              ) : (
-                <img
-                  src={avatar}
-                  alt="User"
-                  className="w-12 h-12 rounded-full object-cover"
-                  onError={(e) => {
-                    e.target.src = DEFAULT_AVATAR;
-                  }}
-                />
-              )}
-              <div>
-                <p className="font-semibold text-sm text-[#434343]">
-                  {displayName}
-                </p>
-                <p className="text-xs text-[#434343] capitalize">{displayRole}</p>
+          <div className="absolute right-0 top-[75px]">
+            {role === "sekolah" ? (
+              <div className="bg-white w-[320px] rounded-[16px] shadow-lg border border-gray-200 p-6 animate-fadeIn">
 
-                <div className="flex items-center gap-1 text-xs text-[#434343] mt-1">
-                  <Mail size={12} /> {displayEmail}
+                <div className="flex gap-4 items-center mb-5">
+                  {avatar ? (
+                    <img
+                      src={avatar}
+                      className="w-16 h-16 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center">
+                      <User className="w-7 h-7 text-gray-400" />
+                    </div>
+                  )}
+
+                  <div>
+                    <p className="font-bold text-base text-[#000405]">
+                      {displayName}
+                    </p>
+                    <p className="text-sm text-[#7A7A7A] capitalize">
+                      {displayRole}
+                    </p>
+                    <div className="flex items-center gap-1 text-xs text-[#434343] mt-1">
+                      <Mail size={12} /> {displayEmail}
+                    </div>
+                  </div>
                 </div>
+
+                <div className="flex items-start gap-3 mb-4">
+                  <span
+                    className="flex items-center gap-1 bg-[#FEF5E5] text-[#EA5E14]
+                    text-xs font-semibold px-2 py-1 rounded-md whitespace-nowrap"
+                  >
+                    <Icon icon="material-symbols:crown" width="12" height="12" />
+                    Premium
+                  </span>
+
+                  <div className="flex flex-col leading-tight">
+                    <span className="text-[12px] text-[#434343]">
+                      Masa Berlaku:
+                    </span>
+                    <span className="text-[11px] text-[#434343] font-semibold">
+                      s.d {profile?.expired_date || "12 Januari 2025"}
+                    </span>
+                  </div>
+                </div>
+
+                <hr className="my-4 border-[#D9D9D9]/70" />
+
+                <button
+                  onClick={handleLogout}
+                  disabled={isLoggingOut}
+                  className="w-full py-2.5 flex items-center justify-center gap-2 
+                    bg-[#FFE5E7] text-primary-red hover:bg-[#FFD9DC] rounded-lg 
+                    font-semibold text-sm transition disabled:opacity-70"
+                >
+                  {isLoggingOut ? (
+                    <>
+                      <Loader2 size={14} className="animate-spin" /> Mengeluarkan...
+                    </>
+                  ) : (
+                    <>
+                      Logout <LogOut size={14} />
+                    </>
+                  )}
+                </button>
               </div>
-            </div>
-            <hr className="border-[#D9D9D9]/80 my-4" />
-            <button
-              onClick={() => navigate("/admin/profile")}
-              className="w-full flex items-center justify-center gap-2 py-2.5 
-                        bg-primary-red text-white rounded-lg 
-                        font-semibold text-sm transition 
-                        hover:bg-[#B21E1E] cursor-pointer"
-            >
-              <FaUser size={14} /> Profil Saya
-            </button>
-            <div className="h-3" />
-            <button
-              onClick={handleLogout}
-              disabled={isLoggingOut}
-              className="w-full flex items-center justify-center gap-2 py-2.5 
-                        text-primary-red bg-[#FFEAEB] hover:bg-[#FFE1E3] 
-                        rounded-lg font-semibold text-sm transition 
-                        disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
-            >
-              {isLoggingOut ? (
-                <>
-                  <Loader2 size={14} className="animate-spin" /> Mengeluarkan...
-                </>
-              ) : (
-                <>
-                  Logout <LogOut size={14} />
-                </>
-              )}
-            </button>
+            ) : (
+              <div className="bg-white rounded-[12px] shadow-lg border border-gray-200 p-5 w-[250px] animate-fadeIn">
+
+                <div className="flex items-center gap-3 mb-4">
+                  {avatar ? (
+                    <img
+                      src={avatar}
+                      alt="User"
+                      className="w-12 h-12 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center">
+                      <User className="w-6 h-6 text-gray-400" />
+                    </div>
+                  )}
+
+                  <div>
+                    <p className="font-semibold text-sm text-[#434343]">
+                      {displayName}
+                    </p>
+                    <p className="text-xs text-[#434343] capitalize">
+                      {displayRole}
+                    </p>
+                    <div className="flex items-center gap-1 text-xs text-[#434343] mt-1">
+                      <Mail size={12} /> {displayEmail}
+                    </div>
+                  </div>
+                </div>
+
+                <hr className="border-[#D9D9D9]/80 my-4" />
+
+                <button
+                  onClick={() => navigate("/admin/profile")}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 
+                    bg-primary-red text-white rounded-lg 
+                    font-semibold text-sm transition hover:bg-[#B21E1E]"
+                >
+                  <FaUser size={14} /> Profil Saya
+                </button>
+
+                <div className="h-3" />
+
+                <button
+                  onClick={handleLogout}
+                  disabled={isLoggingOut}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 
+                    text-primary-red bg-[#FFEAEB] hover:bg-[#FFE1E3] 
+                    rounded-lg font-semibold text-sm transition 
+                    disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  {isLoggingOut ? (
+                    <>
+                      <Loader2 size={14} className="animate-spin" /> Mengeluarkan...
+                    </>
+                  ) : (
+                    <>
+                      Logout <LogOut size={14} />
+                    </>
+                  )}
+                </button>
+
+              </div>
+            )}
           </div>
         )}
       </div>

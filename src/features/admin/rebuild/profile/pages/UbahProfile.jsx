@@ -51,17 +51,14 @@ const UbahProfile = () => {
   };
 
   const handleImageChange = (e) => {
-    // FileInput component passes event object with target.value containing the File object
     const file = e.target?.value;
     
     if (file instanceof File) {
       setFormData((prev) => ({ ...prev, image: file }));
-    } else if (file === null || file === undefined) {
-      // User cleared the file
-      setFormData((prev) => ({ ...prev, image: null }));
+    } else if (file === null) {
+      setFormData((prev) => ({ ...prev, image: "" }));
     }
     
-    // Clear error when user selects new image
     if (errors.image) {
       setErrors((prev) => ({ ...prev, image: "" }));
     }
@@ -88,25 +85,22 @@ const UbahProfile = () => {
       formDataToSend.append("phone_number", formData.phone_number);
       formDataToSend.append("address", formData.office_address);
 
-      // Always append photo if user selected a new image
       if (formData.image instanceof File) {
         formDataToSend.append("photo", formData.image);
+      } else if (formData.image === "") {
+        formDataToSend.append("photo", "");
       }
 
       const updatedProfile = await updateProfile(formDataToSend);
 
       if (updatedProfile) {
         Toasts("success", 3000, "Berhasil", "Profil berhasil diperbarui");
-        // Refresh profile data to get updated photo URL
-        // This will also trigger refresh in Navbar via event system
         await refresh();
-        // Navigate back to profile page after successful update
         setTimeout(() => {
           navigate("/admin/profile");
         }, 1000);
       }
     } catch (error) {
-      // Handle validation errors from API
       if (error.errors) {
         const backendErrors = {};
         Object.keys(error.errors).forEach((key) => {
@@ -160,9 +154,7 @@ const UbahProfile = () => {
     <div className="flex flex-col">
       <BreadCrumbs />
 
-      <div
-        className="bg-white p-6 mt-6 rounded-xl shadow-sm flex flex-col gap-8"
-      >
+      <div className="bg-white p-6 mt-6 rounded-xl shadow-sm flex flex-col gap-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <FileInput
             label="Masukkan Foto Profil"
@@ -170,7 +162,7 @@ const UbahProfile = () => {
             accept="image/*"
             onChange={handleImageChange}
             error={errors.image}
-            note={profile?.image ? "Kosongkan jika tidak ingin mengubah foto" : ""}
+            note={profile?.photo ? "Kosongkan jika tidak ingin mengubah foto" : ""}
             value={profile?.image}
           />
 
@@ -220,14 +212,14 @@ const UbahProfile = () => {
       </div>
       
       <div className={`${CARD_STYLES.ACTION}`}>
-          <ActionButtons
-            onCancel={() => navigate(-1)}
-            cancelText="Batal"
-            saveText="Ubah"
-            onSave={handleSubmit}
-            loading={isSubmitting}
-          />
-        </div>
+        <ActionButtons
+          onCancel={() => navigate(-1)}
+          cancelText="Batal"
+          saveText="Ubah"
+          onSave={handleSubmit}
+          loading={isSubmitting}
+        />
+      </div>
     </div>
   );
 };

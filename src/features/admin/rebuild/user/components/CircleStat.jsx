@@ -1,35 +1,10 @@
 import React from "react";
+import { getStatConfig } from "../config/statsConfig.js";
 
-export default function CircleStat({ type, value }) {
-  const config = {
-    kelas: {
-      color: "#FEEAEA",
-      text: "#CA2323",
-      label: "Banyak Kelas Yang Diajar",
-    },
-    siswa: {
-      color: "#FFF4D9",
-      text: "#E6AA14",
-      label: "Banyak Siswa Yang Tergabung Pada Kelas",
-    },
-    tugas: {
-      color: "#E7F5F0",
-      text: "#15803D",
-      label: "Banyak Tugas Yang Dibuat",
-    },
-    jurnal: {
-      color: "#EAF0FF",
-      text: "#4F46E5",
-      label: "Banyak Jurnal Yang Dibuat",
-    },
-    mapel: {
-      color: "#FEEAEA",
-      text: "#CA2323",
-      label: "Tergabung Pada Banyak Mapel",
-    },
-  };
+export default function CircleStat({ type, value, label }) {
+  const { color, text, label: defaultLabel } = getStatConfig(type);
 
-  const { color, text, label } = config[type] || {};
+  const displayLabel = label || defaultLabel;
 
   return (
     <div className="flex flex-col items-center text-center w-28">
@@ -38,10 +13,12 @@ export default function CircleStat({ type, value }) {
         style={{ backgroundColor: color }}
       >
         <p className="text-2xl font-bold" style={{ color: text }}>
-          {value}
+          {value || 0}
         </p>
       </div>
-      <p className="text-xs mt-2 leading-tight text-[#464646]">{label}</p>
+      <p className="text-xs mt-2 leading-tight text-[#464646]">
+        {displayLabel}
+      </p>
     </div>
   );
 }

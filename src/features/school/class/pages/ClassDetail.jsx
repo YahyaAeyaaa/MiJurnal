@@ -1,44 +1,62 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import PageHeader from "../../../../components/PageHeader";
-import classListData from "../data/class.json";
 import BreadCrumbs from "../../../../components/common/BreadCrumbs";
+import LoadingSpinner from "../../../../components/LoadingSpinner";
 import clsx from "clsx";
 import TasksTab from "./tabs/TaskTab";
 import JournalTab from "./tabs/JournalTab";
 import StudentTab from "./tabs/StudentTab";
+import { useClassController } from "../hooks/useClassController";
 
 export default function ClassDetail() {
   const { id } = useParams();
   const [activeTab, setActiveTab] = useState("students");
+  const { handleShow, loading, selectedItem } = useClassController();
 
-  const data = classListData.find((c) => c.id.toString() === id);
+  useEffect(() => {
+    if (id) {
+      handleShow(id);
+    }
+  }, [id]);
 
-  if (!data) {
-    return <div className="p-6 text-red-600">Kelas tidak ditemukan.</div>;
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <LoadingSpinner />
+      </div>
+    );
   }
 
-  console.log("DATA JURNAL", data.jurnal);
+  if (!selectedItem) {
+    return (
+      <div className="p-6 text-red-600">
+        Kelas tidak ditemukan.
+      </div>
+    );
+  }
+
+  const data = selectedItem;
 
   return (
     <div className="flex flex-col gap-6">
       <BreadCrumbs 
-          role="sekolah" 
-          manual={[
-          { label: `${data.title} (${data.teacher})` }
+        role="sekolah" 
+        manual={[
+          { label: `${data.name} (${data.teacher.name})` }
         ]}
       />
 
       <PageHeader
-        title={data.title}
-        subtitle={`Oleh: ${data.teacher}`}
+        title={data.name}
+        subtitle={`Oleh: ${data.teacher.name}`}
         stats={[
-          `${data.siswa} Siswa`,
-          `${data.tugas.length} Tugas`,
-          `${data.jurnal.length} Jurnal`
+          `${data.total_students} Siswa`,
+          `${data.total_assignments} Tugas`,
+          `${data.total_journals} Jurnal`
         ]}
-        code={data.kodeKelas}
-        backgroundImage={data.image}
+        code={data.code}
+        backgroundImage={data.background.image}
       />
 
       <div className="flex flex-col">
@@ -63,17 +81,16 @@ export default function ClassDetail() {
           ))}
         </div>
 
-        <div className="h-[0.5px] bg-[#D9D9D9] w-full "></div>
+        <div className="h-[0.5px] bg-[#D9D9D9] w-full"></div>
       </div>
 
-
-      <div className="">
+      <div>
         {activeTab === "tasks" && (
-          <TasksTab classId={id} tugas={data.tugas} />
+          <TasksTab classId={id} tugas={data.assignments} />
         )}
 
         {activeTab === "journals" && (
-          <JournalTab classId={id} jurnal={data.jurnal} />
+          <JournalTab classId={id} jurnal={data.journals} />
         )}
 
         {activeTab === "students" && (

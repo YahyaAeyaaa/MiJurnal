@@ -1,0 +1,41 @@
+import { useApiClient } from "../../../../../hooks/useApiClient";
+
+export function useTeacherApi() {
+  const api = useApiClient();
+
+  const list = async (params = {}) => {
+    try {
+      const response = await api.get("/teacher", { params });
+      return response;
+    } catch (error) {
+      console.error("Error fetching teacher list:", error);
+      throw error;
+    }
+  };
+
+  const detail = async (id) => {
+    try {
+      const response = await api.get(`/teacher-detail/${id}`);
+      return response;
+    } catch (error) {
+      console.error("Error fetching teacher detail:", error);
+      throw error;
+    }
+  };
+
+  const classrooms = async (teacherId, params = {}) => {
+    try {
+      const response = await api.get(`/teacher/${teacherId}/classrooms`, { params });
+      return response;
+    } catch (error) {
+      console.error("Error fetching teacher classrooms:", error);
+      throw error;
+    }
+  };
+
+  return {
+    list,
+    detail,
+    classrooms,
+  };
+}

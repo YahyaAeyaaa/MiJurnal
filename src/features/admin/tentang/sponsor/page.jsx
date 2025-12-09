@@ -55,6 +55,7 @@ const SponsorPage = () => {
       if (ok) navigate('/admin/tentang');
     } catch (_) {}
   };
+
   if (loading) return <LoadingSpinner />;
   
   return (
@@ -62,8 +63,6 @@ const SponsorPage = () => {
       <div className="mb-6">
         <BreadCrumbs
           manual={[
-            { label: "Pengaturan Landing Page", path: "/admin/beranda" },
-            { label: "Daftar Aplikasi", path: "/admin/aplikasi" },
             { label: "Section Sponsor", path: "/admin/sponsor" },
           ]}
         />
@@ -79,19 +78,20 @@ const SponsorPage = () => {
 
         <div className="mb-6 space-y-4">
           {form.images.map((item, index) => (
-            <div key={index} className="relative">
+            <div key={item.id || index} className="relative">
               <FileInput
                 label={`Gambar Sponsor ${index + 1}`}
                 value={item.file || item.preview}
                 onChange={(e) => setImageFile(index, e)}
-                error={errors[`image_${index}`]}
+                error={errors[`images.${index}`] || (index === 0 && errors.images)}
               />
 
-              {index > 0 && (
+              {(index > 0 || form.images.length > 1) && (
                 <button
                   type="button"
                   onClick={() => removeImage(index)}
-                  className="absolute top-7.5 right-12"
+                  className="absolute top-7.5 right-12 hover:scale-110 transition-transform"
+                  title="Hapus gambar"
                 >
                   <IoRemoveCircleOutline className="h-5 w-5 text-primary-red" />
                 </button>
@@ -101,7 +101,8 @@ const SponsorPage = () => {
                 <button
                   type="button"
                   onClick={addImage}
-                  className="absolute top-7.5 right-4"
+                  className="absolute top-7.5 right-4 hover:scale-110 transition-transform"
+                  title="Tambah gambar"
                 >
                   <IoAddCircleOutline className="h-5 w-5 text-primary-red" />
                 </button>
@@ -109,6 +110,10 @@ const SponsorPage = () => {
             </div>
           ))}
         </div>
+
+        {errors.images && !Object.keys(errors).some(key => key.startsWith('images.')) && (
+          <p className="text-red-500 text-sm mt-2">{errors.images}</p>
+        )}
       </div>
 
       <div className={`${CARD_STYLES.ACTION} mt-6`}>
