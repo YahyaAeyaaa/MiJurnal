@@ -49,6 +49,22 @@ export const getNewsDetailBySlug = async (slug) => {
   }
 };
 
+const normalizeHashtags = (hashtags) => {
+  if (Array.isArray(hashtags)) {
+    return hashtags
+      .map((tag) => (tag || "").toString().replace(/^#/, "").trim())
+      .filter(Boolean)
+      .map((tag) => `#${tag}`)
+      .join(" ");
+  }
+
+  if (typeof hashtags === "string") {
+    return hashtags;
+  }
+
+  return "";
+};
+
 const buildNewsFormData = (payload) => {
   const formData = new FormData();
 
@@ -62,11 +78,7 @@ const buildNewsFormData = (payload) => {
 
   formData.append("title", payload.title || "");
   formData.append("category_id", payload.category_id || "");
-  if (Array.isArray(payload.hashtags)) {
-    payload.hashtags.forEach((tag) => {
-      formData.append("hashtags[]", tag);
-    });
-  }
+  formData.append("hashtags", normalizeHashtags(payload.hashtags));
   formData.append("content", payload.content || "");
   formData.append("is_published", payload.is_published ? 1 : 0);
 
