@@ -1,10 +1,39 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Calendar, ChevronDown } from 'lucide-react';
 
-export default function FilterPeriode() {
+/**
+ * Reusable date range filter component.
+ * Props:
+ * - value: { from: string, to: string } (ISO date strings)
+ * - onApply: ({ from, to }) => void
+ */
+export default function FilterPeriode({ value, onApply }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [startDate, setStartDate] = useState('01 Desember 2025');
-  const [endDate, setEndDate] = useState('31 Desember 2025');
+  const [startDate, setStartDate] = useState(value?.from || '');
+  const [endDate, setEndDate] = useState(value?.to || '');
+
+  useEffect(() => {
+    setStartDate(value?.from || '');
+    setEndDate(value?.to || '');
+  }, [value?.from, value?.to]);
+
+  const displayLabel = useMemo(() => {
+    const format = (date) =>
+      date
+        ? new Date(date).toLocaleDateString('id-ID', {
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric',
+          })
+        : 'Semua tanggal';
+
+    return `${format(startDate)} - ${format(endDate)}`;
+  }, [startDate, endDate]);
+
+  const handleApply = () => {
+    onApply?.({ from: startDate || '', to: endDate || '' });
+    setIsOpen(false);
+  };
 
   return (
     <div className="relative">
@@ -19,7 +48,7 @@ export default function FilterPeriode() {
           <div className="text-left">
             <p className="text-sm font-semibold text-gray-800">Filter Periode</p>
             <p className="text-xs text-gray-600">
-              {startDate} - {endDate}
+              {displayLabel}
             </p>
           </div>
         </div>
@@ -41,15 +70,8 @@ export default function FilterPeriode() {
               <input
                 type="date"
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2D9CDB]"
-                defaultValue="2025-12-01"
-                onChange={(e) => {
-                  const date = new Date(e.target.value);
-                  setStartDate(date.toLocaleDateString('id-ID', { 
-                    day: '2-digit', 
-                    month: 'long', 
-                    year: 'numeric' 
-                  }));
-                }}
+                value={startDate ? startDate : ''}
+                onChange={(e) => setStartDate(e.target.value)}
               />
             </div>
             
@@ -58,20 +80,13 @@ export default function FilterPeriode() {
               <input
                 type="date"
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2D9CDB]"
-                defaultValue="2025-12-31"
-                onChange={(e) => {
-                  const date = new Date(e.target.value);
-                  setEndDate(date.toLocaleDateString('id-ID', { 
-                    day: '2-digit', 
-                    month: 'long', 
-                    year: 'numeric' 
-                  }));
-                }}
+                value={endDate ? endDate : ''}
+                onChange={(e) => setEndDate(e.target.value)}
               />
             </div>
 
             <button
-              onClick={() => setIsOpen(false)}
+              onClick={handleApply}
               className="w-full bg-[#2D9CDB] text-white py-2 rounded-lg text-sm font-semibold hover:bg-[#2589C8] transition-colors"
             >
               Terapkan Filter

@@ -10,7 +10,7 @@ import { useDashboard } from '../hooks/useDashboard'
 
 const SchoolDashboard = () => {
   // Fetch data menggunakan custom hook
-  const { data: dashboardData, loading, error } = useDashboard()
+  const { data: dashboardData, loading, error, applyFilter, dateRange } = useDashboard()
 
   // Loading state
   if (loading) {
@@ -41,6 +41,8 @@ const SchoolDashboard = () => {
     )
   }
 
+  const getTrend = (key) => dashboardData.trendData?.[key] || null
+
   // Prepare dashboard cards data
   const dashboardCardsData = [
     {
@@ -49,10 +51,10 @@ const SchoolDashboard = () => {
       value: dashboardData.countData.total_classes,
       icon: BookOpen,
       iconBgColor: "bg-orange-500",
-      showTrend: true,
-      trendValue: dashboardData.trendData.classes_trend.value,
-      trendType: dashboardData.trendData.classes_trend.type,
-      trendPeriod: dashboardData.trendData.classes_trend.period
+      showTrend: Boolean(getTrend('classes_trend') && getTrend('classes_trend').type !== 'neutral'),
+      trendValue: getTrend('classes_trend')?.value ?? 0,
+      trendType: getTrend('classes_trend')?.type === 'down' ? 'down' : 'up',
+      trendPeriod: getTrend('classes_trend')?.period || "30 hari"
     },
     {
       id: 2,
@@ -60,10 +62,10 @@ const SchoolDashboard = () => {
       value: dashboardData.countData.total_teachers,
       icon: Users,
       iconBgColor: "bg-red-500",
-      showTrend: true,
-      trendValue: dashboardData.trendData.teachers_trend.value,
-      trendType: dashboardData.trendData.teachers_trend.type,
-      trendPeriod: dashboardData.trendData.teachers_trend.period
+      showTrend: Boolean(getTrend('teachers_trend') && getTrend('teachers_trend').type !== 'neutral'),
+      trendValue: getTrend('teachers_trend')?.value ?? 0,
+      trendType: getTrend('teachers_trend')?.type === 'down' ? 'down' : 'up',
+      trendPeriod: getTrend('teachers_trend')?.period || "30 hari"
     },
     {
       id: 3,
@@ -71,10 +73,10 @@ const SchoolDashboard = () => {
       value: dashboardData.countData.total_students,
       icon: GraduationCap,
       iconBgColor: "bg-yellow-500",
-      showTrend: true,
-      trendValue: dashboardData.trendData.students_trend.value,
-      trendType: dashboardData.trendData.students_trend.type,
-      trendPeriod: dashboardData.trendData.students_trend.period
+      showTrend: Boolean(getTrend('students_trend') && getTrend('students_trend').type !== 'neutral'),
+      trendValue: getTrend('students_trend')?.value ?? 0,
+      trendType: getTrend('students_trend')?.type === 'down' ? 'down' : 'up',
+      trendPeriod: getTrend('students_trend')?.period || "30 hari"
     },
     {
       id: 4,
@@ -82,10 +84,10 @@ const SchoolDashboard = () => {
       value: dashboardData.countData.total_journals,
       icon: FileText,
       iconBgColor: "bg-blue-500",
-      showTrend: true,
-      trendValue: dashboardData.trendData.journals_trend.value,
-      trendType: dashboardData.trendData.journals_trend.type,
-      trendPeriod: dashboardData.trendData.journals_trend.period
+      showTrend: Boolean(getTrend('journals_trend') && getTrend('journals_trend').type !== 'neutral'),
+      trendValue: getTrend('journals_trend')?.value ?? 0,
+      trendType: getTrend('journals_trend')?.type === 'down' ? 'down' : 'up',
+      trendPeriod: getTrend('journals_trend')?.period || "30 hari"
     }
   ]
 
@@ -124,9 +126,11 @@ const SchoolDashboard = () => {
         <div className='flex items-center justify-between mb-6'>
           <div>
             <h1 className='text-[25px] font-bold text-gray-800'>Dashboard</h1>
-            <p className='text-gray-600'>Halo, Nama Admin, selamat datang kembali di panel admin MiJurnal.</p>
           </div>
-          <FilterPeriode />
+          <FilterPeriode 
+            value={dateRange}
+            onApply={applyFilter}
+          />
         </div>
 
         {/* Dashboard Cards */}

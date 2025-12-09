@@ -8,6 +8,7 @@ export const useDashboard = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [dateRange, setDateRange] = useState({ from: "", to: "" });
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -24,7 +25,12 @@ export const useDashboard = () => {
         } else {
           // Fetch dari API menggunakan apiClient
           console.log('🌐 Fetching from API...');
-          const response = await apiClient.get('/dashboard-school');
+          const response = await apiClient.get('/dashboard-school', {
+            params: {
+              date_from: dateRange.from || "",
+              date_to: dateRange.to || ""
+            }
+          });
           responseData = response.data.data;
         }
         
@@ -46,7 +52,7 @@ export const useDashboard = () => {
     };
 
     fetchDashboardData();
-  }, []);
+  }, [dateRange.from, dateRange.to]);
 
   // Function untuk refresh data
   const refetch = async () => {
@@ -61,7 +67,12 @@ export const useDashboard = () => {
         responseData = dummyData;
       } else {
         console.log('🌐 Refetching from API...');
-        const response = await apiClient.get('/dashboard-school');
+        const response = await apiClient.get('/dashboard-school', {
+          params: {
+            date_from: dateRange.from || "",
+            date_to: dateRange.to || ""
+          }
+        });
         responseData = response.data.data;
       }
       
@@ -76,11 +87,43 @@ export const useDashboard = () => {
     }
   };
 
-  return { data, loading, error, refetch, isDummy: USE_DUMMY };
+  const applyFilter = ({ from, to }) => {
+    setDateRange({
+      from: from || "",
+      to: to || ""
+    });
+  };
+
+  return { data, loading, error, refetch, isDummy: USE_DUMMY, applyFilter, dateRange };
 };
 
 // Function untuk transform data dari backend ke format frontend
+const mapTrend = (trend) => {
+  if (!trend) return null;
+
+  const normalizeType = (type) => {
+    if (type === "decrease" || type === "down") return "down";
+    if (type === "increase" || type === "up") return "up";
+    return "neutral";
+  };
+
+  return {
+    value: trend.value ?? 0,
+    period: trend.period || "30 hari",
+    type: normalizeType(trend.type),
+  };
+};
+
 const transformBackendData = (backendData) => {
+  const trendDataFromBackend = backendData.trendData
+    ? {
+        classes_trend: mapTrend(backendData.trendData.classes_trend),
+        teachers_trend: mapTrend(backendData.trendData.teachers_trend),
+        students_trend: mapTrend(backendData.trendData.students_trend),
+        journals_trend: mapTrend(backendData.trendData.journals_trend),
+      }
+    : null;
+
   return {
     // Summary cards data
     countData: {
@@ -91,12 +134,7 @@ const transformBackendData = (backendData) => {
     },
     
     // Trend data (jika backend belum provide, gunakan dummy)
-    trendData: backendData.trendData || {
-      classes_trend: { value: 4, period: "30 hari", type: "increase" },
-      teachers_trend: { value: 4, period: "30 hari", type: "increase" },
-      students_trend: { value: 12, period: "30 hari", type: "decrease" },
-      journals_trend: { value: 12, period: "30 hari", type: "decrease" }
-    },
+    trendData: trendDataFromBackend,
     
     // Chart Students - transform dari backend
     chart_students: (backendData.chart_students || []).map(item => ({
