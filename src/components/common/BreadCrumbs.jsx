@@ -35,9 +35,24 @@ export default function BreadCrumbs({ manual = [], role = "admin" }) {
     .split("/")
     .filter((seg) => seg && seg !== role);
 
-  const mainPath = `${BASE}/${segments[0] || ""}`;
-  const foundMain = findLabelByPath(mainPath);
-  const mainLabel = foundMain?.label || segments[0]?.replace(/-/g, " ");
+  let mainPath = `/admin/${segments[0] || ""}`;
+  let mainLabel = "";
+
+  // Custom logic untuk halaman premium
+  if (segments[0] === "premium") {
+    if (segments.length === 1) {
+      mainLabel = "Paket Premium"; // list paket
+    } else if (segments[1] === "create-premium") {
+      mainLabel = "Tambah Paket Premium";
+    } else if (segments[1] === "edit") {
+      mainLabel = "Edit Paket Premium";
+    } else if (segments[1] === "detail") {
+      mainLabel = "Detail Paket Premium";
+    }
+  } else {
+    const foundMain = findLabelByPath(mainPath);
+    mainLabel = foundMain?.label || segments[0]?.replace(/-/g, " ");
+  }
 
   const breadcrumbList = [
     { label: mainLabel, path: mainPath },

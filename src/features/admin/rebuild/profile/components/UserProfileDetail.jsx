@@ -1,4 +1,5 @@
 import React from "react";
+import { User } from "lucide-react";
 
 const UserProfileDetail = ({ user }) => {
   return (
@@ -10,12 +11,18 @@ const UserProfileDetail = ({ user }) => {
       <div className="w-[320px] h-[7px] mt-2 rounded-full bg-gradient-to-r from-primary-red to-primary-orange"></div>
 
       <div className="mt-10 p-6 md:p-10 rounded-xl flex flex-col md:flex-row gap-10 items-center max-w-7xl">
-        <div className="w-[260px] h-[260px] md:w-[390px] h-[330px] bg-white rounded-xl shadow-xl flex items-center justify-center">
-          <img
-            src={user.image}
-            alt="User Avatar"
-            className="w-28 h-28 md:w-[234px] md:h-[234px] object-cover rounded-full"
-          />
+       <div className="w-[260px] h-[260px] md:w-[390px] md:h-[330px] bg-white rounded-xl shadow-xl flex items-center justify-center">
+          {user.image ? (
+            <img
+              src={user.image}
+              alt="User Avatar"
+              className="w-28 h-28 md:w-[234px] md:h-[234px] object-cover rounded-full"
+            />
+          ) : (
+            <div className="w-28 h-28 md:w-[234px] md:h-[234px] bg-gray-100 rounded-full flex items-center justify-center">
+              <User className="w-14 h-14 md:w-28 md:h-28 text-gray-400" />
+            </div>
+          )}
         </div>
 
         <div className="hidden md:flex">

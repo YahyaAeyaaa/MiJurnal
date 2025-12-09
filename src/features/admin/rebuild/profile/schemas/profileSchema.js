@@ -16,10 +16,36 @@ export const profileSchema = z.object({
     .min(12, "Nomor telepon minimal 12 digit")
     .max(15, "Nomor telepon maksimal 15 digit")
     .regex(/^[0-9]+$/, "Nomor telepon hanya boleh berisi angka")
-    .min(1, "Nomor telepon wajib diisi"),
+    .min(1, "Nama pengguna wajib diisi")
+    .trim(),
+  email: z.string().superRefine((val, ctx) => {
+    if (!val.trim()) {
+      ctx.addIssue({ message: "Alamat Email wajib diisi" });
+      return;
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(val)) {
+      ctx.addIssue({ message: "Format email tidak valid" });
+    }
+  }),
+  phone_number: z.string().superRefine((val, ctx) => {
+    if (!val.trim()) {
+      ctx.addIssue({ message: "Nomor telpon wajib diisi" });
+      return;
+    }
+
+    const phoneRegex = /^(\+62|0)\d{9,12}$/;
+
+    if (!phoneRegex.test(val)) {
+      ctx.addIssue({
+        message:
+          "Nomor telepon harus diawali 0 atau +62 dan memiliki 10–13 digit angka.",
+      });
+    }
+  }),
   office_address: z
     .string()
-    .min(1, "Alamat harus diisi")
+    .min(1, "Alamat wajib diisi")
     .trim(),
   image: z
     .any()
