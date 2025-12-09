@@ -2,7 +2,7 @@ import React from 'react'
 import FilterPeriode from '../../../admin/dashboard/components/date'
 import DashboardCard from '../../../admin/dashboard/components/DashboardCard'
 import CustomAreaChart from '../../../admin/dashboard/components/AreaChart'
-import TeacherAreaChart from '../components/TeacherAreaChart'
+import CustomAppChart from '../../../admin/dashboard/components/AppChart'
 import TeacherBarChart from '../../../admin/dashboard/components/TeacherBarChart'
 import PopularAppsList from '../../../admin/dashboard/components/PopularAppsList'
 import { BookOpen, Users, GraduationCap, FileText } from 'lucide-react'
@@ -99,10 +99,10 @@ const SchoolDashboard = () => {
       users: item.siswa
     })),
     
-    // Data untuk Chart Pengajar Terbaru (area)
-    teacherAreaData: dashboardData.chart_teacher_addition.map(item => ({
+    // Data untuk App Chart (Chart Transaksi)
+    appData: dashboardData.chart_transactions.map(item => ({
       year: item.year,
-      guruBaru: item.guru_baru
+      apps: item.jumlah
     })),
     
     // Data untuk Teacher Bar Chart
@@ -157,10 +157,10 @@ const SchoolDashboard = () => {
             title="Chart Siswa"
             subtitle="Data Keseluruhan Anggota Atau Siswa"
           />
-          <TeacherAreaChart 
-            data={chartData.teacherAreaData}
-            title="Chart Pengajar Terbaru"
-            subtitle="Statistik penambahan pengajar"
+          <CustomAppChart 
+            data={chartData.appData}
+            title="Chart Transaksi"
+            subtitle="Statistik Jumlah Transaksi"
           />
         </div>
 

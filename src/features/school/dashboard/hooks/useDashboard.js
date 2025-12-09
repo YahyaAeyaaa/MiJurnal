@@ -67,12 +67,16 @@ export const useDashboard = () => {
         responseData = dummyData;
       } else {
         console.log('🌐 Refetching from API...');
+<<<<<<< HEAD
         const response = await apiClient.get('/dashboard-school', {
           params: {
             date_from: dateRange.from || "",
             date_to: dateRange.to || ""
           }
         });
+=======
+        const response = await apiClient.get('/school/dashboard');
+>>>>>>> parent of d4ede47 (Fix school dashboard fetch and session token lookup)
         responseData = response.data.data;
       }
       
