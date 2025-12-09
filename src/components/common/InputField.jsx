@@ -9,6 +9,7 @@ const InputField = ({
   type = "text",
   value,
   onChange,
+  onBlur, // Added onBlur support
   name,
   placeholder,
   error,
@@ -42,6 +43,7 @@ const InputField = ({
           name={name}
           value={value}
           onChange={onChange}
+          onBlur={onBlur} // Added onBlur handler
           placeholder={placeholder}
           readOnly={readonly}
           className={`w-full rounded-[10px] border border-[#EBF1F6] px-3 py-2 text-sm placeholder:text-xs placeholder:text-[#8B8B8B]/70 placeholder:font-light focus:outline-none focus:ring-2 focus:ring-primary-orange/10 focus:border-primary-orange ${
