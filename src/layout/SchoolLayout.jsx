@@ -2,12 +2,10 @@ import { useState, useEffect } from "react";
 import { useLocation, useNavigate, Outlet } from "react-router-dom";
 import Navbar from "../components/sidebar/Navbar";
 import Sidebar from "../components/sidebar/SideBar";
-import { getSessionRole } from "../features/auth/services/authService";
 
 export default function SchoolLayout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
-  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -25,29 +23,6 @@ export default function SchoolLayout() {
 
     return () => window.removeEventListener("resize", handleResize);
   }, []);
-
-  useEffect(() => {
-    const token = localStorage.getItem("token") || sessionStorage.getItem("token");
-
-    if (!token) {
-      navigate("/login", { replace: true, state: { from: location.pathname } });
-      return;
-    }
-
-    const role = getSessionRole();
-
-    if (role && role !== "school") {
-      const redirectPath = role === "admin" ? "/admin/dashboard" : "/login";
-      navigate(redirectPath, { replace: true });
-      return;
-    }
-
-    setIsCheckingAuth(false);
-  }, [navigate, location.pathname]);
-
-  if (isCheckingAuth) {
-    return null;
-  }
 
 
   return (

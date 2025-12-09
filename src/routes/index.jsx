@@ -72,7 +72,6 @@ import CheckoutPremium from "../features/admin/sekolah/premium/pages/CheckoutPre
 import TransaksiPage from "../features/admin/rebuild/transaksi/pages/TransaksiPage";
 import DetailTransaksiPage from "../features/admin/rebuild/transaksi/pages/DetailTransaksi";
 
-import SchoolDashboard from "../features/school/dashboard/pages/SchoolDashboard";
 
 export const router = createBrowserRouter([
   {
@@ -320,10 +319,6 @@ export const router = createBrowserRouter([
     path: "/sekolah",
     element: <SchoolLayout />,
     children: [
-      {
-        path: 'dashboard',
-        element: <SchoolDashboard />
-      },
       {
         path: 'kelas',
         element: <ClassListPage />

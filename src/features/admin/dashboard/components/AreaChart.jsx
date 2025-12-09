@@ -12,16 +12,12 @@ const CustomTooltip = ({ active, payload, label }) => {
   return null;
 };
 
-export default function CustomAreaChart({ 
-  data, 
-  title = "Chart Pengguna", 
-  subtitle = "Data pertambahan pengguna baru" 
-}) {
+export default function CustomAreaChart({ data }) {
   return (
     <div className="bg-white rounded-lg p-6">
       <div className="mb-6">
-        <h3 className="text-lg font-semibold text-gray-800">{title}</h3>
-        <p className="text-sm text-gray-600">{subtitle}</p>
+        <h3 className="text-md font-bold text-gray-800">Chart Pengguna</h3>
+        <p className="text-sm text-gray-600">Data pertambahan pengguna baru</p>
       </div>
       
       <div className="h-80">
