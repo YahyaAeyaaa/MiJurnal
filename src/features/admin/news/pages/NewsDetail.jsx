@@ -34,18 +34,20 @@ const NewsDetail = () => {
     <div className="flex flex-col gap-6">
       <BreadCrumbs manual={[{ label: "Detail Berita" }]} />
 
-      <div className="bg-white px-25 py-17 rounded-[10px]">
+      <div className="bg-white px-4 py-8 md:px-25 md:py-17 rounded-[10px]">
         {berita.thumbnail_url && (
           <img
             src={berita.thumbnail_url}
             alt={berita.title}
-            className="w-full rounded-[10px] mb-6 object-cover min-h-[400px]"
+            className="w-full rounded-[10px] mb-6 object-cover 
+                      h-auto max-h-[250px] md:max-h-[450px]"
           />
         )}
 
-        <div className="flex items-center gap-3 text-xs font-bold text-black/50 mb-4 uppercase">
+        <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-3 
+                  text-xs font-bold text-black/50 mb-4 uppercase">
           <span className="flex items-center gap-1">
-            Kategori <span className="text-black">{berita.category_id || "-"}</span>
+            Kategori <span className="text-black">{berita.category?.title || "-"}</span>
           </span>
           <span className="flex items-center gap-1">
             <FaCalendar /> {formatDate(berita.created_at)}
@@ -55,7 +57,7 @@ const NewsDetail = () => {
           </span>
         </div>
 
-        <h1 className="text-2xl md:text-[30px] font-extrabold text-black mb-4">
+        <h1 className="text-xl md:text-[30px] font-extrabold text-black mb-4">
           {berita.title}
         </h1>
 

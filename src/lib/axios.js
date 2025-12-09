@@ -4,12 +4,16 @@ import { API_CONFIG } from "../config/api";
 const apiClient = axios.create({
   baseURL: API_CONFIG.baseURL,
   timeout: API_CONFIG.timeout,
-  
 });
+
+const getStoredToken = () => {
+  // Support both "ingat saya" (localStorage) and session-only login
+  return localStorage.getItem("token") || sessionStorage.getItem("token");
+};
 
 apiClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem("token");
+    const token = getStoredToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }

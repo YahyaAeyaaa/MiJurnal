@@ -63,6 +63,12 @@ import PremiumPage from "../features/admin/rebuild/premium/pages/PremiumPage";
 import CreatePremiumPage from "../features/admin/rebuild/premium/pages/CreatePremiumPage";
 import EditPremiumPage from "../features/admin/rebuild/premium/pages/EditPremiumPage";
 import DetailPremiumPage from "../features/admin/rebuild/premium/pages/DetailPremiumPage";
+import PengajarPage from "../features/admin/sekolah/user/pengajar/pages/PengajarPage";
+import DetailPengajarPage from "../features/admin/sekolah/user/pengajar/pages/DetailPengajarPage";
+import SiswaPage from "../features/admin/sekolah/user/siswa/pages/SiswaPage";
+import DetailSiswaPage from "../features/admin/sekolah/user/siswa/pages/DetailSiswaPage";
+import PricingPage from "../features/admin/sekolah/premium/pages/PricingPage";
+import CheckoutPremium from "../features/admin/sekolah/premium/pages/CheckoutPremium";
 import TransaksiPage from "../features/admin/rebuild/transaksi/pages/TransaksiPage";
 import DetailTransaksiPage from "../features/admin/rebuild/transaksi/pages/DetailTransaksi";
 
@@ -307,14 +313,6 @@ export const router = createBrowserRouter([
         path: "premium/detail/:id",
         element: <DetailPremiumPage />
       },
-      {
-        path: "riwayat-transaksi",
-        element: <TransaksiPage />
-      },
-      {
-        path: "riwayat-transaksi/:id",
-        element: <DetailTransaksiPage />
-      },
     ]
   },
   {
@@ -336,7 +334,39 @@ export const router = createBrowserRouter([
       {
         path: 'kelas/:id',
         element: <ClassDetail />
-      }
+      },
+      {
+        path: "pengguna/pengajar",
+        element: <PengajarPage />
+      },
+      {
+        path: "pengguna/pengajar/:id",
+        element: <DetailPengajarPage />
+      },
+      {
+        path: "pengguna/siswa",
+        element: <SiswaPage />
+      },
+      {
+        path: "pengguna/siswa/:id",
+        element: <DetailSiswaPage />
+      },
+      {
+        path: "paket-premium",
+        element: <PricingPage />
+      },
+      {
+        path: "checkout-premium/:id",
+        element: <CheckoutPremium />
+      },
+      {
+        path: "riwayat-transaksi",
+        element: <TransaksiPage />
+      },
+      {
+        path: "riwayat-transaksi/:id",
+        element: <DetailTransaksiPage />
+      },
     ]
   },
   {

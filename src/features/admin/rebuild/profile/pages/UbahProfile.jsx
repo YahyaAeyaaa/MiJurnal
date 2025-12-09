@@ -12,14 +12,13 @@ import { Toasts } from "../../../../../utils/Toast";
 import LoadingSpinner from "../../../../../components/LoadingSpinner";
 import { profileSchema } from "../schemas/profileSchema";
 import { validateForm } from "../helper/validation";
-import { User } from "lucide-react";
 
 const UbahProfile = () => {
   const navigate = useNavigate();
   const { profile, isLoading: isLoadingProfile, error: profileError, refresh } = useProfile();
 
   const [formData, setFormData] = useState({
-    image: undefined, // undefined = no change, null = delete, File = new image
+    image: null,
     email: "",
     phone_number: "",
     office_address: "",
@@ -33,7 +32,7 @@ const UbahProfile = () => {
   useEffect(() => {
     if (profile) {
       setFormData({
-        image: undefined, // undefined means no change to photo
+        image: null, // Keep as null, user needs to select new image if they want to update
         email: profile.email || "",
         phone_number: profile.phone || "",
         office_address: profile.address || "",
@@ -52,18 +51,17 @@ const UbahProfile = () => {
   };
 
   const handleImageChange = (e) => {
-    const { name, value, error } = e.target;
-
-    if (error) {
-      setErrors((prev) => ({ ...prev, [name]: error }));
-    } else {
-      setErrors((prev) => ({ ...prev, [name]: "" }));
+    const file = e.target?.value;
+    
+    if (file instanceof File) {
+      setFormData((prev) => ({ ...prev, image: file }));
+    } else if (file === null) {
+      setFormData((prev) => ({ ...prev, image: "" }));
     }
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value, 
-    }));
+    
+    if (errors.image) {
+      setErrors((prev) => ({ ...prev, image: "" }));
+    }
   };
 
   const handleSubmit = async () => {
@@ -86,42 +84,23 @@ const UbahProfile = () => {
       formDataToSend.append("email", formData.email);
       formDataToSend.append("phone_number", formData.phone_number);
       formDataToSend.append("address", formData.office_address);
+
       if (formData.image instanceof File) {
         formDataToSend.append("photo", formData.image);
-      } else if (formData.image === null) {
-        formDataToSend.append("photo", ""); 
+      } else if (formData.image === "") {
+        formDataToSend.append("photo", "");
       }
 
       const updatedProfile = await updateProfile(formDataToSend);
 
       if (updatedProfile) {
-        const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
-        
-        const updatedUserData = {
-          ...storedUser,
-          profile: {
-            ...storedUser.profile,
-            name: formData.username,
-            email: formData.email,
-            address: formData.office_address,
-            phone: formData.phone_number,
-            photo: updatedProfile.photo || null, // Always update photo, even if null
-          }
-        };
-        
-        localStorage.setItem("user", JSON.stringify(updatedUserData));
-        
         Toasts("success", 3000, "Berhasil", "Profil berhasil diperbarui");
-        
         await refresh();
-        
         setTimeout(() => {
           navigate("/admin/profile");
-          window.location.reload();
         }, 1000);
       }
     } catch (error) {
-      // Handle validation errors from API
       if (error.errors) {
         const backendErrors = {};
         Object.keys(error.errors).forEach((key) => {
@@ -184,12 +163,7 @@ const UbahProfile = () => {
             onChange={handleImageChange}
             error={errors.image}
             note={profile?.photo ? "Kosongkan jika tidak ingin mengubah foto" : ""}
-            value={profile?.photo}
-            fallback={
-              <div className="w-full h-48 bg-gray-100 rounded-lg flex items-center justify-center">
-                <User className="w-16 h-16 text-gray-400" />
-              </div>
-            }
+            value={profile?.image}
           />
 
           <InputField

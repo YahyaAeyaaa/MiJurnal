@@ -55,7 +55,7 @@ const NewsAdd = () => {
                 <IoAlertCircleOutline /> {errors.thumbnailFile}
               </p>
             )}
-            <div className="relative p-1 w-[500px] h-[282px] rounded-lg flex items-center justify-center bg-[#F9FAFB] cursor-pointer hover:bg-gray-100 transition">
+            <div className="relative p-1 w-[220px] h-[150px] md:w-[500px] md:h-[282px] rounded-lg flex items-center justify-center bg-[#F9FAFB] cursor-pointer hover:bg-gray-100 transition">
               <svg
                 className="absolute inset-0 w-full h-full pointer-events-none rounded-lg"
                 xmlns="http://www.w3.org/2000/svg"

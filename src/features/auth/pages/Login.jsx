@@ -4,6 +4,7 @@ import InputField from "../../../components/common/InputField";
 import { highlightMiJurnal } from "../../../utils/highlightMiJurnal";
 import Button from "../../../components/common/Button";
 import { handleLoginFlow, getRememberedCredentials } from "../services/authService";
+import { loginSchema } from "../schema/loginSchema";
 
 export default function LoginPage() {
   const rememberedCredentials = getRememberedCredentials();
@@ -15,20 +16,66 @@ export default function LoginPage() {
     password: rememberedCredentials?.password || "",
   });
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
+  const [errors, setErrors] = useState({});
   const [errorMessage, setErrorMessage] = useState("");
   const [remember, setRemember] = useState(!!rememberedCredentials);
   const [isLoading, setIsLoading] = useState(false);
+  const [touched, setTouched] = useState({}); 
+  
   const navigate = useNavigate();
   const location = useLocation();
   const redirectPath = location.state?.from || "/admin/dashboard";
 
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+    
+    if (errors[name] && value.trim()) {
+      setErrors((prev) => ({ ...prev, [name]: "" }));
+    }
+    
+    setTouched((prev) => ({ ...prev, [name]: true }));
+  };
+
+  const handleBlur = (e) => {
+    const { name } = e.target;
+    
+    const fieldData = { [name]: formData[name] };
+    const fieldSchema = loginSchema.pick({ [name]: true });
+    const validation = fieldSchema.safeParse(fieldData);
+    
+    if (!validation.success) {
+      const fieldError = validation.error.errors[0]?.message;
+      if (fieldError) {
+        setErrors((prev) => ({ ...prev, [name]: fieldError }));
+      }
+    } else {
+      setErrors((prev) => ({ ...prev, [name]: "" }));
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
     setErrorMessage("");
+    setErrors({});
+
+    const validation = loginSchema.safeParse(formData);
+    
+    if (!validation.success) {
+      const fieldErrors = {};
+      
+      validation.error.issues.forEach((issue) => {
+        const fieldName = issue.path[0];
+        if (fieldName) {
+          fieldErrors[fieldName] = issue.message;
+        }
+      });
+      
+      setErrors(fieldErrors);
+      return;
+    }
+
     setIsLoading(true);
 
     const result = await handleLoginFlow({
@@ -101,8 +148,10 @@ export default function LoginPage() {
               placeholder="Masukkan email Anda"
               value={formData.email}
               onChange={handleChange}
+              onBlur={handleBlur}
               styleLabel='text-[16px] text-[#444B59] tracking-[0.1em]'
               styleInput='px-4 py-2'
+              error={errors.email}
               required
             />
 
@@ -113,9 +162,11 @@ export default function LoginPage() {
               placeholder="Masukkan password Anda"
               value={formData.password}
               onChange={handleChange}
+              onBlur={handleBlur}
               styleLabel='text-[16px] text-[#444B59] tracking-[0.1em]'
               styleInput='px-4 py-2'
               styleButton='top-3 right-4'
+              error={errors.password}
               required
             />
 
@@ -140,7 +191,7 @@ export default function LoginPage() {
               type="submit"
               loading={isLoading}
               loadingText="Memproses..."
-              disabled={!formData.email || !formData.password}
+              disabled={isLoading}
               fullWidth
               className="md:text-base font-extrabold rounded-full bg-gradient-to-r from-primary-orange to-primary-red text-white hover:opacity-90 transition tracking-[0.1em]"
             >

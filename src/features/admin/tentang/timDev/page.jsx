@@ -13,11 +13,6 @@ import { SECTION_IDS } from '../../../../constants/sections';
 import DeleteConfirmModal from '../../../../components/DeleteConfirmModal';
 
 const Page = () => {
-  const breadcrumbItems = [
-    { label: 'Dashboard', path: '/admin/dashboard' },
-    { label: 'Pengaturan Landing Page', path: '/admin/beranda' },
-    { label: 'Tentang Kami', path: '/admin/tentang' }
-  ];
 
   const navigate = useNavigate();
   const sectionId = SECTION_IDS.TENTANG_KAMI;
@@ -70,7 +65,7 @@ const Page = () => {
           <h1 className="text-2xl font-bold text-gray-800 mb-2">
             Section Tim Developer Tentang Kami
           </h1>
-          <BreadCrumbs items={breadcrumbItems} />
+          <BreadCrumbs manual={[{ label: "Section Tim Dev", path: "/admin/tentang/tim-dev" }]} />
         </div>
 
         <div className={`${CARD_STYLES.MAIN} p-8`}>
