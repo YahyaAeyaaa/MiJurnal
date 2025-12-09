@@ -61,7 +61,7 @@ export const useDashboard = () => {
         responseData = dummyData;
       } else {
         console.log('🌐 Refetching from API...');
-        const response = await apiClient.get('/school/dashboard');
+        const response = await apiClient.get('/dashboard-school');
         responseData = response.data.data;
       }
       
