@@ -116,7 +116,7 @@ export const getStoredUser = () => {
 };
 
 //  untuk ambil role dari response
-const extractUserRole = (data) => {
+export const extractUserRole = (data) => {
   if (data?.profile?.user?.role) {
     return data.profile.user.role;
   }

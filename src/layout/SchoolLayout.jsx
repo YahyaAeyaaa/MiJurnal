@@ -2,10 +2,12 @@ import { useState, useEffect } from "react";
 import { useLocation, useNavigate, Outlet } from "react-router-dom";
 import Navbar from "../components/sidebar/Navbar";
 import Sidebar from "../components/sidebar/SideBar";
+import { getStoredUser, extractUserRole } from "../features/auth/services/authService";
 
 export default function SchoolLayout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -23,6 +25,34 @@ export default function SchoolLayout() {
 
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
+  useEffect(() => {
+    const token = localStorage.getItem("token") || sessionStorage.getItem("token");
+
+    if (!token) {
+      navigate("/login", {
+        replace: true,
+        state: { from: location.pathname },
+      });
+      return;
+    }
+
+    const user = getStoredUser();
+    const role = extractUserRole(user);
+
+    if (role !== "school") {
+      // Blokir non-school mengakses /sekolah
+      const fallbackPath = role === "admin" ? "/admin/dashboard" : "/login";
+      navigate(fallbackPath, { replace: true });
+      return;
+    }
+
+    setIsCheckingAuth(false);
+  }, [navigate, location.pathname]);
+
+  if (isCheckingAuth) {
+    return null;
+  }
 
 
   return (
