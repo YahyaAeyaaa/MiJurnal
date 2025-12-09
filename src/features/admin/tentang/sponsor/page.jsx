@@ -63,8 +63,6 @@ const SponsorPage = () => {
       <div className="mb-6">
         <BreadCrumbs
           manual={[
-            { label: "Pengaturan Landing Page", path: "/admin/beranda" },
-            { label: "Tentang Kami", path: "/admin/tentang" },
             { label: "Section Sponsor", path: "/admin/sponsor" },
           ]}
         />

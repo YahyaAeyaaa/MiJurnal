@@ -165,12 +165,6 @@ const FeatureSection = ({ applicationId: propApplicationId }) => {
                                             <td className="px-6 py-4">
                                                 <div className="flex items-center gap-2">
                                                     <ActionButton
-                                                        onClick={() => handleView(feature.id)}
-                                                        icon={Eye}
-                                                        color="#3B82F6"
-                                                        hoverBg="#EBF8FF"
-                                                    />
-                                                    <ActionButton
                                                         onClick={() => handleEdit(feature)}
                                                         icon={Pencil}
                                                         color="#F59E0B"

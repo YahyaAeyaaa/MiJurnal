@@ -1,31 +1,36 @@
-import React from "react";
+import React, { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import classListData from "../data/class.json"
+import { useAssignmentDetail } from "../hooks/useAssignmentDetail"
 import Button from "../../../../components/common/Button";
 import { Icon } from "@iconify/react";
 import StudentTable from "../components/StudentTable";
 import BreadCrumbs from "../../../../components/common/BreadCrumbs";
+import { FilterDate } from "../components/FilterDate";
+
 const TaskDetail = () => {
   const { classId, taskId } = useParams();
   const navigate = useNavigate();
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
 
-  const kelas = classListData.find(
-    (item) => item.id.toString() === classId
-  );
+  const {
+    assignmentDetail,
+    filteredStudents,
+    loading,
+    currentPage,
+    itemsPerPage,
+    lastPage,
+    totalItems,
+    filters,
+    handleApplyFilter,
+    handleResetFilter,
+    handlePageChange,
+  } = useAssignmentDetail(classId, taskId);
 
-  if (!kelas) {
-    return (
-      <div className="p-6">
-        <p className="text-center text-gray-500">Kelas tidak ditemukan.</p>
-      </div>
-    );
+  if (loading) {
+    return <div className="p-6 text-center">Loading...</div>;
   }
 
-  const task = kelas.tugas.find(
-    (t) => t.id.toString() === taskId
-  );
-
-  if (!task) {
+  if (!assignmentDetail) {
     return (
       <div className="p-6">
         <p className="text-center text-gray-500">Tugas tidak ditemukan.</p>
@@ -35,13 +40,14 @@ const TaskDetail = () => {
 
   return (
     <div className="p-6">
-        <BreadCrumbs 
-          role="sekolah" 
-          manual={[
-          { label: `${kelas.title} (${kelas.teacher})` },
+      <BreadCrumbs 
+        role="sekolah" 
+        manual={[
+          { label: `Kelas` },
           { label: "Detail Tugas" }
-        ]} />
-        
+        ]} 
+      />
+      
       <div className="bg-white rounded-xl shadow-sm p-8 mt-6">
         <label className="block text-lg text-[#464646] font-semibold inter flex items-center gap-2">
           <Icon icon="mingcute:task-2-fill" width="20" className="text-primary-red" />
@@ -51,18 +57,18 @@ const TaskDetail = () => {
         <hr className="border-[#D9D9D9]/80 my-6" />
 
         <div className="grid grid-cols-1 md:grid-cols-3 inter gap-10">
-          <div className="space-y-5 px-8 ">
+          <div className="space-y-5 px-8">
             <div>
               <p className="text-sm font-medium text-[#686868]">Judul Tugas</p>
-              <p className="text-base  text-black">
-                {task.title}
+              <p className="text-base text-black">
+                {assignmentDetail.title}
               </p>
             </div>
 
             <div>
               <p className="text-sm font-medium text-[#686868]">Tanggal Dibuat</p>
-              <p className="text-base  text-black">
-                {task.date}
+              <p className="text-base text-black">
+                {assignmentDetail.created_at}
               </p>
             </div>
           </div>
@@ -70,13 +76,32 @@ const TaskDetail = () => {
           <div className="col-span-2">
             <p className="text-sm font-medium text-[#686868]">Deskripsi Tugas</p>
             <p className="text-[19px] leading-relaxed text-[#464646]">
-              {task.description}
+              {assignmentDetail.description}
             </p>
           </div>
         </div>
       </div>
 
-      <StudentTable students={task.students} />
+      <StudentTable 
+        students={assignmentDetail.students}
+        pagination={{
+          currentPage,
+          lastPage,
+          totalItems,
+          itemsPerPage,
+        }}
+        onPageChange={handlePageChange}
+        onFilterClick={() => setIsFilterOpen(true)}  
+        loading={loading}
+      />
+
+      <FilterDate
+        isOpen={isFilterOpen}
+        onClose={() => setIsFilterOpen(false)}
+        onApplyFilter={handleApplyFilter}
+        onResetFilter={handleResetFilter}
+        initialFilters={filters}
+      />
 
       <div className="flex justify-end mt-4">
         <Button
