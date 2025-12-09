@@ -92,7 +92,9 @@ export default function PengajarPage() {
             </button>
           </div>
 
-          <ExportButtons />
+           <div className="ml-auto w-full sm:w-auto flex justify-end">
+              <ExportButtons />
+          </div>
         </div>
 
         <div className="w-full border-b border-gray-300 mb-6"></div>
@@ -156,8 +158,8 @@ export default function PengajarPage() {
             />
 
             <div className="mt-8 flex flex-col">
-              <div className="text-sm text-gray-600">
-                Menampilkan {teachers.length} dari {totalItems} data
+              <div className="text-sm text-gray-600 hidden sm:block">
+                  Menampilkan {teachers.length} dari {totalItems} data
               </div>
 
               <div className="flex justify-end">

@@ -88,7 +88,9 @@ export default function SiswaPage() {
             </button>
           </div>
 
-          <ExportButtons />
+          <div className="ml-auto w-full sm:w-auto flex justify-end">
+              <ExportButtons />
+          </div>
         </div>
 
         {/* GARIS PEMBATAS */}
@@ -155,8 +157,8 @@ export default function SiswaPage() {
 
             {/* PAGINATION */}
             <div className="mt-8 flex flex-col">
-              <div className="text-sm text-gray-600">
-                Menampilkan {students.length} dari {totalItems} data
+              <div className="text-sm text-gray-600 hidden sm:block">
+                   Menampilkan {students.length} dari {totalItems} data
               </div>
 
               <div className="flex justify-end">
