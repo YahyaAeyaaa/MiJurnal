@@ -52,11 +52,13 @@ export default function TransaksiPage() {
             </div>
 
           </div>
+            <div className="flex justify-end w-full lg:w-auto">
             <ExportButtons 
               onExcel={onExcel}
               onCsv={onCsv}
               onPdf={onPdf}
             />
+          </div>
         </div>
 
         <TransaksiTable
