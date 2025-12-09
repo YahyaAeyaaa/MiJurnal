@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Calendar, ChevronDown } from 'lucide-react';
-import formatDate from '../../../helper/formatDate';
+import formatDate from '../../../../helper/formatDate';
 
 /**
  * Reusable date range filter component shared by Admin & School dashboards.

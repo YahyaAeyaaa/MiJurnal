@@ -238,6 +238,59 @@ export function useUserController() {
     }
   }, [filters, sortConfig, searchTerm, currentPage]);
 
+  const handleExportExcel = async () => {
+  try {
+    setLoading(true);
+    const apiParams = buildApiParams(filters, sortConfig, searchTerm, currentPage);
+    
+    const response = await userApi.exportExcel(apiParams);
+    
+    // Download file
+    const url = window.URL.createObjectURL(new Blob([response.data]));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `user_list_${new Date().toISOString().split('T')[0]}.xlsx`);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+    
+    Toasts("success", 3000, "Berhasil", "Data berhasil diexport ke Excel");
+  } catch (error) {
+    Toasts("danger", 3000, "Error", "Gagal mengexport data ke Excel");
+    console.error("Export Excel error:", error);
+  } finally {
+    setLoading(false);
+  }
+};
+
+const handleExportPDF = async () => {
+  try {
+    setLoading(true);
+    const apiParams = buildApiParams(filters, sortConfig, searchTerm, currentPage);
+    
+    const response = await userApi.exportPDF(apiParams);
+    
+    // Download file
+    const url = window.URL.createObjectURL(new Blob([response.data]));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `user_list_${new Date().toISOString().split('T')[0]}.pdf`);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+    
+    Toasts("success", 3000, "Berhasil", "Data berhasil diexport ke PDF");
+  } catch (error) {
+    Toasts("danger", 3000, "Error", "Gagal mengexport data ke PDF");
+    console.error("Export PDF error:", error);
+  } finally {
+    setLoading(false);
+  }
+};
+
+
   return {
     users,
     filteredUsers,
@@ -263,5 +316,7 @@ export function useUserController() {
     handleResetFilter,
     handlePageChange,
     handleView,
+    handleExportExcel,
+  handleExportPDF,
   };
 }
