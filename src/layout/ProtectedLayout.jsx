@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import Navbar from "../components/sidebar/Navbar";
 import Sidebar from "../components/sidebar/SideBar";
 import { Outlet } from "react-router-dom";
+import { getSessionRole } from "../features/auth/services/authService";
 
 export default function ProtectedLayout({ children }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -37,6 +38,15 @@ export default function ProtectedLayout({ children }) {
         replace: true,
         state: { from: location.pathname },
       });
+      return;
+    }
+
+    const role = getSessionRole();
+
+    if (role && role !== "admin") {
+      // redirect user yang bukan admin ke dashboard sesuai role mereka
+      const redirectPath = role === "school" ? "/sekolah/dashboard" : "/login";
+      navigate(redirectPath, { replace: true });
       return;
     }
 

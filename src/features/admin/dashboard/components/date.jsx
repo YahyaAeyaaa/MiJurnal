@@ -1,12 +1,45 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Calendar, ChevronDown } from 'lucide-react';
+import formatDate from '../../../helper/formatDate';
 
-export default function FilterPeriode({ onFilterChange }) {
+/**
+ * Reusable date range filter component shared by Admin & School dashboards.
+ * Props:
+ * - value: { from, to } in ISO string (controlled)
+ * - onApply: ({ from, to }) => void (used by School)
+ * - onFilterChange: ({ date_from, date_to }) => void (used by Admin)
+ * - defaultValue: { from, to } optional fallback when value empty
+ */
+export default function FilterPeriode({
+  value,
+  onApply,
+  onFilterChange,
+  defaultValue,
+}) {
   const [isOpen, setIsOpen] = useState(false);
-  const [startDate, setStartDate] = useState('01 Desember 2025');
-  const [endDate, setEndDate] = useState('31 Desember 2025');
-  const [startDateValue, setStartDateValue] = useState('2025-12-01');
-  const [endDateValue, setEndDateValue] = useState('2025-12-31');
+  const [fromIso, setFromIso] = useState(value?.from || defaultValue?.from || '');
+  const [toIso, setToIso] = useState(value?.to || defaultValue?.to || '');
+
+  useEffect(() => {
+    setFromIso(value?.from || defaultValue?.from || '');
+    setToIso(value?.to || defaultValue?.to || '');
+  }, [value?.from, value?.to, defaultValue?.from, defaultValue?.to]);
+
+  const displayLabel = useMemo(
+    () =>
+      `${formatDate(fromIso, { empty: 'Semua tanggal', day: '2-digit' })} - ${formatDate(
+        toIso,
+        { empty: 'Semua tanggal', day: '2-digit' },
+      )}`,
+    [fromIso, toIso],
+  );
+
+  const handleApply = () => {
+    const payload = { from: fromIso || '', to: toIso || '' };
+    onApply?.(payload);
+    onFilterChange?.({ date_from: payload.from, date_to: payload.to });
+    setIsOpen(false);
+  };
 
   return (
     <div className="relative">
@@ -21,7 +54,7 @@ export default function FilterPeriode({ onFilterChange }) {
           <div className="text-left">
             <p className="text-sm font-semibold text-gray-800">Filter Periode</p>
             <p className="text-xs text-gray-600">
-              {startDate} - {endDate}
+              {displayLabel}
             </p>
           </div>
         </div>
@@ -43,17 +76,8 @@ export default function FilterPeriode({ onFilterChange }) {
               <input
                 type="date"
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2D9CDB]"
-                value={startDateValue}
-                onChange={(e) => {
-                  const dateValue = e.target.value;
-                  setStartDateValue(dateValue);
-                  const date = new Date(dateValue);
-                  setStartDate(date.toLocaleDateString('id-ID', { 
-                    day: '2-digit', 
-                    month: 'long', 
-                    year: 'numeric' 
-                  }));
-                }}
+                value={fromIso}
+                onChange={(e) => setFromIso(e.target.value)}
               />
             </div>
             
@@ -62,30 +86,13 @@ export default function FilterPeriode({ onFilterChange }) {
               <input
                 type="date"
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2D9CDB]"
-                value={endDateValue}
-                onChange={(e) => {
-                  const dateValue = e.target.value;
-                  setEndDateValue(dateValue);
-                  const date = new Date(dateValue);
-                  setEndDate(date.toLocaleDateString('id-ID', { 
-                    day: '2-digit', 
-                    month: 'long', 
-                    year: 'numeric' 
-                  }));
-                }}
+                value={toIso}
+                onChange={(e) => setToIso(e.target.value)}
               />
             </div>
 
             <button
-              onClick={() => {
-                setIsOpen(false);
-                if (onFilterChange) {
-                  onFilterChange({
-                    date_from: startDateValue,
-                    date_to: endDateValue
-                  });
-                }
-              }}
+              onClick={handleApply}
               className="w-full bg-[#2D9CDB] text-white py-2 rounded-lg text-sm font-semibold hover:bg-[#2589C8] transition-colors"
             >
               Terapkan Filter

@@ -33,22 +33,25 @@ const CustomLegend = ({ payload }) => {
   );
 };
 
-export default function TeacherBarChart({ data }) {
+export default function TeacherBarChart({ 
+  data, 
+  title = "Chart Penambahan Guru" 
+}) {
   return (
     <div className="bg-white rounded-lg p-6">
       <div className="mb-6">
-        <h3 className="text-lg font-semibold text-gray-800">Chart Penambahan Guru</h3>
+        <h3 className="text-lg font-semibold text-gray-800">{title}</h3>
       </div>
       
       <div className="h-80">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={data}
-            margin={{ top: 5, right: 30, bottom: 5 }}
+            margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
             maxBarSize={20}
             barGap={2}
             barCategoryGap="20%"
-            >
+          >
             <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
             <XAxis 
               dataKey="year" 
@@ -85,4 +88,3 @@ export default function TeacherBarChart({ data }) {
     </div>
   );
 }
-
