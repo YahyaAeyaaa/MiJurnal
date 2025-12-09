@@ -356,7 +356,7 @@ export const router = createBrowserRouter([
         element: <PricingPage />
       },
       {
-        path: "checkout-premium",
+        path: "checkout-premium/:id",
         element: <CheckoutPremium />
       },
       {

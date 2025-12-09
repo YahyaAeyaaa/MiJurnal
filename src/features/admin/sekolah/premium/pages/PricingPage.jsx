@@ -27,6 +27,7 @@ export default function PricingPage() {
           packages.map((item) => (
             <PremiumCard
               key={item.id}
+              id={item.id} 
               title={item.title}
               subtitle={item.subtitle}
               price={`Rp ${item.price.toLocaleString("id-ID")}`}
