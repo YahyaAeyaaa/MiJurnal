@@ -1,24 +1,54 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 
-export default function FilterModal({ open, onClose, filters, setFilters, onApply, onReset }) {
+export default function FilterModal({ open, onClose, filters, onApply, onReset }) {
+  const [tempFilters, setTempFilters] = useState({
+    role: "",
+    status: "",
+    start: "",
+    end: "",
+  });
+
+  useEffect(() => {
+    if (open) {
+      setTempFilters(filters);
+    }
+  }, [open, filters]);
+
+  const handleApply = () => {
+    onApply(tempFilters); 
+  };
+
+  const handleReset = () => {
+    const resetFilters = {
+      role: "",
+      status: "",
+      start: "",
+      end: "",
+    };
+    setTempFilters(resetFilters);
+    onReset(resetFilters);
+  };
+
+  const handleClose = () => {
+    setTempFilters(filters);
+    onClose();
+  };
+
   if (!open) return null;
 
   return (
     <div className="fixed inset-0 bg-black/40 flex justify-center items-center z-50">
       <div className="bg-white rounded-xl p-6 w-[420px] shadow-lg">
-        
         <h2 className="text-lg font-bold mb-2">Filter Data</h2>
-        {/* Garis pembatas */}
         <hr className="border-t border-gray-300 mb-4" />
 
         <div className="flex gap-4">
-          {/* KIRI */}
           <div className="w-1/2">
             <label className="text-sm font-semibold">Role</label>
             <select
-              value={filters.role}
-              onChange={(e) => setFilters((f) => ({ ...f, role: e.target.value }))}
-              className="w-full mt-1 mb-4 border p-2 rounded-lg"
+              value={tempFilters.role}
+              onChange={(e) => setTempFilters((f) => ({ ...f, role: e.target.value }))}
+              className="w-full mt-1 mb-4 border p-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#AA494E]"
             >
               <option value="">Semua</option>
               <option value="Pengajar">Pengajar</option>
@@ -29,19 +59,18 @@ export default function FilterModal({ open, onClose, filters, setFilters, onAppl
             <label className="text-sm font-semibold">Tanggal mulai bergabung</label>
             <input
               type="date"
-              value={filters.start}
-              onChange={(e) => setFilters((f) => ({ ...f, start: e.target.value }))}
-              className="w-full mt-1 mb-4 border p-2 rounded-lg"
+              value={tempFilters.start}
+              onChange={(e) => setTempFilters((f) => ({ ...f, start: e.target.value }))}
+              className="w-full mt-1 mb-4 border p-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#AA494E]"
             />
           </div>
 
-          {/* KANAN */}
           <div className="w-1/2">
             <label className="text-sm font-semibold">Status</label>
             <select
-              value={filters.status}
-              onChange={(e) => setFilters((f) => ({ ...f, status: e.target.value }))}
-              className="w-full mt-1 mb-4 border p-2 rounded-lg"
+              value={tempFilters.status}
+              onChange={(e) => setTempFilters((f) => ({ ...f, status: e.target.value }))}
+              className="w-full mt-1 mb-4 border p-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#AA494E]"
             >
               <option value="">Semua</option>
               <option value="Premium">Premium</option>
@@ -51,26 +80,32 @@ export default function FilterModal({ open, onClose, filters, setFilters, onAppl
             <label className="text-sm font-semibold">Tanggal terakhir bergabung</label>
             <input
               type="date"
-              value={filters.end}
-              onChange={(e) => setFilters((f) => ({ ...f, end: e.target.value }))}
-              className="w-full mt-1 mb-4 border p-2 rounded-lg"
+              value={tempFilters.end}
+              onChange={(e) => setTempFilters((f) => ({ ...f, end: e.target.value }))}
+              className="w-full mt-1 mb-4 border p-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#AA494E]"
             />
           </div>
         </div>
 
         <div className="flex justify-between mt-4">
-          <button className="px-4 py-2 border rounded-lg" onClick={onReset}>
+          <button 
+            className="px-4 py-2 border rounded-lg hover:bg-gray-50 transition-colors" 
+            onClick={handleReset}
+          >
             Reset
           </button>
 
           <div className="flex gap-3">
-            <button className="px-4 py-2 border rounded-lg" onClick={onClose}>
+            <button 
+              className="px-4 py-2 border rounded-lg hover:bg-gray-50 transition-colors" 
+              onClick={handleClose}
+            >
               Batal
             </button>
 
             <button
-              className="px-4 py-2 bg-[#AA494E] text-white rounded-lg"
-              onClick={onApply}
+              className="px-4 py-2 bg-[#AA494E] text-white rounded-lg hover:bg-[#8F3B3F] transition-colors"
+              onClick={handleApply}
             >
               Terapkan
             </button>
