@@ -10,18 +10,18 @@ export default function CheckoutPremium() {
   const { data: packageDetail, loading, error } = usePremiumDetail(id);
 
   const EWALLET_OPTIONS = [
-    { name: "QRIS", logo: "/qris.png" },
-    { name: "Gopay", logo: "/gopay.png" },
-    { name: "Dana", logo: "/dana.png" },
-    { name: "OVO", logo: "/ovo.png" },
-    { name: "LinkAja", logo: "/icons/linkaja.png" },
+    { name: "QRIS", logo: "/images/payment/e-wallet/QRIS.png" },
+    { name: "Gopay", logo: "/images/payment/e-wallet/gopay.png" },
+    { name: "Dana", logo: "/images/payment/e-wallet/Dana.png" },
+    { name: "OVO", logo: "/images/payment/e-wallet/ovo.png" },
+    { name: "LinkAja", logo: "/images/payment/e-wallet/linkaja.png" },
   ];
 
   const BANK_OPTIONS = [
-    { name: "Bank Central Indonesia", short: "BCA", logo: "/icons/bca.png" },
-    { name: "Bank Negara Indonesia", short: "BNI", logo: "/icons/bni.png" },
-    { name: "Bank Rakyat Indonesia", short: "BRI", logo: "/icons/bri.png" },
-    { name: "Bank Mandiri", short: "Mandiri", logo: "/icons/mandiri.png" },
+    { name: "Bank Central Indonesia", short: "BCA", logo: "/images/payment/bank/bca.png" },
+    { name: "Bank Negara Indonesia", short: "BNI", logo: "/images/payment/bank/bni.png" },
+    { name: "Bank Rakyat Indonesia", short: "BRI", logo: "/images/payment/bank/bri.png" },
+    { name: "Bank Mandiri", short: "Mandiri", logo: "/images/payment/bank/mandiri.png" },
   ];
 
   // Loading & Error States
