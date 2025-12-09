@@ -38,7 +38,7 @@ const ApplicationSection = ({ showViewAllButton = true }) => {
           buttonText={app.buttonText || "Lihat Detail"}
           buttonColor={app.textColor || "#DC143C"} 
           image={app.image}
-          linkRoute={app.buttonLink}  
+          linkRoute={app.slug ? `/aplikasi/${app.slug}` : "/aplikasi"} 
           reverse={index % 2 === 1}
           mirror={index % 2 === 1}
           gradientColor1={app.gradientColor1 || "#DC143C"}
