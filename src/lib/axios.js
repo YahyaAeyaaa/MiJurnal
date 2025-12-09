@@ -7,8 +7,8 @@ const apiClient = axios.create({
 });
 
 const getStoredToken = () => {
-  // Support both "ingat saya" (localStorage) and session-only login
-  return localStorage.getItem("token") || sessionStorage.getItem("token");
+  // Semua session selalu di localStorage
+  return localStorage.getItem("token");
 };
 
 apiClient.interceptors.request.use(
