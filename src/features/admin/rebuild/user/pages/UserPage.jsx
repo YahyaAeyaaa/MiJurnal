@@ -87,7 +87,9 @@ export default function UserPage() {
             </button>
           </div>
 
-          <ExportButtons />
+          <div className="ml-auto">
+  <ExportButtons />
+</div>
         </div>
 
         {loading ? (
@@ -168,7 +170,7 @@ export default function UserPage() {
                 Menampilkan {filteredUsers.length} dari {totalItems} data
               </div>
 
-              <div className="flex justify-end">
+              <div className="flex justify-center md:justify-end w-full">
                 <Pagination
                   currentPage={currentPage}
                   totalPages={lastPage}
