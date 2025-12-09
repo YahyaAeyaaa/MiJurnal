@@ -66,6 +66,9 @@ import DetailPremiumPage from "../features/admin/rebuild/premium/pages/DetailPre
 import TransaksiPage from "../features/admin/rebuild/transaksi/pages/TransaksiPage";
 import DetailTransaksiPage from "../features/admin/rebuild/transaksi/pages/DetailTransaksi";
 
+import SchoolDashboard from "../features/school/dashboard/pages/SchoolDashboard";
+import SubscribePage from "../features/school/subscribe/pages/SubscribePage";
+import DetailSubscribePage from "../features/school/subscribe/pages/DetailSubscribePage";
 
 export const router = createBrowserRouter([
   {
@@ -322,6 +325,10 @@ export const router = createBrowserRouter([
     element: <SchoolLayout />,
     children: [
       {
+        path: 'dashboard',
+        element: <SchoolDashboard />
+      },
+      {
         path: 'kelas',
         element: <ClassListPage />
       },
@@ -334,8 +341,12 @@ export const router = createBrowserRouter([
         element: <JournalDetail />
       },
       {
-        path: 'kelas/:id',
-        element: <ClassDetail />
+        path: 'riwayat-transaksi',
+        element: <SubscribePage />
+      },
+      {
+        path: 'riwayat-transaksi/:id',
+        element: <DetailSubscribePage />
       }
     ]
   },
