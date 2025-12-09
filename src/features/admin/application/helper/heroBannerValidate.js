@@ -18,13 +18,12 @@ export const heroBannerSchema = z.object({
   buttonText: z
     .string()
     .trim()
-    .optional()
-    .or(z.literal("")),
+    .min(1, "Label CTA wajib diisi"),
   buttonLink: z
     .string()
     .trim()
-    .optional()
-    .or(z.literal("")),
+    .min(1, "Link CTA wajib diisi")
+    .url("Link CTA harus berupa URL yang valid"),
   image: z.any().optional().nullable(),
   published: z.boolean().optional(),
 });

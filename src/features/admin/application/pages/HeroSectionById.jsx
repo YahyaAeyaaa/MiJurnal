@@ -135,6 +135,7 @@ const HeroSectionById = ({ applicationId: propApplicationId }) => {
               label="Label Tombol CTA"
               placeholder="Masukkan label untuk tombol CTA"
               name="buttonText"
+              required
               value={formData.buttonText}
               onChange={handleInputChange}
               error={formErrors.buttonText}
@@ -144,6 +145,8 @@ const HeroSectionById = ({ applicationId: propApplicationId }) => {
               label="Link Tombol CTA"
               placeholder="Masukkan link untuk tombol CTA"
               name="buttonLink"
+              type="url"
+              required
               value={formData.buttonLink}
               onChange={handleInputChange}
               error={formErrors.buttonLink}
