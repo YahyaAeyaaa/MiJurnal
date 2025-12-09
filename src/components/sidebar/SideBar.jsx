@@ -43,7 +43,7 @@ export default function Sidebar({ isSidebarOpen, toggleSidebar, isMobile, role})
       )}
 
       <aside
-        className={`fixed top-0 left-0 h-screen bg-white border-r border-gray-200 z-140 flex flex-col transition-all duration-500
+        className={`fixed top-0 left-0 h-screen bg-white border-r border-gray-200 z-30 flex flex-col transition-all duration-500
         overflow-visible
         ${
           isMobile

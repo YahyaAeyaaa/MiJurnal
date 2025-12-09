@@ -15,3 +15,10 @@ export const absenceOptions = [
   { value: "Alpha", label: "Alpha" }
 ];
 
+export const STATUS_MAP = {
+  sick: "Sakit",
+  permit: "Izin",
+  alpha: "Alpha",
+  present: "Hadir",
+};
+
