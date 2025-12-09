@@ -33,6 +33,9 @@ export default function UserPage() {
     handleResetFilter,
     handlePageChange,
     handleView,
+
+    handleExportExcel,
+    handleExportPDF,
   } = useUserController();
 
   const renderRole = (role) => {
@@ -88,8 +91,11 @@ export default function UserPage() {
           </div>
 
           <div className="ml-auto">
-  <ExportButtons />
-</div>
+            <ExportButtons 
+              onExportExcel={handleExportExcel}
+              onExportPDF={handleExportPDF}
+            />
+          </div>
         </div>
 
         {loading ? (
