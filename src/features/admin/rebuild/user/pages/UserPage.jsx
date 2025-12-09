@@ -125,7 +125,9 @@ export default function UserPage() {
           </div>
 
           {/* DOWNLOAD BUTTONS */}
-          <ExportButtons />
+          <div className="flex justify-end w-full lg:w-auto">
+    <ExportButtons />
+  </div>
         </div>
 
         {/* TABLE */}
@@ -144,7 +146,7 @@ export default function UserPage() {
 
             {
               label: (
-                <div className="flex items-center gap-2 cursor-pointer" onClick={() => requestSort("tanggal")}>
+                <div className="flex items-center gap-2 cursor-pointer">
                   Tanggal Bergabung
                 </div>
               ),
