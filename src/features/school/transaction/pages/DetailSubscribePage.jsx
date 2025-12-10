@@ -1,11 +1,14 @@
 import { useParams, useNavigate } from "react-router-dom";
 import Button from "../../../../components/common/Button";
 import { QRCodeSVG } from "qrcode.react";
-import dummyLangganan from "../data/subscribe";
+
+import subscribeData from "../data/subscribe.json";
 
 export default function DetailSubscribePage() {
   const { id } = useParams();
   const navigate = useNavigate();
+
+  const dummyLangganan = subscribeData.dummyLangganan;
 
   const data = dummyLangganan.find(item => item.id === Number(id));
 
@@ -45,58 +48,38 @@ export default function DetailSubscribePage() {
         </div>
 
         <div className="border border-black overflow-auto mt-3">
-        <table className="w-full border-collapse min-w-[650px]">
+          <table className="w-full border-collapse min-w-[650px]">
             <thead className="bg-[#d21f28] text-white">
-            <tr>
-                <th className="py-3 px-4 text-center text-sm font-semibold border-r w-[50px]">
-                No.
-                </th>
-                <th className="py-3 px-4 text-center text-sm font-semibold border-r">
-                Nama Paket
-                </th>
-                <th className="py-3 px-4 text-center text-sm font-semibold border-r">
-                Masa Berlaku
-                </th>
-                <th className="py-3 px-4 text-center text-sm font-semibold border-r">
-                Metode Pembayaran
-                </th>
-                <th className="py-3 px-4 text-center text-sm font-semibold">
-                Total Tagihan
-                </th>
-            </tr>
+              <tr>
+                <th className="py-3 px-4 text-center text-sm font-semibold border-r w-[50px]">No.</th>
+                <th className="py-3 px-4 text-center text-sm font-semibold border-r">Nama Paket</th>
+                <th className="py-3 px-4 text-center text-sm font-semibold border-r">Masa Berlaku</th>
+                <th className="py-3 px-4 text-center text-sm font-semibold border-r">Metode Pembayaran</th>
+                <th className="py-3 px-4 text-center text-sm font-semibold">Total Tagihan</th>
+              </tr>
             </thead>
 
             <tbody>
-            <tr className="border-b border-black">
+              <tr className="border-b border-black">
                 <td className="py-3 px-4 text-center font-semibold border-r">1</td>
-                <td className="py-3 px-4 text-center font-semibold border-r">
-                {data.paket}
-                </td>
-                <td className="py-3 px-4 text-center font-semibold border-r">
-                {detail.masa_berlaku}
-                </td>
-                <td className="py-3 px-4 text-center font-semibold border-r">
-                {detail.metode}
-                </td>
+                <td className="py-3 px-4 text-center font-semibold border-r">{data.paket}</td>
+                <td className="py-3 px-4 text-center font-semibold border-r">{detail.masa_berlaku}</td>
+                <td className="py-3 px-4 text-center font-semibold border-r">{detail.metode}</td>
                 <td className="py-3 px-4 text-center font-semibold">
-                Rp {detail.total.toLocaleString("id-ID")}
+                  Rp {detail.total.toLocaleString("id-ID")}
                 </td>
-            </tr>
+              </tr>
 
-            {/* SUBTOTAL */}
-            <tr>
-                <td
-                colSpan={4}
-                className="py-3 px-4 text-right font-semibold border-r"
-                >
-                Subtotal
+              <tr>
+                <td colSpan={4} className="py-3 px-4 text-right font-semibold border-r">
+                  Subtotal
                 </td>
                 <td className="py-3 px-4 text-center font-semibold">
-                Rp {detail.total.toLocaleString("id-ID")}
+                  Rp {detail.total.toLocaleString("id-ID")}
                 </td>
-            </tr>
+              </tr>
             </tbody>
-        </table>
+          </table>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 mt-10 text-xs text-gray-900 gap-8">

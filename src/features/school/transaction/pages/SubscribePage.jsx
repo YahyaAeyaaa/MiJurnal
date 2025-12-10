@@ -8,7 +8,7 @@ import ModalFilter from "../../../admin/rebuild/transaksi/components/ModalFilter
 import ExportButtons from "../../../../components/common/ExportButtons";
 
 import SubscribeTable from "../components/SubscribeTable";
-import dummyLangganan from "../data/subscribe";
+import data from "../data/subscribe.json";
 import { SlidersHorizontal } from "lucide-react";
 
 export default function SubscribePage() {
@@ -53,16 +53,16 @@ export default function SubscribePage() {
         </div>
 
         <SubscribeTable
-          data={dummyLangganan.map((item, idx) => ({
+        data={data.dummyLangganan.map((item, idx) => ({
             ...item,
             no: idx + 1,
-          }))}
-          onView={handleView}
+        }))}
+        onView={handleView}
         />
 
         <div className="flex flex-col md:flex-row items-center justify-between gap-3 w-full mt-8">
-          <p className="text-[13px] inter font-medium text-[#8B8B8B] text-center md:text-left">
-            Menampilkan {dummyLangganan.length} data
+          <p className="text-[13px] inter font-medium text-[#8B8B8B]">
+            Menampilkan {data.dummyLangganan.length} data
           </p>
 
           <Pagination currentPage={1} totalPages={1} onPageChange={() => {}} />
