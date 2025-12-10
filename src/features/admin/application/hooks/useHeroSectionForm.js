@@ -7,7 +7,8 @@ import { validateHeroSectionForm } from "../helper/Validate";
  * Custom hook for managing hero section form
  * @returns {Object} Form state, handlers, and submission logic
  */
-export const useHeroSectionForm = () => {
+export const useHeroSectionForm = (options = {}) => {
+  const { onSuccess } = options;
   const navigate = useNavigate();
   const { heroData, isLoading, error, createHero, refresh } = useHeroSection();
 
@@ -89,6 +90,12 @@ export const useHeroSectionForm = () => {
         image: null,
       });
       setFormErrors({});
+
+      if (onSuccess) {
+        onSuccess();
+      } else {
+        navigate("/admin/aplikasi");
+      }
     } catch (err) {
       // Handle validation errors from backend
       if (err.response?.status === 422 && err.response?.data?.errors) {
