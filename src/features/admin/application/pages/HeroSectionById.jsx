@@ -91,6 +91,17 @@ const HeroSectionById = ({ applicationId: propApplicationId }) => {
               error={formErrors.image}
             />
 
+            {banner?.image && !formData.image && (
+              <div className="mb-4">
+                <p className="text-xs text-[#000405]/60 mb-1">Gambar saat ini:</p>
+                <img
+                  src={banner.image}
+                  alt={banner.title}
+                  className="w-full max-w-md rounded-lg object-cover border border-gray-200"
+                />
+              </div>
+            )}
+
             <InputField
               label="Masukkan Headline"
               placeholder="Masukkan Headline Landing Page"
