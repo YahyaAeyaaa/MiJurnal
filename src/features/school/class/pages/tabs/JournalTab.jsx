@@ -8,7 +8,7 @@ import { FaEye } from "react-icons/fa6";
 import Button from "../../../../../components/common/Button";
 import { useNavigate } from "react-router-dom";
 import { FilterDate } from "../../components/FilterDate";
-import { useJournalTabController } from "../../hooks/useJournalTabController";
+import { useJournalTabController } from "../../hooks/useJournalTabController"
 
 export default function JournalTab({ classId, jurnal }) {
   const navigate = useNavigate();

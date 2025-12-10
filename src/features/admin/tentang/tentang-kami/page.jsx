@@ -17,10 +17,10 @@ const Tentang = () => {
   aboutData,
 } = useAboutForm();
 
-  const submitAndBack = async () => {
-    const ok = await handleSubmit();
-    if (ok) navigate("/admin/tentang");
-  };
+ const submitAndBack = async () => {
+  const ok = await handleSubmit();
+  if (ok) navigate("/admin/tentang");
+};
 
   return (
     <div className="min-h-screen">
@@ -31,7 +31,7 @@ const Tentang = () => {
         <BreadCrumbs manual={[{ label: "Description Section" }]} />
       </div>
 
-      <form className="space-y-8">
+      <div className="space-y-8">
         {/* Section Tentang Kami */}
         <FormSection
           title="Section Tentang Kami"
@@ -94,7 +94,7 @@ const Tentang = () => {
             error : errors?.deskripsiPencapaian,
           }}
         />
-      </form>
+      </div>
 
       <div className={`${CARD_STYLES.ACTION} mt-6`}>
         <ActionButtons
