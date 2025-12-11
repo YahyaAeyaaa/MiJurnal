@@ -6,7 +6,7 @@ import LoadingSpinner from "../../../../../components/LoadingSpinner";
 import { FaEye } from "react-icons/fa6";
 import Button from "../../../../../components/common/Button";
 import { useNavigate } from "react-router-dom";
-import { useStudentTabController } from "../../hooks/useStudentTab";
+import { useStudentTabController } from '../../hooks/useStudentTab'
 
 export default function StudentTab({ classId, students = [] }) {
   const navigate = useNavigate();

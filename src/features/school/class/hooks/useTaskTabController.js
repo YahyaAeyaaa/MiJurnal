@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Toasts } from "../../../../utils/Toast";
-import apiClient from "../../../../lib/axios";
+import { useClassApi } from "../api/apiClass";
 
 export function useTaskTabController(classId) {
+  const classApi = useClassApi();
   const navigate = useNavigate();
   const [tasks, setTasks] = useState([]);
   const [filteredTasks, setFilteredTasks] = useState([]);
@@ -20,44 +21,43 @@ export function useTaskTabController(classId) {
   });
 
   const [searchTerm, setSearchTerm] = useState("");
-  const isMountedRef = useRef(false);
+  const lastFiltersRef = useRef({});
 
   const fetchData = async (filterParams = {}, search = "", page = 1) => {
     setLoading(true);
 
     try {
-      const params = {
-        page: page,
-        per_page: itemsPerPage,
-        type: 'assignments',
-      };
+      const params = { page };
 
       if (search) {
-        params.search = search;
+        params.search_assignment = search;
       }
 
       if (filterParams.created_from) {
-        params.start_date = filterParams.created_from;
+        params.start_assignment = filterParams.created_from;
       }
 
       if (filterParams.created_to) {
-        params.end_date = filterParams.created_to;
+        params.end_assignment = filterParams.created_to;
       }
 
-      const response = await apiClient.get(
-        `/school-classrooms/${classId}`,
-        { params }
-      );
+      const response = await classApi.detail(classId, params);
+      const assignmentsData = response?.data?.data?.assignments;
 
-      if (response.data.meta.code === 200) {
-        const assignmentsData = response.data.data.assignments;
-        
-        setTasks(assignmentsData.data);
-        setFilteredTasks(assignmentsData.data);
-        setTotalItems(assignmentsData.pagination.total);
-        setCurrentPage(assignmentsData.pagination.current_page);
-        setTotalPages(assignmentsData.pagination.last_page);
+      if (!assignmentsData) {
+        setTasks([]);
+        setFilteredTasks([]);
+        setTotalItems(0);
+        setTotalPages(1);
+        setLoading(false);
+        return;
       }
+
+      setTasks(assignmentsData.data || []);
+      setFilteredTasks(assignmentsData.data || []);
+      setTotalItems(assignmentsData.total || 0);
+      setCurrentPage(assignmentsData.current_page || page);
+      setTotalPages(assignmentsData.last_page || 1);
     } catch (error) {
       Toasts("danger", 3000, "Error", "Gagal mengambil data tugas");
       console.error("Fetch error:", error);
@@ -101,14 +101,23 @@ export function useTaskTabController(classId) {
   };
 
   useEffect(() => {
-    if (!isMountedRef.current) {
-      isMountedRef.current = true;
-      fetchData(filters, searchTerm, currentPage);
-      return;
-    }
-
     fetchData(filters, searchTerm, currentPage);
-  }, [filters, searchTerm, currentPage, classId]);
+  }, []);
+
+  useEffect(() => {
+    const currentState = {
+      filters,
+      searchTerm,
+      currentPage,
+    };
+
+    const lastState = lastFiltersRef.current;
+
+    if (JSON.stringify(currentState) !== JSON.stringify(lastState)) {
+      lastFiltersRef.current = currentState;
+      fetchData(filters, searchTerm, currentPage);
+    }
+  }, [filters, searchTerm, currentPage]);
 
   return {
     tasks,

@@ -8,7 +8,7 @@ import LoadingSpinner from "../../../../../components/LoadingSpinner";
 import { FilterDate } from "../../components/FilterDate";
 import { FaEye } from "react-icons/fa6";
 import { useNavigate } from "react-router-dom";
-import { useTaskTabController } from "../../hooks/useTaskTabController";
+import { useTaskTabController } from '../../hooks/useTaskTabController'
 
 export default function TasksTab({ classId, tugas }) {
   const navigate = useNavigate();

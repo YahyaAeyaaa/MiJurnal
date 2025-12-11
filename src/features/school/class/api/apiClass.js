@@ -8,8 +8,8 @@ export const useClassApi = () => {
     return response;
   };
 
-  const detail = async (id) => {
-    const response = await api.get(`/school-classrooms/${id}`);
+  const detail = async (id, params = {}) => { 
+    const response = await api.get(`/school-classrooms/${id}`, { params });
     return response;
   };
 

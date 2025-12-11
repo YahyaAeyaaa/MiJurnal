@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import useAboutSection from "../controller/useAboutSection";
 import { aboutSchema } from "../../../beranda/schemas/aboutSchema";
-import { z } from "zod";
-import { Toasts } from "../../../../../utils/Toast";
 import { fixUrl } from "../../../../../utils/fixUrl";
 
 export const useAboutForm = () => {
@@ -19,7 +17,6 @@ export const useAboutForm = () => {
 
   const [errors, setErrors] = useState({});
 
-  //  FORMAT ERROR ZOD
   const formatZodErrors = (issues) => {
     const formatted = {
       deskripsiHalaman1: null,
@@ -38,7 +35,6 @@ export const useAboutForm = () => {
     return formatted;
   };
 
-  // SET VALUE AWAL
   useEffect(() => {
     if (!aboutData) return;
 
@@ -51,7 +47,6 @@ export const useAboutForm = () => {
     });
   }, [aboutData]);
 
-  // HANDLE CHANGE
   const handleChange = (name, valueOrEvent) => {
     if (valueOrEvent?.target?.files?.[0]) {
       setForm((prev) => ({
@@ -77,13 +72,12 @@ export const useAboutForm = () => {
     setErrors((prev) => ({ ...prev, [name]: null }));
   };
 
-  // HANDLE SUBMIT
   const handleSubmit = async () => {
     if (!sectionId) return false;
 
     const mode = aboutData?.id ? "edit" : "add";
     const schema = aboutSchema(mode);
-
+    
     setErrors({}); 
 
     const result = schema.safeParse(form);
@@ -91,8 +85,6 @@ export const useAboutForm = () => {
     if (!result.success) {
       const formatted = formatZodErrors(result.error.issues);
       setErrors(formatted);
-
-      result.error.issues.forEach((err) => Toasts.error(err.message));
 
       return false;
     }

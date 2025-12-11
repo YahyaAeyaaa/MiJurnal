@@ -51,6 +51,7 @@ export default function FaqSectionPage() {
     const success = await submit(faqs, recordMap);
     if (success) {
       await refetchFaqs();
+      navigate(-1); 
     }
   };
 

@@ -86,17 +86,16 @@ export default function ClassDetail() {
 
       <div>
         {activeTab === "tasks" && (
-          <TasksTab classId={id} tugas={data.assignments} />
+          <TasksTab classId={id}  />
         )}
 
         {activeTab === "journals" && (
-          <JournalTab classId={id} jurnal={data.journals} />
+          <JournalTab classId={id} />
         )}
 
         {activeTab === "students" && (
           <StudentTab 
-            classId={id} 
-            students={data.students || []} 
+            classId={id}  
           />
         )}
       </div>
