@@ -1,23 +1,33 @@
-import TestimonialTable from "../components/TestimonialTable";
-import BreadCrumbs from "../../../../components/common/BreadCrumbs";
-import InputField from "../../../../components/common/InputField";
+import { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 import { IoAddCircleOutline } from "react-icons/io5";
+import BreadCrumbs from "../../../../components/common/BreadCrumbs";
 import Button from "../../../../components/common/Button";
+import Pagination from "../../../../components/Pagination";
+import TestimonialTable from "../components/TestimonialTable";
+import InputField from "../../../../components/common/InputField";
 import DeleteConfirmModal from "../../../../components/DeleteConfirmModal";
 import useTestimonialSectionPage from "../hooks/useTestimonialPage";
+import { SECTION_IDS } from "../../../../constants/sections";
 
 export default function TestimonialSectionPage() {
+  const SECTION_ID = SECTION_IDS.LANDING_PAGE;
+  
   const {
     testimonials,
     leadInText,
     setLeadInText,
     loading,
+    currentPage,
+    lastPage,
+    totalItems,
+    handlePageChange,
     handleSave,
     handleAddTestimonial,
     handleDeleteClick,
     handleView,
     handleEditTestimonial,
-  } = useTestimonialSectionPage();
+  } = useTestimonialSectionPage(SECTION_ID);
 
   return (
     <div className="flex flex-col gap-6 max-w-7xl">
@@ -60,6 +70,21 @@ export default function TestimonialSectionPage() {
           onEdit={handleEditTestimonial}
           onDelete={handleDeleteClick}
         />
+
+        {/* Pagination */}
+        <div className="mt-8 flex flex-col">
+          <div className="text-sm text-gray-600 hidden md:block">
+            Menampilkan {testimonials.length} dari {totalItems} data
+          </div>
+
+          <div className="flex justify-center md:justify-end w-full">
+            <Pagination
+              currentPage={currentPage}
+              totalPages={lastPage}
+              onPageChange={handlePageChange}
+            />
+          </div>
+        </div>
       </div>
 
       <div className="flex flex-col sm:flex-row justify-end items-start sm:items-center p-5 bg-white rounded-[10px] gap-3">

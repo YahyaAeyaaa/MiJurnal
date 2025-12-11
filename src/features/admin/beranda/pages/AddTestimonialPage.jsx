@@ -1,5 +1,5 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import BreadCrumbs from "../../../../components/common/BreadCrumbs";
 import InputField from "../../../../components/common/InputField";
 import FileInput from "../../../../components/common/FileInput";
@@ -10,7 +10,8 @@ import useAddTestimonial from "../hooks/useAddTestimonial";
 
 const AddTestimonialPage = () => {
   const navigate = useNavigate();
-  const { formData, rating, loading, handleChange, handleSubmit, setRating, errors } = useAddTestimonial();
+  const { sectionId } = useParams();
+  const { formData, rating, loading, handleChange, handleSubmit, setRating, errors } = useAddTestimonial(sectionId);
 
   return (
     <div className="flex flex-col gap-6 max-w-7xl">

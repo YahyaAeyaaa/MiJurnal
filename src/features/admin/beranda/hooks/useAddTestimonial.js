@@ -3,8 +3,8 @@ import { z } from "zod";
 import { testimonialSchema } from "../schemas/testimonialSchemas";
 import useTestimonialSection from "../controller/useTestimonialSection";
 
-export default function useAddTestimonial() {
-  const { createTestimonial, loading } = useTestimonialSection();
+export default function useAddTestimonial(sectionId) {
+  const { createTestimonial, loading } = useTestimonialSection(sectionId);
   const [rating, setRating] = useState(0);
   const [formData, setFormData] = useState({
     user_name: "",
@@ -59,8 +59,8 @@ export default function useAddTestimonial() {
         payload.append("photo", formData.gambar_profile);
       }
 
-      await createTestimonial(payload, true);
-      navigate("/admin/beranda/testimonial-section");
+      await createTestimonial(payload); 
+      navigate(-1);  // navigate balik setelah success
     } catch (err) {
       if (err instanceof z.ZodError) {
         const formattedErrors = formatZodErrors(err.issues);

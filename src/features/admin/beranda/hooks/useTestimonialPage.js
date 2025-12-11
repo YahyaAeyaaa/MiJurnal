@@ -3,7 +3,7 @@ import useTestimonialSection from "../controller/useTestimonialSection";
 import { useDeleteModal } from "../../../../store/useDeleteModal";
 import { Toasts } from "../../../../utils/Toast";
 
-export default function useTestimonialSectionPage() {
+export default function useTestimonialSectionPage(sectionId) {
   const navigate = useNavigate();
   const {
     testimonials,
@@ -12,7 +12,11 @@ export default function useTestimonialSectionPage() {
     updateLeadInText,
     deleteTestimonial,
     loading,
-  } = useTestimonialSection();
+    currentPage,
+    lastPage,
+    totalItems,
+    handlePageChange,
+  } = useTestimonialSection(sectionId);
 
   const { openDeleteModal } = useDeleteModal(); 
 
@@ -26,7 +30,7 @@ export default function useTestimonialSectionPage() {
   };
 
   const handleAddTestimonial = () => {
-    navigate("/admin/beranda/testimonial-add");
+    navigate(`/admin/beranda/testimonial-add/${sectionId}`);
   };
 
   const handleDeleteClick = (testimonial) => {
@@ -34,19 +38,19 @@ export default function useTestimonialSectionPage() {
     if (!id) return;
 
     openDeleteModal(id, async () => {
-      await deleteTestimonial(id); 
+      await deleteTestimonial(id);
     });
   };
 
   const handleView = (item) => {
     const id = typeof item === "string" ? item : item.id;
     if (!id) return;
-    navigate(`/admin/beranda/testimonial-detail/${id}`);
+    navigate(`/admin/beranda/testimonial-detail/${sectionId}/${id}`);
   };
 
   const handleEditTestimonial = (item) => {
     const id = typeof item === "string" ? item : item.id;
-    navigate(`/admin/beranda/testimonial-edit/${id}`);
+    navigate(`/admin/beranda/testimonial-edit/${sectionId}/${id}`);
   };
 
   return {
@@ -54,6 +58,10 @@ export default function useTestimonialSectionPage() {
     leadInText,
     setLeadInText,
     loading,
+    currentPage,
+    lastPage,
+    totalItems,
+    handlePageChange,
     handleSave,
     handleAddTestimonial,
     handleDeleteClick,

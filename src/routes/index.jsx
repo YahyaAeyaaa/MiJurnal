@@ -177,15 +177,15 @@ export const router = createBrowserRouter([
         element: <TestimonialSectionPage />,
       },
       {
-        path: "beranda/testimonial-detail/:id",
+        path: "beranda/testimonial-detail/:sectionId/:id",
         element: <DetailTestimonialPage />,
       },
       {
-        path: "beranda/testimonial-add",
+        path: "beranda/testimonial-add/:sectionId",
         element: <AddTestimonialPage />,
       },
       {
-        path: "beranda/testimonial-edit/:id",
+        path: "beranda/testimonial-edit/:sectionId/:id",
         element: <EditTestimonialPage />,
       },
       {
