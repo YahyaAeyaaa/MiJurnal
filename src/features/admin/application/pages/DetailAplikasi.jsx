@@ -60,7 +60,7 @@ const ApplicationPage = () => {
           <p className='text-[18px] font-bold text-[#000405]'>Pengaturan Detail Aplikasi {application.name}</p>
         </div>
         <hr className='border-[#D9D9D9]/80 my-6'/>
-        <div className='grid lg:grid-cols-4 gap-4 justify-items-center justify-start'>
+        <div className='grid lg:grid-cols-4 gap-4 justify-items-center justify-center'>
           <NavCard
             icon="material-symbols:star-shine-rounded"
             title="Hero Section"

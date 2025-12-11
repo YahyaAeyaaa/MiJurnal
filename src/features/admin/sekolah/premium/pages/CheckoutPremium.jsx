@@ -64,22 +64,28 @@ export default function CheckoutPremium() {
             </p>
             <p className="text-[12px] sm:text-[13px] text-[#555] mt-1">Untuk pengguna setia MiJurnal</p>
 
-            {/* DATES */}
-            <div className="mt-3 space-y-4 relative">
+            <div className="mt-4 relative">
+
+              {/* Circle 1 */}
               <div className="flex items-start gap-3 relative">
-                <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#7D7D7D] mt-[2px]" />
-                <div className="absolute left-[4px] sm:left-[5px] top-[14px] w-[2px] h-[30px] bg-[#C4C4C4]" />
-                <p className="text-[13px] sm:text-[14px] text-[#3F3F3F] font-bold">
+                <span className="w-3 h-3 rounded-full bg-[#7D7D7D] mt-[2px]" />
+                <p className="text-[14px] text-[#3F3F3F] font-bold">
                   Berlaku Mulai: <span className="font-medium">Hari ini</span>
                 </p>
               </div>
-              <div className="flex items-start gap-3">
-                <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#4A4A4A] mt-[2px]" />
-                <p className="text-[13px] sm:text-[14px] text-[#3F3F3F] font-bold">
+
+              {/* Garis penghubung */}
+              <div className="absolute left-[5px] top-[14px] w-[2px] h-[32px] bg-[#C4C4C4]" />
+
+              {/* Circle 2 */}
+              <div className="flex items-start gap-3 mt-4 relative">
+                <span className="w-3 h-3 rounded-full bg-[#4A4A4A] mt-[2px]" />
+                <p className="text-[14px] text-[#3F3F3F] font-bold">
                   Berakhir Pada: <span className="font-medium">30 Januari 2026</span>
                 </p>
               </div>
             </div>
+
           </div>
         </div>
 
