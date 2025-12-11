@@ -1,6 +1,6 @@
 import NavbarDesktop from "./components/NavbarDekstop";
 import NavbarDrawer from "./components/NavbarDrawer";
-import Button from "../common/Button";
+import LoginButton from "../common/LoginButton";
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react"; 
 import { useLocation } from "react-router-dom";
@@ -47,12 +47,11 @@ const Navbar = () => {
 
         <div className="flex items-center">
           <div className="hidden md:block">
-          <Button
-            to="/login"
+          <LoginButton
             className="px-7 py-1.5 border text-[15px] font-semibold border-primary-red text-primary-red rounded-lg hover:bg-primary-red hover:text-white"
           >
             Masuk
-          </Button>
+          </LoginButton>
           </div>
 
           <div className="md:hidden ml-3">

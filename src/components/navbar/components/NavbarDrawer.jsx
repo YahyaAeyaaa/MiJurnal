@@ -2,7 +2,7 @@ import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { FiMenu, FiX, FiChevronDown, FiChevronUp } from "react-icons/fi";
 import { MENU_ITEMS } from "../helper/NavItems";
-import Button from "../../common/Button";
+import LoginButton from "../../common/LoginButton";
 import { motion, AnimatePresence } from "framer-motion";
 import { highlightJurnal } from "../../../utils/highlightMiJurnal";
 
@@ -135,9 +135,9 @@ const NavbarDrawer = ({ applications = [], isLoading = false }) => {
               )}
             </div>
           ))}
-          <Button to="/login" className="mt-4 border border-red-500 text-red-500 rounded-lg hover:bg-red-500 hover:text-white">
+          <LoginButton className="mt-4 border border-red-500 text-red-500 rounded-lg hover:bg-red-500 hover:text-white">
             Masuk
-          </Button>
+          </LoginButton>
         </div>
       </div>
     </div>
