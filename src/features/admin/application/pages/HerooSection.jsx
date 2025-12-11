@@ -1,4 +1,5 @@
 import BreadCrumbs from "../../../../components/common/BreadCrumbs"
+import { useNavigate } from "react-router-dom"
 import FileInput from "../../../../components/common/FileInput"
 import InputField from "../../../../components/common/InputField"
 import TextareaField from "../../../../components/common/TextareaField" 
@@ -7,6 +8,7 @@ import LoadingSpinner from "../../../../components/LoadingSpinner"
 import { useHeroSectionForm } from "../hooks/useHeroSectionForm"
 
 const HeroSection = () => {
+    const navigate = useNavigate()
     const {
         formData,
         formErrors,
@@ -18,7 +20,9 @@ const HeroSection = () => {
         handleFileChange,
         handleSubmit,
         handleBack,
-    } = useHeroSectionForm()
+    } = useHeroSectionForm({
+        onSuccess: () => navigate("/admin/aplikasi"),
+    })
 
     if (isLoading && !heroData) {
         return (

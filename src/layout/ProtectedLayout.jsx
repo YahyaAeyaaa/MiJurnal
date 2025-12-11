@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import Navbar from "../components/sidebar/Navbar";
 import Sidebar from "../components/sidebar/SideBar";
 import { Outlet } from "react-router-dom";
+import { getStoredUser, extractUserRole } from "../features/auth/services/authService";
 
 export default function ProtectedLayout({ children }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -30,13 +31,23 @@ export default function ProtectedLayout({ children }) {
   }, []);
 
   useEffect(() => {
-    const token = localStorage.getItem("token") || sessionStorage.getItem("token");
+    const token = localStorage.getItem("token");
 
     if (!token) {
       navigate("/login", {
         replace: true,
         state: { from: location.pathname },
       });
+      return;
+    }
+
+    const user = getStoredUser();
+    const role = extractUserRole(user);
+
+    if (role !== "admin") {
+      // Blokir non-admin mengakses /admin
+      const fallbackPath = role === "school" ? "/sekolah/dashboard" : "/login";
+      navigate(fallbackPath, { replace: true });
       return;
     }
 

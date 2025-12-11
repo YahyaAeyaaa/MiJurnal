@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import InputField from "../../../components/common/InputField";
 import { highlightMiJurnal } from "../../../utils/highlightMiJurnal";
 import Button from "../../../components/common/Button";
-import { handleLoginFlow, getRememberedCredentials } from "../services/authService";
+import { handleLoginFlow, getRememberedCredentials, getStoredUser, extractUserRole } from "../services/authService";
 import { loginSchema } from "../schema/loginSchema";
 
 export default function LoginPage() {
@@ -25,6 +25,23 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const redirectPath = location.state?.from || "/admin/dashboard";
+
+  // Auto-redirect jika user sudah login
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    const user = getStoredUser();
+    
+    if (token && user) {
+      const userRole = extractUserRole(user);
+      
+      // Redirect ke dashboard sesuai role
+      if (userRole === "school") {
+        navigate("/sekolah/dashboard", { replace: true });
+      } else if (userRole === "admin") {
+        navigate("/admin/dashboard", { replace: true });
+      }
+    }
+  }, [navigate]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;

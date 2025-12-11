@@ -7,11 +7,11 @@ export const aboutSchema = (mode = "add") =>
       deskripsiHalaman1: z
         .string()
         .refine((v) => cleanHTML(v).length > 0, "Deskripsi Tentang Kami wajib diisi"),
-      gambarHalaman1: z.any().nullable(),
+      gambarHalaman1: z.any(),
       deskripsiHalaman2: z
         .string()
         .refine((v) => cleanHTML(v).length > 0, "Deskripsi Cerita Kami wajib diisi"),
-      gambarHalaman2: z.any().nullable(),
+      gambarHalaman2: z.any(),
       deskripsiPencapaian: z
         .string()
         .refine((v) => cleanHTML(v).length > 0, "Deskripsi Pencapaian wajib diisi"),
@@ -22,14 +22,33 @@ export const aboutSchema = (mode = "add") =>
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: ["gambarHalaman1"],
-            message: "Gambar Tentang Kami wajib diupload",
+            message: "Gambar Tentang Kami wajib diisi",
           });
         }
+      } else {
+        if (data.gambarHalaman1 === null) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["gambarHalaman1"],
+            message: "Gambar Tentang Kami wajib diisi",
+          });
+        }
+      }
+
+      if (mode === "add") {
         if (!(data.gambarHalaman2 instanceof File)) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: ["gambarHalaman2"],
-            message: "Gambar Cerita Kami wajib diupload",
+            message: "Gambar Cerita Kami wajib diisi",
+          });
+        }
+      } else {
+        if (data.gambarHalaman2 === null) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["gambarHalaman2"],
+            message: "Gambar Cerita Kami wajib diisi",
           });
         }
       }

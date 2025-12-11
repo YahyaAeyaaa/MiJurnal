@@ -9,16 +9,15 @@ const STORAGE_KEYS = {
 };
 
 const readFromStorages = (key) => {
-  return localStorage.getItem(key) || sessionStorage.getItem(key);
+  // Semua session selalu di localStorage
+  return localStorage.getItem(key);
 };
 
 const getActiveSessionStorage = () => {
   if (typeof window === "undefined") return null;
+  // Semua session selalu di localStorage
   if (localStorage.getItem(STORAGE_KEYS.token) || localStorage.getItem(STORAGE_KEYS.user)) {
     return localStorage;
-  }
-  if (sessionStorage.getItem(STORAGE_KEYS.token) || sessionStorage.getItem(STORAGE_KEYS.user)) {
-    return sessionStorage;
   }
   return null;
 };
@@ -43,21 +42,21 @@ export const login = async ({ email, password, loginType = "admin" }) => {
 const persistSession = (payload, remember) => {
   if (!payload?.token) return;
 
-  const storage = remember ? localStorage : sessionStorage;
-  const alternateStorage = remember ? sessionStorage : localStorage;
+  // Semua session selalu disimpan di localStorage (tidak ada sessionStorage)
+  localStorage.setItem(STORAGE_KEYS.token, payload.token);
+  localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(payload));
 
-  storage.setItem(STORAGE_KEYS.token, payload.token);
-  storage.setItem(STORAGE_KEYS.user, JSON.stringify(payload));
-
-  alternateStorage.removeItem(STORAGE_KEYS.token);
-  alternateStorage.removeItem(STORAGE_KEYS.user);
+  // Hapus dari sessionStorage jika ada (untuk cleanup)
+  sessionStorage.removeItem(STORAGE_KEYS.token);
+  sessionStorage.removeItem(STORAGE_KEYS.user);
 };
 
 export const clearSession = () => {
-  [localStorage, sessionStorage].forEach((storage) => {
-    storage.removeItem(STORAGE_KEYS.token);
-    storage.removeItem(STORAGE_KEYS.user);
-  });
+  // Semua session di localStorage, hapus dari localStorage dan sessionStorage (untuk cleanup)
+  localStorage.removeItem(STORAGE_KEYS.token);
+  localStorage.removeItem(STORAGE_KEYS.user);
+  sessionStorage.removeItem(STORAGE_KEYS.token);
+  sessionStorage.removeItem(STORAGE_KEYS.user);
 };
 
 export const saveRememberedEmail = (email) => {
@@ -116,7 +115,7 @@ export const getStoredUser = () => {
 };
 
 //  untuk ambil role dari response
-const extractUserRole = (data) => {
+export const extractUserRole = (data) => {
   if (data?.profile?.user?.role) {
     return data.profile.user.role;
   }
@@ -261,10 +260,13 @@ export const handleLoginFlow = async ({ credentials, remember, redirectPath, nav
 export const logout = async () => {
   try {
     const response = await apiClient.post("/auth/logout");
-    const message = response?.data?.message || response?.data?.meta?.message || "Logout berhasil";
+    const message = response?.data?.meta?.message || response?.data?.message || "Logout berhasil";
+
+    // Hapus semua data dari localStorage
+    clearSession();
+    clearRememberedCredentials();
 
     Toasts("success", 3000, "Sesi berakhir", message);
-    clearSession();
 
     return { success: true, message };
   } catch (error) {
@@ -272,13 +274,16 @@ export const logout = async () => {
     const isUnauthorized = status === 401;
     const message = extractErrorMessage(error);
 
+    // Tetap hapus semua data meskipun error
+    clearSession();
+    clearRememberedCredentials();
+
     Toasts(
       isUnauthorized ? "success" : "error",
       3000,
       isUnauthorized ? "Sesi berakhir" : "Logout gagal",
       isUnauthorized ? "Sesi kamu sudah tidak aktif. Silakan login kembali." : message
     );
-    clearSession();
     return { success: isUnauthorized ? true : false, message };
   }
 };

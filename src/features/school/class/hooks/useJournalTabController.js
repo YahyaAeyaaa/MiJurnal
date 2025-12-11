@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Toasts } from "../../../../utils/Toast";
-import apiClient from "../../../../lib/axios";
+import { useClassApi } from "../api/apiClass";
 
 export function useJournalTabController(classId) {
+  const classApi = useClassApi();
   const navigate = useNavigate();
   const [journals, setJournals] = useState([]);
   const [filteredJournals, setFilteredJournals] = useState([]);
@@ -20,44 +21,43 @@ export function useJournalTabController(classId) {
   });
 
   const [searchTerm, setSearchTerm] = useState("");
-  const isMountedRef = useRef(false);
+  const lastFiltersRef = useRef({});
 
   const fetchData = async (filterParams = {}, search = "", page = 1) => {
     setLoading(true);
 
     try {
-      const params = {
-        page: page,
-        per_page: itemsPerPage,
-        type: 'journals',
-      };
+      const params = { page };
 
       if (search) {
-        params.search = search;
+        params.search_journal = search;
       }
 
       if (filterParams.created_from) {
-        params.start_date = filterParams.created_from;
+        params.start_journal = filterParams.created_from;
       }
 
       if (filterParams.created_to) {
-        params.end_date = filterParams.created_to;
+        params.end_journal = filterParams.created_to;
       }
 
-      const response = await apiClient.get(
-        `/school-classrooms/${classId}`,
-        { params }
-      );
+      const response = await classApi.detail(classId, params);
+      const journalsData = response?.data?.data?.journals;
 
-      if (response.data.meta.code === 200) {
-        const journalsData = response.data.data.journals;
-        
-        setJournals(journalsData.data);
-        setFilteredJournals(journalsData.data);
-        setTotalItems(journalsData.pagination.total);
-        setCurrentPage(journalsData.pagination.current_page);
-        setTotalPages(journalsData.pagination.last_page);
+      if (!journalsData) {
+        setJournals([]);
+        setFilteredJournals([]);
+        setTotalItems(0);
+        setTotalPages(1);
+        setLoading(false);
+        return;
       }
+
+      setJournals(journalsData.data || []);
+      setFilteredJournals(journalsData.data || []);
+      setTotalItems(journalsData.total || 0);
+      setCurrentPage(journalsData.current_page || page);
+      setTotalPages(journalsData.last_page || 1);
     } catch (error) {
       Toasts("danger", 3000, "Error", "Gagal mengambil data jurnal");
       console.error("Fetch error:", error);
@@ -101,14 +101,23 @@ export function useJournalTabController(classId) {
   };
 
   useEffect(() => {
-    if (!isMountedRef.current) {
-      isMountedRef.current = true;
-      fetchData(filters, searchTerm, currentPage);
-      return;
-    }
-
     fetchData(filters, searchTerm, currentPage);
-  }, [filters, searchTerm, currentPage, classId]);
+  }, []);
+
+  useEffect(() => {
+    const currentState = {
+      filters,
+      searchTerm,
+      currentPage,
+    };
+
+    const lastState = lastFiltersRef.current;
+
+    if (JSON.stringify(currentState) !== JSON.stringify(lastState)) {
+      lastFiltersRef.current = currentState;
+      fetchData(filters, searchTerm, currentPage);
+    }
+  }, [filters, searchTerm, currentPage]);
 
   return {
     journals,

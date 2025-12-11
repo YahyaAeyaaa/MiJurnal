@@ -71,6 +71,9 @@ import PricingPage from "../features/admin/sekolah/premium/pages/PricingPage";
 import CheckoutPremium from "../features/admin/sekolah/premium/pages/CheckoutPremium";
 import TransaksiPage from "../features/admin/rebuild/transaksi/pages/TransaksiPage";
 import DetailTransaksiPage from "../features/admin/rebuild/transaksi/pages/DetailTransaksi";
+import SchoolDashboard from "../features/school/dashboard/page";
+import SubscribePage from "../features/school/transaction/pages/SubscribePage";
+import DetailSubscribePage from "../features/school/transaction/pages/DetailSubscribePage";
 
 
 export const router = createBrowserRouter([
@@ -313,12 +316,24 @@ export const router = createBrowserRouter([
         path: "premium/detail/:id",
         element: <DetailPremiumPage />
       },
+      {
+        path: "riwayat-transaksi",
+        element: <TransaksiPage />
+      },
+      {
+        path: "riwayat-transaksi/:id",
+        element: <DetailTransaksiPage />
+      }
     ]
   },
   {
     path: "/sekolah",
     element: <SchoolLayout />,
     children: [
+      {
+        path: 'dashboard',
+        element: <SchoolDashboard />
+      },
       {
         path: 'kelas',
         element: <ClassListPage />
@@ -360,13 +375,13 @@ export const router = createBrowserRouter([
         element: <CheckoutPremium />
       },
       {
-        path: "riwayat-transaksi",
-        element: <TransaksiPage />
+        path: 'riwayat-transaksi',
+        element: <SubscribePage />
       },
       {
-        path: "riwayat-transaksi/:id",
-        element: <DetailTransaksiPage />
-      },
+        path: 'riwayat-transaksi/:id',
+        element: <DetailSubscribePage />
+      }
     ]
   },
   {

@@ -13,15 +13,30 @@ export const useUserApi = () => {
     return response;
   };
 
-  // Detail untuk guru
   const detailTeacher = async (id) => {
     const response = await api.get(`/teacher/${id}`);
     return response;
   };
 
-  // Detail untuk sisa
   const detailStudent = async (id) => {
     const response = await api.get(`/student/${id}`);
+    return response;
+  };
+
+  //export excel dan pdf
+  const exportExcel = async (params = {}) => {
+    const response = await api.get("/export/user-excel", { 
+      params,
+      responseType: 'blob' 
+    });
+    return response;
+  };
+
+  const exportPDF = async (params = {}) => {
+    const response = await api.get("/export/user-pdf", { 
+      params,
+      responseType: 'blob'
+    });
     return response;
   };
 
@@ -30,5 +45,7 @@ export const useUserApi = () => {
     detail,
     detailTeacher,
     detailStudent,
+    exportExcel,
+    exportPDF,
   };
 };
