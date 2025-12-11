@@ -16,6 +16,7 @@ import { useProfile } from '../rebuild/profile/hooks/useProfile';
 
 export default function DashboardPage() {
   const [filterParams, setFilterParams] = React.useState({});
+  const [dateRange, setDateRange] = React.useState({ from: "", to: "" });
 
   // Dashboard data hook
   const {
@@ -62,7 +63,17 @@ export default function DashboardPage() {
             </p>
           </div>
           {/* FilterPeriode component */}
-          <FilterPeriode onFilterChange={setFilterParams} />
+          <FilterPeriode
+            value={dateRange}
+            onFilterChange={({ date_from, date_to }) => {
+              const nextRange = {
+                from: date_from || "",
+                to: date_to || "",
+              };
+              setDateRange(nextRange);
+              setFilterParams({ date_from, date_to });
+            }}
+          />
         </div>
 
         {/* Stats Grid */}

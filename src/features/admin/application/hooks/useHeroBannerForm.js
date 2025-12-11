@@ -158,5 +158,3 @@ export const useHeroBannerForm = (applicationId) => {
     handleSubmit,
   };
 };
-
-
