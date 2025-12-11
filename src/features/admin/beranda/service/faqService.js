@@ -4,7 +4,9 @@ import { SECTION_IDS } from "../../../../constants/sections";
 const SECTION_ID = SECTION_IDS.FAQ;
 
 export const fetchFaqs = async () => {
-  const response = await apiClient.get("/faqs");
+  const response = await apiClient.get("/faqs", {
+    params: { section_id: SECTION_ID },
+  });
   return response.data?.data ?? [];
 };
 
@@ -13,7 +15,9 @@ export const getFaqById = async (id) => {
     throw new Error("FAQ ID is required");
   }
 
-  const response = await apiClient.get(`/faqs/${id}`);
+  const response = await apiClient.get(`/faqs/${id}`, {
+    params: { section_id: SECTION_ID },
+  });
   return response.data?.data;
 };
 
@@ -25,7 +29,6 @@ export const createFaq = async ({
   cta_description 
 }) => {
   const formData = new FormData();
-  formData.append("section_id", SECTION_ID);
   
   if (title) formData.append("title", title);
   if (question) formData.append("question", question);
@@ -34,6 +37,7 @@ export const createFaq = async ({
   if (cta_description) formData.append("cta_description", cta_description);
 
   const response = await apiClient.post("/faqs", formData, {
+    params: { section_id: SECTION_ID },
     headers: { "Content-Type": "multipart/form-data" },
   });
 
@@ -53,7 +57,6 @@ export const updateFaq = async (id, {
 
   const formData = new FormData();
   formData.append("_method", "put");
-  formData.append("section_id", SECTION_ID);
   
   if (title) formData.append("title", title);
   if (question) formData.append("question", question);
@@ -62,6 +65,7 @@ export const updateFaq = async (id, {
   if (cta_description) formData.append("cta_description", cta_description);
 
   const response = await apiClient.post(`/faqs/${id}`, formData, {
+    params: { section_id: SECTION_ID },
     headers: { "Content-Type": "multipart/form-data" },
   });
 
