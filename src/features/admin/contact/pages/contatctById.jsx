@@ -25,8 +25,8 @@ const ContactByIdPage = () => {
     fetchDetail();
   }, [id]);
 
-  const handleReply = () => navigate(`/admin/pesan-masuk/${id}/balas`);
-  const handleBack = () => navigate("/admin/pesan-masuk");
+  const handleReply = () => navigate(`/admin/kotak-masuk/${id}/balas`);
+  const handleBack = () => navigate("/admin/kotak-masuk");
 
   if (loading) {
     return (
@@ -56,7 +56,6 @@ const ContactByIdPage = () => {
     <div className="flex flex-col gap-6">
       <BreadCrumbs
         manual={[
-          { label: "Kotak Masuk", path: "/admin/kontak/pesan-masuk" },
           { label: "Detail Pesan" },
         ]}
       />
@@ -92,7 +91,7 @@ const ContactByIdPage = () => {
             </button>
 
             <button
-              onClick={() => remove(id, () => navigate("/admin/pesan-masuk"))}
+              onClick={() => remove(id, () => navigate("/admin/kotak-masuk"))}
               className="p-2 hover:bg-red-50 rounded-lg"
               title="Hapus"
             >

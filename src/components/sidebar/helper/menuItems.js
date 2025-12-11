@@ -92,7 +92,7 @@ export const NAV_ITEMS = [
           },
           {
             label: "Kotak Masuk",
-            to: "/admin/pesan-masuk",
+            to: "/admin/kotak-masuk",
           },
         ],
       },

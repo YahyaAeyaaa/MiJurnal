@@ -266,15 +266,15 @@ export const router = createBrowserRouter([
         element: <ContactAdminPage />
       },
       {
-        path: "pesan-masuk",
+        path: "kotak-masuk",
         element: <ContactMasukPage />
       },
       {
-        path: "pesan-masuk/:id",
+        path: "kotak-masuk/:id",
         element: <ContactByIdPage />
       },
       {
-        path: "pesan-masuk/:id/balas",
+        path: "kotak-masuk/:id/balas",
         element: <KontakBalasPesanPage />
       },
       {

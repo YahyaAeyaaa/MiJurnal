@@ -1,17 +1,12 @@
 import { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { useApplicationDetail } from "./useApplicationDetail";
 import { updateHeroSection } from "../services/heroService";
 import { validateHeroBannerForm } from "../helper/heroBannerValidate";
 import { Toasts } from "../../../../utils/Toast";
 
-/**
- * Hook untuk mengelola form hero banner per aplikasi (admin)
- * - Fetch detail aplikasi (termasuk banners)
- * - Mapping banner pertama ke form
- * - Validasi dengan Zod (helper)
- * - Submit update banner via API
- */
 export const useHeroBannerForm = (applicationId) => {
+  const navigate = useNavigate();
   const { application, isLoading, error, refresh } =
     useApplicationDetail(applicationId);
 
@@ -30,12 +25,10 @@ export const useHeroBannerForm = (applicationId) => {
   const banners = application?.section?.banners || [];
   const banner = banners[0] || null;
 
-  // Populate form saat data banner / aplikasi berubah
   useEffect(() => {
     if (!banner) return;
 
-    setFormData((prev) => ({
-      ...prev,
+    setFormData({
       title: banner.title || "",
       subtitle: banner.subtitle || "",
       description: banner.description || application?.description || "",
@@ -43,7 +36,8 @@ export const useHeroBannerForm = (applicationId) => {
       buttonLink: banner.button_link || application?.button_link || "",
       image: null,
       published: Boolean(banner.published),
-    }));
+    });
+
     setFormErrors({});
   }, [banner, application]);
 
@@ -65,6 +59,7 @@ export const useHeroBannerForm = (applicationId) => {
 
   const handleFileChange = (e) => {
     const { name, value, error } = e.target;
+
     if (error) {
       setFormErrors((prev) => ({
         ...prev,
@@ -92,7 +87,6 @@ export const useHeroBannerForm = (applicationId) => {
       e.preventDefault();
       if (!banner) return;
 
-      // Validasi dengan Zod helper
       const errors = validateHeroBannerForm(formData);
       if (Object.keys(errors).length > 0) {
         setFormErrors(errors);
@@ -104,35 +98,30 @@ export const useHeroBannerForm = (applicationId) => {
       try {
         const submitFormData = new FormData();
         submitFormData.append("title", formData.title.trim());
-
-        if (formData.subtitle?.trim()) {
-          submitFormData.append("subtitle", formData.subtitle.trim());
-        }
-
         submitFormData.append("description", formData.description.trim());
-
-        if (formData.buttonText?.trim()) {
-          submitFormData.append("button_text", formData.buttonText.trim());
-        }
-
-        if (formData.buttonLink?.trim()) {
-          submitFormData.append("button_link", formData.buttonLink.trim());
-        }
-
         submitFormData.append("published", formData.published ? "1" : "0");
 
-        if (formData.image instanceof File) {
+        if (formData.subtitle?.trim())
+          submitFormData.append("subtitle", formData.subtitle.trim());
+
+        if (formData.buttonText?.trim())
+          submitFormData.append("button_text", formData.buttonText.trim());
+
+        if (formData.buttonLink?.trim())
+          submitFormData.append("button_link", formData.buttonLink.trim());
+
+        if (formData.image instanceof File)
           submitFormData.append("image", formData.image);
-        }
 
         await updateHeroSection(banner.id, submitFormData);
-        Toasts(
-          "success",
-          3000,
-          "Berhasil",
-          "Banner aplikasi berhasil diperbarui"
-        );
+
+        Toasts("success", 3000, "Berhasil", "Banner aplikasi berhasil diperbarui");
+
         await refresh();
+
+        // ⬇⬇⬇ INI YANG TAMBAHAN FIX
+        navigate(-1);
+
       } catch (err) {
         const message =
           err?.message ||
@@ -142,7 +131,7 @@ export const useHeroBannerForm = (applicationId) => {
         setIsSubmitting(false);
       }
     },
-    [banner, formData, refresh]
+    [banner, formData, refresh, navigate]
   );
 
   return {
@@ -158,5 +147,3 @@ export const useHeroBannerForm = (applicationId) => {
     handleSubmit,
   };
 };
-
-

@@ -86,22 +86,21 @@ const KontakBalasPesanPage = () => {
   const handleDelete = () => {
     openDeleteModal(id, async () => {
       await remove(id);
-      navigate("/admin/pesan-masuk");
+      navigate("/admin/kotak-masuk");
     });
   };
 
   const handleBack = () => {
-    navigate(`/admin/pesan-masuk/${id}`);
+    navigate(`/admin/kotak-masuk/${id}`);
   };
 
   return (
     <div className="flex flex-col gap-6">
       <BreadCrumbs 
         manual={[
-          { label: "Kotak Masuk", path: "/admin/pesan-masuk" },
-          { label: "Detail Pesan", path: `/admin/pesan-masuk/${id}` },
+          { label: "Detail Pesan", path: `/admin/kotak-masuk/${id}` },
           { label: "Balas Pesan" }
-        ]} 
+        ]}
       />
 
       <div className="flex flex-col gap-4">
@@ -140,7 +139,7 @@ const KontakBalasPesanPage = () => {
                   <Undo size={20} className="text-[#8B8B8B]" />
                 </button>
                 <button
-                  onClick={() => remove(id, () => navigate("/admin/pesan-masuk"))}
+                  onClick={() => remove(id, () => navigate("/admin/kotak-masuk"))}
                   className="p-2 hover:bg-red-50 rounded-lg transition-colors"
                   title="Hapus"
                 >
