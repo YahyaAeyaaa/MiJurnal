@@ -5,7 +5,7 @@ export const heroBannerSchema = z.object({
   title: z
     .string()
     .trim()
-    .min(1, "Title wajib diisi"),
+    .min(1, "Headline wajib diisi"),
   subtitle: z
     .string()
     .trim()

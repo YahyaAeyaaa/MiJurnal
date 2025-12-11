@@ -17,7 +17,7 @@ const AppSection = ({
   const rest = words.slice(2).join(" ");
 
   return (
-    <div className={`max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-4 md:gap-8 my-12 ${reverse ? "md:flex-row-reverse" : ""}`}>    
+    <div className={`max-w-7xl mx-auto px-6 md:px-12 flex flex-col md:flex-row items-center gap-4 md:gap-8 my-12 ${reverse ? "md:flex-row-reverse" : ""}`}>   
       <div className="relative w-full md:w-1/2 flex justify-center">
         <div className="relative">
           <BackgroundApps 

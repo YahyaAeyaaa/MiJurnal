@@ -129,15 +129,9 @@ export default function UserPage() {
                   label: (
                     <div
                       className="flex items-center gap-2 cursor-pointer"
-                      onClick={() => handleSort("tanggal")}
                     >
                       Tanggal Bergabung
                       <Icon
-                        icon={
-                          sortConfig.key === "tanggal" && sortConfig.direction === "desc"
-                            ? "mingcute:arrow-up-line"
-                            : "mingcute:arrow-down-line"
-                        }
                         className="text-white"
                       />
                     </div>
