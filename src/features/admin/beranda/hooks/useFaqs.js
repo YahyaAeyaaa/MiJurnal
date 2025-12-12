@@ -3,7 +3,7 @@ import { Toasts } from "../../../../utils/Toast";
 import { fetchFaqs, createFaq, updateFaq, deleteFaq } from "../service/faqService";
 import { useDeleteModal } from "../../../../store/useDeleteModal";
 
-export default function useFaqs() {
+export default function useFaqs(applicationId) {
   const [faqs, setFaqs] = useState([]);
   
   const [recordMap, setRecordMap] = useState({});
@@ -26,11 +26,12 @@ export default function useFaqs() {
 
   useEffect(() => {
     fetchInitialData();
-  }, []);
+  }, [applicationId]);
 
   const fetchInitialData = async () => {
+    setIsLoading(true);
     try {
-      const response = await fetchFaqs();
+      const response = await fetchFaqs(applicationId);
       const faqList = response || [];
 
       if (faqList.length > 0) {
@@ -169,7 +170,7 @@ export default function useFaqs() {
         const recordId = recordMap[faq.id];
 
         if (recordId) {
-          await deleteFaq(recordId);
+          await deleteFaq(recordId, applicationId);
 
           setFaqs((prev) => prev.filter((f) => f.id !== faq.id));
           setRecordMap((prev) => {

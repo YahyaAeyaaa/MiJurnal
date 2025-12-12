@@ -3,82 +3,100 @@ import { SECTION_IDS } from "../../../../constants/sections";
 
 const SECTION_ID = SECTION_IDS.FAQ;
 
-export const fetchFaqs = async () => {
-  const response = await apiClient.get("/faqs", {
-    params: { section_id: SECTION_ID },
-  });
+const buildParams = (applicationId) =>
+  applicationId ? { application_id: applicationId } : undefined;
+
+export const fetchFaqs = async (applicationId) => {
+  const response = await apiClient.get(
+    `/sections/${SECTION_ID}/faqs`,
+    { params: buildParams(applicationId) }
+  );
   return response.data?.data ?? [];
 };
 
-export const getFaqById = async (id) => {
+export const getFaqById = async (id, applicationId) => {
   if (!id) {
     throw new Error("FAQ ID is required");
   }
 
-  const response = await apiClient.get(`/faqs/${id}`, {
-    params: { section_id: SECTION_ID },
-  });
+  const response = await apiClient.get(
+    `/sections/${SECTION_ID}/faqs/${id}`,
+    { params: buildParams(applicationId) }
+  );
   return response.data?.data;
 };
 
-export const createFaq = async ({ 
-  title, 
-  question, 
-  answer, 
-  cta_title, 
-  cta_description 
-}) => {
-  const formData = new FormData();
-  
-  if (title) formData.append("title", title);
-  if (question) formData.append("question", question);
-  if (answer) formData.append("answer", answer);
-  if (cta_title) formData.append("cta_title", cta_title);
-  if (cta_description) formData.append("cta_description", cta_description);
+export const createFaq = async (
+  {
+    title,
+    question,
+    answer,
+    cta_title,
+    cta_description,
+    application_id,
+  },
+  applicationId
+) => {
+  const payload = {
+    title,
+    question,
+    answer,
+    cta_title,
+    cta_description,
+    application_id: application_id || applicationId,
+  };
 
-  const response = await apiClient.post("/faqs", formData, {
-    params: { section_id: SECTION_ID },
-    headers: { "Content-Type": "multipart/form-data" },
-  });
+  const response = await apiClient.post(
+    `/sections/${SECTION_ID}/faqs`,
+    payload
+  );
 
   return response.data?.data;
 };
 
-export const updateFaq = async (id, { 
-  title, 
-  question, 
-  answer, 
-  cta_title, 
-  cta_description 
-}) => {
+export const updateFaq = async (
+  id,
+  {
+    title,
+    question,
+    answer,
+    cta_title,
+    cta_description,
+    application_id,
+  },
+  applicationId
+) => {
   if (!id) {
     throw new Error("FAQ ID is required for update");
   }
 
-  const formData = new FormData();
-  formData.append("_method", "put");
-  
-  if (title) formData.append("title", title);
-  if (question) formData.append("question", question);
-  if (answer) formData.append("answer", answer);
-  if (cta_title) formData.append("cta_title", cta_title);
-  if (cta_description) formData.append("cta_description", cta_description);
+  const payload = {
+    title,
+    question,
+    answer,
+    cta_title,
+    cta_description,
+    application_id: application_id || applicationId,
+  };
 
-  const response = await apiClient.post(`/faqs/${id}`, formData, {
-    params: { section_id: SECTION_ID },
-    headers: { "Content-Type": "multipart/form-data" },
-  });
+  const response = await apiClient.put(
+    `/sections/${SECTION_ID}/faqs/${id}`,
+    payload
+  );
 
   return response.data?.data;
 };
 
-export const deleteFaq = async (id) => {
+export const deleteFaq = async (id, applicationId) => {
   if (!id) {
     throw new Error("FAQ ID is required for deletion");
   }
 
   try {
-    const response = await apiClient.delete(`/faqs/${id}`);
+    const response = await apiClient.delete(
+      `/sections/${SECTION_ID}/faqs/${id}`,
+      { params: buildParams(applicationId) }
+    );
     return response.data?.data;
   } catch (error) {
     const shouldRetryWithForm =
@@ -90,10 +108,18 @@ export const deleteFaq = async (id) => {
 
     const formData = new FormData();
     formData.append("_method", "delete");
+    if (applicationId) {
+      formData.append("application_id", applicationId);
+    }
 
-    const fallbackResponse = await apiClient.post(`/faqs/${id}`, formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
+    const fallbackResponse = await apiClient.post(
+      `/sections/${SECTION_ID}/faqs/${id}`,
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+        params: buildParams(applicationId),
+      }
+    );
 
     return fallbackResponse.data?.data;
   }

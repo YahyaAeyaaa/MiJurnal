@@ -38,10 +38,7 @@ const ApplicationFaqBySlug = () => {
     );
   }
 
-  // Render FaqSectionPage
-  // Note: Untuk sekarang menggunakan FaqSectionPage global
-  // Jika nanti perlu FAQ per aplikasi, bisa dimodifikasi dengan memodifikasi hook useFaqs
-  return <FaqSectionPage />;
+  return <FaqSectionPage applicationId={applicationId} />;
 };
 
 export default ApplicationFaqBySlug;

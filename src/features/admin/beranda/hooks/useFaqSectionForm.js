@@ -2,7 +2,12 @@ import { useState, useEffect } from "react";
 import { Toasts } from "../../../../utils/Toast";
 import { createFaq, updateFaq } from "../service/faqService";
 
-export function useFaqSectionForm(initialSectionData, initialFaqs, recordMap) {
+export function useFaqSectionForm(
+  initialSectionData,
+  initialFaqs,
+  recordMap,
+  applicationId
+) {
   const [formData, setFormData] = useState({
     title: "",
     cta_title: "",
@@ -65,6 +70,7 @@ export function useFaqSectionForm(initialSectionData, initialFaqs, recordMap) {
         title: title.trim(),
         cta_title: cta_title?.trim() || "",
         cta_description: cta_description?.trim() || "",
+        application_id: applicationId,
       };
 
       const updatePromises = [];
@@ -80,9 +86,9 @@ export function useFaqSectionForm(initialSectionData, initialFaqs, recordMap) {
         };
 
         if (recordId) {
-          updatePromises.push(updateFaq(recordId, payload));
+          updatePromises.push(updateFaq(recordId, payload, applicationId));
         } else {
-          createPromises.push(createFaq(payload));
+          createPromises.push(createFaq(payload, applicationId));
         }
       }
 

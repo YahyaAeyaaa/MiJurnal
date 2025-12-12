@@ -77,10 +77,10 @@ const ApplicationPage = () => {
             onClick={() => navigate("/admin/beranda/testimonials")}
           />  
           <NavCard
-            icon="material-symbols:contact-page-rounded"
-            title="Contact"
-            onClick={() => navigate("/admin/beranda/contact")}
-          /> 
+            icon="wpf:faq"
+            title="FAQ Section"
+            onClick={() => navigate(`/admin/beranda/faq-section?application_id=${id}`)}
+          />
           </div>
         </div>
         <div className='bg-white p-5 rounded-xl mt-6 flex items-center justify-end'>

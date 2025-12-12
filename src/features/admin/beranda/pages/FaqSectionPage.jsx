@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import FaqTable from "../components/FaqTable";
 import AddFaqModal from "../components/AddFaqModal";
 import EditFaqModal from "../components/EditFaqModal";
@@ -12,8 +12,10 @@ import Button from "../../../../components/common/Button";
 import LoadingSpinner from "../../../../components/LoadingSpinner";
 import DeleteConfirmModal from "../../../../components/DeleteConfirmModal";
 
-export default function FaqSectionPage() {
+export default function FaqSectionPage({ applicationId: propApplicationId }) {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const applicationId = propApplicationId || searchParams.get("application_id");
 
   const {
     faqs,
@@ -35,12 +37,13 @@ export default function FaqSectionPage() {
     addErrors,
     clearAddError,
     clearEditError
-  } = useFaqs();
+  } = useFaqs(applicationId);
 
   const { formData, setFormData, errors, loading, submit } = useFaqSectionForm(
     sectionData,
     faqs,
-    recordMap
+    recordMap,
+    applicationId
   );
 
   if (isLoading) {
