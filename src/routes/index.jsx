@@ -74,6 +74,9 @@ import DetailTransaksiPage from "../features/admin/rebuild/transaksi/pages/Detai
 import SchoolDashboard from "../features/school/dashboard/page";
 import SubscribePage from "../features/school/transaction/pages/SubscribePage";
 import DetailSubscribePage from "../features/school/transaction/pages/DetailSubscribePage";
+import BankCheckout from "../features/admin/sekolah/premium/pages/BankCheckout";
+import EwalletCheckout from "../features/admin/sekolah/premium/pages/EwalletCheckout";
+import TermsAndConditions from "../features/syarat-dan-ketentuan/pages/TermsAndConditions";
 
 
 export const router = createBrowserRouter([
@@ -381,12 +384,24 @@ export const router = createBrowserRouter([
       {
         path: 'riwayat-transaksi/:id',
         element: <DetailSubscribePage />
+      },
+      {
+        path: 'checkout-bank/:id',
+        element: <BankCheckout />
+      },
+      {
+        path: 'checkout-ewallet/:id',
+        element: <EwalletCheckout />
       }
     ]
   },
   {
     path: "/login",
     element: <LoginPage />
+  },
+  {
+    path: "/syarat-dan-ketentuan",
+    element: <TermsAndConditions />
   },
   {
     path: "*",
