@@ -1,7 +1,8 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Toasts } from "../../../../../utils/Toast";
 import { useTeacherApi } from "../api/apiTeacher";
+import { downloadFile } from "../../../../../utils/downloadFile";
 
 export function useTeacherController() {
   const teacherApi = useTeacherApi();
@@ -13,6 +14,8 @@ export function useTeacherController() {
   const [lastPage, setLastPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [exportPdfLoading, setExportPdfLoading] = useState(false);
+  const [exportExcelLoading, setExportExcelLoading] = useState(false);
   const [showFilterModal, setShowFilterModal] = useState(false);
 
   const [filters, setFilters] = useState({
@@ -29,7 +32,7 @@ export function useTeacherController() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedTeacher, setSelectedTeacher] = useState(null);
 
-  const [classrooms, setClassrooms] = useState([]);
+  const [allClassrooms, setAllClassrooms] = useState([]); // Raw data dari API
   const [classroomLoading, setClassroomLoading] = useState(false);
   const [classroomPage, setClassroomPage] = useState(1);
   const [classroomTotalPages, setClassroomTotalPages] = useState(1);
@@ -166,27 +169,43 @@ export function useTeacherController() {
     try {
       setLoading(true);
       const res = await teacherApi.detail(id);
-      const data = res?.data?.data || null;
+      const responseData = res?.data?.data || null;
+      const teacher = responseData?.teacher || null;
+      const classroomData = responseData?.classroom || [];
+      const paginate = responseData?.paginate || {};
       
-      if (data) {
+      if (teacher) {
         const transformedData = {
-          id: data.id,
-          nama: data.name,
-          email: data.email,
-          tanggal: data.premium_expired_at || "-",
-          ttl: data.birthdate || "-",
-          alamat: data.address || "-",
-          identitas: data.identity_number || "-",
-          jenisKelamin: data.gender === "male" ? "Laki-Laki" : "Perempuan",
+          id: teacher.id,
+          nama: teacher.name,
+          email: teacher.email,
+          tanggal: teacher.premium_expired_at || "-",
+          ttl: teacher.birthdate || "-",
+          alamat: teacher.address || "-",
+          identitas: teacher.identity_number || "-",
+          jenisKelamin: teacher.gender === "male" ? "Laki-Laki" : teacher.gender === "female" ? "Perempuan" : "-",
           role: "Pengajar",
-          status: data.premium_expired_at ? "Premium" : "Basic",
-          totalClass: data.total_class || 0,
-          totalAssignments: data.total_assignments || 0,
-          totalJurnal: data.total_jurnal || 0,
-          totalStudents: data.total_students || 0,
+          status: teacher.premium_expired_at ? "Premium" : "Basic",
+          totalClass: teacher.total_class || 0,
+          totalAssignments: teacher.total_assignments || 0,
+          totalJurnal: teacher.total_jurnal || 0,
+          totalStudents: teacher.total_students || 0,
         };
         
         setSelectedTeacher(transformedData);
+        
+        // Set classroom data dari response
+        const transformedClassrooms = classroomData.map((classroom) => ({
+          id: classroom.id,
+          nama_kelas: classroom.name || "-",
+          jumlah_tugas: classroom.total_assignments || 0,
+          jumlah_siswa: classroom.total_students || 0,
+          tanggal: classroom.created_at || "-",
+        }));
+        
+        setAllClassrooms(transformedClassrooms);
+        setClassroomTotalItems(paginate.total || transformedClassrooms.length || 0);
+        
         return transformedData;
       }
       return null;
@@ -199,39 +218,86 @@ export function useTeacherController() {
     }
   };
 
-  const fetchClassrooms = async (teacherId) => {
-    try {
-      setClassroomLoading(true);
-      const apiParams = buildClassroomParams(
-        classroomFilters,
-        classroomSort,
-        classroomSearch,
-        classroomPage
+  // Process classrooms dengan filter, search, sort, dan pagination di client-side
+  const processedClassrooms = useMemo(() => {
+    let data = [...allClassrooms];
+
+    // Filter by search
+    if (classroomSearch) {
+      data = data.filter(c => 
+        c.nama_kelas.toLowerCase().includes(classroomSearch.toLowerCase())
       );
-
-      const res = await teacherApi.classrooms(teacherId, apiParams);
-      const data = res?.data?.data || [];
-      const pagination = res?.data?.meta?.pagination || {};
-
-      const transformedData = data.map((classroom) => ({
-        id: classroom.id,
-        nama_kelas: classroom.name || "-",
-        jumlah_tugas: classroom.total_assignments || 0,
-        jumlah_siswa: classroom.total_students || 0,
-        tanggal: classroom.created_at || "-",
-      }));
-
-      setClassrooms(transformedData);
-      setClassroomTotalPages(pagination.last_page || 1);
-      setClassroomTotalItems(pagination.total || 0);
-    } catch (error) {
-      Toasts("error", 3000, "Error", "Gagal mengambil data kelas");
-      console.error("Fetch classrooms error:", error);
-      setClassrooms([]);
-    } finally {
-      setClassroomLoading(false);
     }
-  };
+
+    // Filter by jumlah tugas
+    if (classroomFilters.tugasAwal) {
+      data = data.filter(c => c.jumlah_tugas >= parseInt(classroomFilters.tugasAwal));
+    }
+    if (classroomFilters.tugasAkhir) {
+      data = data.filter(c => c.jumlah_tugas <= parseInt(classroomFilters.tugasAkhir));
+    }
+
+    // Filter by jumlah siswa
+    if (classroomFilters.siswaAwal) {
+      data = data.filter(c => c.jumlah_siswa >= parseInt(classroomFilters.siswaAwal));
+    }
+    if (classroomFilters.siswaAkhir) {
+      data = data.filter(c => c.jumlah_siswa <= parseInt(classroomFilters.siswaAkhir));
+    }
+
+    // Filter by tanggal
+    if (classroomFilters.tanggalAwal) {
+      data = data.filter(c => {
+        const date = c.tanggal.split('T')[0] || c.tanggal;
+        return date >= classroomFilters.tanggalAwal;
+      });
+    }
+    if (classroomFilters.tanggalAkhir) {
+      data = data.filter(c => {
+        const date = c.tanggal.split('T')[0] || c.tanggal;
+        return date <= classroomFilters.tanggalAkhir;
+      });
+    }
+
+    // Sort
+    if (classroomSort.key) {
+      data.sort((a, b) => {
+        let aVal = a[classroomSort.key];
+        let bVal = b[classroomSort.key];
+        
+        // Handle numeric values
+        if (classroomSort.key === 'jumlah_tugas' || classroomSort.key === 'jumlah_siswa') {
+          aVal = parseInt(aVal) || 0;
+          bVal = parseInt(bVal) || 0;
+        }
+        
+        // Handle date values
+        if (classroomSort.key === 'tanggal') {
+          aVal = new Date(aVal);
+          bVal = new Date(bVal);
+        }
+        
+        if (aVal < bVal) return classroomSort.direction === "asc" ? -1 : 1;
+        if (aVal > bVal) return classroomSort.direction === "asc" ? 1 : -1;
+        return 0;
+      });
+    }
+
+    return data;
+  }, [allClassrooms, classroomSearch, classroomFilters, classroomSort]);
+
+  // Calculate pagination
+  const paginatedClassrooms = useMemo(() => {
+    const startIndex = (classroomPage - 1) * 10;
+    const endIndex = startIndex + 10;
+    return processedClassrooms.slice(startIndex, endIndex);
+  }, [processedClassrooms, classroomPage]);
+
+  // Update pagination info
+  useEffect(() => {
+    setClassroomTotalItems(processedClassrooms.length);
+    setClassroomTotalPages(Math.max(1, Math.ceil(processedClassrooms.length / 10)));
+  }, [processedClassrooms]);
 
   const handleSearch = (query) => {
     setSearchTerm(query);
@@ -279,6 +345,78 @@ export function useTeacherController() {
     navigate(`/sekolah/pengguna/pengajar/${id}`);
   };
 
+  const handleExportPdf = async () => {
+    setExportPdfLoading(true);
+    try {
+      const params = {};
+
+      // Build params dari filter yang aktif
+      if (filters.status) {
+        params.status = filters.status.toLowerCase();
+      }
+
+      if (filters.start) {
+        params.date_from = filters.start;
+      }
+
+      if (filters.end) {
+        params.date_to = filters.end;
+      }
+
+      if (searchTerm) {
+        params.search = searchTerm;
+      }
+
+      const response = await teacherApi.exportPdf(params);
+      
+      const filename = `Daftar_Pengajar_${new Date().getTime()}.pdf`;
+      downloadFile(response.data, filename);
+      
+      Toasts("success", 3000, "Berhasil", "Export PDF berhasil diunduh");
+    } catch (error) {
+      Toasts("danger", 3000, "Error", error.response?.data?.message || "Gagal export PDF");
+      console.error("Export PDF error:", error);
+    } finally {
+      setExportPdfLoading(false);
+    }
+  };
+
+  const handleExportExcel = async () => {
+    setExportExcelLoading(true);
+    try {
+      const params = {};
+
+      // Build params dari filter yang aktif
+      if (filters.status) {
+        params.status = filters.status.toLowerCase();
+      }
+
+      if (filters.start) {
+        params.date_from = filters.start;
+      }
+
+      if (filters.end) {
+        params.date_to = filters.end;
+      }
+
+      if (searchTerm) {
+        params.search = searchTerm;
+      }
+
+      const response = await teacherApi.exportExcel(params);
+      
+      const filename = `Daftar_Pengajar_${new Date().getTime()}.xlsx`;
+      downloadFile(response.data, filename);
+      
+      Toasts("success", 3000, "Berhasil", "Export Excel berhasil diunduh");
+    } catch (error) {
+      Toasts("danger", 3000, "Error", error.response?.data?.message || "Gagal export Excel");
+      console.error("Export Excel error:", error);
+    } finally {
+      setExportExcelLoading(false);
+    }
+  };
+
   useEffect(() => {
     fetchData(filters, sortConfig, searchTerm, currentPage);
 
@@ -320,7 +458,7 @@ export function useTeacherController() {
     searchTerm,
     selectedTeacher,
 
-    classrooms,
+    classrooms: paginatedClassrooms,
     classroomLoading,
     classroomFilters,
     setClassroomFilters,
@@ -335,12 +473,15 @@ export function useTeacherController() {
 
     fetchData,
     handleShowDetail,
-    fetchClassrooms,
     handleSearch,
     handleSort,
     handleApplyFilter,
     handleResetFilter,
     handlePageChange,
     handleView,
+    handleExportPdf,
+    exportPdfLoading,
+    handleExportExcel,
+    exportExcelLoading,
   };
 }

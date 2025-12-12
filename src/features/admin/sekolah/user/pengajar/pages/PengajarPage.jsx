@@ -29,6 +29,10 @@ export default function PengajarPage() {
     handleResetFilter,
     handlePageChange,
     handleView,
+    handleExportPdf,
+    exportPdfLoading,
+    handleExportExcel,
+    exportExcelLoading,
   } = useTeacherController();
 
   /* ICON SORT */
@@ -93,7 +97,12 @@ export default function PengajarPage() {
           </div>
 
            <div className="ml-auto w-full sm:w-auto flex justify-end">
-              <ExportButtons />
+              <ExportButtons 
+                onExportPDF={handleExportPdf}
+                exportPdfLoading={exportPdfLoading}
+                onExportExcel={handleExportExcel}
+                exportExcelLoading={exportExcelLoading}
+              />
           </div>
         </div>
 

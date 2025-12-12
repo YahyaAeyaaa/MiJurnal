@@ -19,7 +19,6 @@ export default function DetailPengajarPage() {
     selectedTeacher,
     classrooms,
     classroomLoading,
-    fetchClassrooms,
     classroomFilters,
     setClassroomFilters,
     classroomSearch,
@@ -66,12 +65,6 @@ export default function DetailPengajarPage() {
       handleShowDetail(id);
     }
   }, [id]);
-
-  useEffect(() => {
-    if (id) {
-      fetchClassrooms(id);
-    }
-  }, [id, classroomFilters, classroomSearch, classroomSort, classroomPage]);
 
   const handleApplyFilter = () => {
     setClassroomFilters({
@@ -286,7 +279,7 @@ export default function DetailPengajarPage() {
                                 icon={FaEye}
                                 color="#1A73E8"
                                 hoverBg="#E7F0FF"
-                                onClick={() => navigate(`/admin/kelas/${item.id}`)}
+                                onClick={() => navigate(`/sekolah/kelas/${item.id}`)}
                               />
                             </td>
                           </tr>
