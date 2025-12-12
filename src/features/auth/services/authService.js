@@ -257,14 +257,20 @@ export const handleLoginFlow = async ({ credentials, remember, redirectPath, nav
   }
 };
 
-export const logout = async () => {
+export const logout = async ({ remember } = {}) => {
+  // Default behavior: jika ada remembered credentials, keep them kecuali diminta wipe
+  const hasRemembered = !!getRememberedCredentials();
+  const keepRemembered = remember === true || (remember === undefined && hasRemembered);
+
   try {
     const response = await apiClient.post("/auth/logout");
     const message = response?.data?.meta?.message || response?.data?.message || "Logout berhasil";
 
-    // Hapus semua data dari localStorage
+    // Hapus sesuai opsi remember
     clearSession();
-    clearRememberedCredentials();
+    if (!keepRemembered) {
+      clearRememberedCredentials();
+    }
 
     Toasts("success", 3000, "Sesi berakhir", message);
 
@@ -274,9 +280,11 @@ export const logout = async () => {
     const isUnauthorized = status === 401;
     const message = extractErrorMessage(error);
 
-    // Tetap hapus semua data meskipun error
+    // Tetap hapus sesuai opsi meskipun error
     clearSession();
-    clearRememberedCredentials();
+    if (!keepRemembered) {
+      clearRememberedCredentials();
+    }
 
     Toasts(
       isUnauthorized ? "success" : "error",

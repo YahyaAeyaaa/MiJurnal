@@ -42,7 +42,7 @@ export default function Navbar({
     setIsLoggingOut(true);
     setIsDropdownOpen(false);
 
-    await logoutUser();
+    await logoutUser({ remember: true });
     setIsLoggingOut(false);
     navigate("/login", { replace: true });
   };
