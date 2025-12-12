@@ -4,7 +4,7 @@ import { SECTION_IDS } from "../../../../constants/sections";
 const SECTION_ID = SECTION_IDS.FAQ;
 
 export const fetchFaqs = async () => {
-  const response = await apiClient.get("/faqs");
+  const response = await apiClient.get(`/sections/${SECTION_ID}/faqs`);
   return response.data?.data ?? [];
 };
 
