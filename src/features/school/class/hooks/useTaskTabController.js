@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Toasts } from "../../../../utils/Toast";
 import { useClassApi } from "../api/apiClass";
+import { downloadFile } from "../../../../utils/downloadFile";
 
 export function useTaskTabController(classId) {
   const classApi = useClassApi();
@@ -13,6 +14,7 @@ export function useTaskTabController(classId) {
   const [totalItems, setTotalItems] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [exportLoading, setExportLoading] = useState(false);
   const [showFilterModal, setShowFilterModal] = useState(false);
 
   const [filters, setFilters] = useState({
@@ -95,13 +97,75 @@ export function useTaskTabController(classId) {
     navigate(`/sekolah/kelas/${classId}/tugas/${taskId}`);
   };
 
+  const handleExportPdf = async () => {
+    setExportLoading(true);
+    try {
+      const params = {};
+      
+      if (searchTerm) {
+        params.search_assignment = searchTerm;
+      }
+      
+      if (filters.created_from) {
+        params.start_assignment = filters.created_from;
+      }
+      
+      if (filters.created_to) {
+        params.end_assignment = filters.created_to;
+      }
+
+      const response = await classApi.exportAssignmentPdf(classId, params);
+      
+      const filename = `Tugas_${classId}_${new Date().getTime()}.pdf`;
+      downloadFile(response.data, filename);
+      
+      Toasts("success", 3000, "Berhasil", "Export PDF berhasil diunduh");
+    } catch (error) {
+      Toasts("danger", 3000, "Error", "Gagal export PDF");
+    } finally {
+      setExportLoading(false);
+    }
+  };
+
+  const handleExportExcel = async () => {
+    setExportLoading(true);
+    try {
+      const params = {};
+      
+      if (searchTerm) {
+        params.search_assignment = searchTerm;
+      }
+      
+      if (filters.created_from) {
+        params.start_assignment = filters.created_from;
+      }
+      
+      if (filters.created_to) {
+        params.end_assignment = filters.created_to;
+      }
+
+      const response = await classApi.exportAssignmentExcel(classId, params);
+      
+      const filename = `Tugas_${classId}_${new Date().getTime()}.xlsx`;
+      downloadFile(response.data, filename);
+      
+      Toasts("success", 3000, "Berhasil", "Export Excel berhasil diunduh");
+    } catch (error) {
+      Toasts("danger", 3000, "Error", "Gagal export Excel");
+    } finally {
+      setExportLoading(false);
+    }
+  };
+
   const handleExportGrades = (taskId) => {
     console.log("Export grades for task:", taskId);
     Toasts("success", 3000, "Success", "Export nilai berhasil");
   };
 
   useEffect(() => {
-    fetchData(filters, searchTerm, currentPage);
+    if (classId) {
+      fetchData(filters, searchTerm, currentPage);
+    }
   }, []);
 
   useEffect(() => {
@@ -115,7 +179,9 @@ export function useTaskTabController(classId) {
 
     if (JSON.stringify(currentState) !== JSON.stringify(lastState)) {
       lastFiltersRef.current = currentState;
-      fetchData(filters, searchTerm, currentPage);
+      if (classId) {
+        fetchData(filters, searchTerm, currentPage);
+      }
     }
   }, [filters, searchTerm, currentPage]);
 
@@ -123,6 +189,7 @@ export function useTaskTabController(classId) {
     tasks,
     filteredTasks,
     loading,
+    exportLoading,
     currentPage,
     itemsPerPage,
     totalPages,
@@ -138,5 +205,7 @@ export function useTaskTabController(classId) {
     handlePageChange,
     handleView,
     handleExportGrades,
+    handleExportPdf,
+    handleExportExcel,
   };
 }

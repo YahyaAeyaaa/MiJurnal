@@ -1,5 +1,5 @@
 import SearchInput from "../../../../../components/common/SearchInput";
-import ExportButtons from "../../../../../components/common/ExportButton";
+import ExportButtons from "../../../../../components/common/ExportButtons";
 import Pagination from "../../../../../components/Pagination";
 import ActionButton from "../../../../../components/common/ActionButton";
 import LoadingSpinner from "../../../../../components/LoadingSpinner";
@@ -13,6 +13,7 @@ export default function StudentTab({ classId, students = [] }) {
   const {
     students: studentList,
     loading,
+    exportLoading,
     currentPage,
     totalPages,
     totalItems,
@@ -21,7 +22,8 @@ export default function StudentTab({ classId, students = [] }) {
     handleSearch,
     handlePageChange,
     handleViewStudent,
-    handleExportStudents,
+    handleExportPdf,
+    handleExportExcel,
   } = useStudentTabController(classId, students);
 
   return (
@@ -36,7 +38,11 @@ export default function StudentTab({ classId, students = [] }) {
             className="w-full md:w-[350px]"
           />
 
-          <ExportButtons onExport={handleExportStudents} />
+          <ExportButtons 
+            onExportPDF={handleExportPdf}
+            onExportExcel={handleExportExcel}
+            loading={exportLoading}
+          />
         </div>
 
         <hr className="border-t border-[#C1C7CD] my-4" />

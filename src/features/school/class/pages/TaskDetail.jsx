@@ -21,14 +21,16 @@ const TaskDetail = () => {
     lastPage,
     totalItems,
     filters,
+    searchTerm,
+    handleSearch,
     handleApplyFilter,
     handleResetFilter,
     handlePageChange,
+    exportLoading,
+    handleExportExcel,
+    handleExportPdf
   } = useAssignmentDetail(classId, taskId);
 
-  if (loading) {
-    return <div className="p-6 text-center">Loading...</div>;
-  }
 
   if (!assignmentDetail) {
     return (
@@ -90,6 +92,11 @@ const TaskDetail = () => {
           totalItems,
           itemsPerPage,
         }}
+        onExportPDF={handleExportPdf}
+        onExportExcel={handleExportExcel}
+        exportLoading={exportLoading}
+        search={searchTerm}
+        handleSearch={handleSearch}
         onPageChange={handlePageChange}
         onFilterClick={() => setIsFilterOpen(true)}  
         loading={loading}

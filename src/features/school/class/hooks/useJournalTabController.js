@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Toasts } from "../../../../utils/Toast";
 import { useClassApi } from "../api/apiClass";
+import { downloadFile } from "../../../../utils/downloadFile";
 
 export function useJournalTabController(classId) {
   const classApi = useClassApi();
@@ -13,6 +14,7 @@ export function useJournalTabController(classId) {
   const [totalItems, setTotalItems] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [exportLoading, setExportLoading] = useState(false);
   const [showFilterModal, setShowFilterModal] = useState(false);
 
   const [filters, setFilters] = useState({
@@ -95,13 +97,76 @@ export function useJournalTabController(classId) {
     navigate(`/sekolah/kelas/${classId}/jurnal/${journalId}`);
   };
 
+  const handleExportPdf = async () => {
+    setExportLoading(true);
+    try {
+      const params = {};
+      
+      if (searchTerm) {
+        params.search_journal = searchTerm;
+      }
+      
+      if (filters.created_from) {
+        params.start_journal = filters.created_from;
+      }
+      
+      if (filters.created_to) {
+        params.end_journal = filters.created_to;
+      }
+
+      const response = await classApi.exportJournalPdf(classId, params);
+      
+      const filename = `Jurnal_${classId}_${new Date().getTime()}.pdf`;
+      downloadFile(response.data, filename);
+      
+      Toasts("success", 3000, "Berhasil", "Export PDF berhasil diunduh");
+    } catch (error) {
+      Toasts("danger", 3000, "Error", "Gagal export PDF");
+      console.error("Export PDF error:", error);
+    } finally {
+      setExportLoading(false);
+    }
+  };
+
+  const handleExportExcel = async () => {
+    setExportLoading(true);
+    try {
+      const params = {};
+      
+      if (searchTerm) {
+        params.search_journal = searchTerm;
+      }
+      
+      if (filters.created_from) {
+        params.start_journal = filters.created_from;
+      }
+      
+      if (filters.created_to) {
+        params.end_journal = filters.created_to;
+      }
+
+      const response = await classApi.exportJournalExcel(classId, params);
+      
+      const filename = `Jurnal_${classId}_${new Date().getTime()}.xlsx`;
+      downloadFile(response.data, filename);
+      
+      Toasts("success", 3000, "Berhasil", "Export Excel berhasil diunduh");
+    } catch (error) {
+      Toasts("danger", 3000, "Error", "Gagal export Excel");
+      console.error("Export Excel error:", error);
+    } finally {
+      setExportLoading(false);
+    }
+  };
+
   const handlePrintReport = () => {
-    console.log("Print report for class:", classId);
     Toasts("success", 3000, "Success", "Cetak laporan jurnal berhasil");
   };
 
   useEffect(() => {
-    fetchData(filters, searchTerm, currentPage);
+    if (classId) {
+      fetchData(filters, searchTerm, currentPage);
+    }
   }, []);
 
   useEffect(() => {
@@ -115,7 +180,9 @@ export function useJournalTabController(classId) {
 
     if (JSON.stringify(currentState) !== JSON.stringify(lastState)) {
       lastFiltersRef.current = currentState;
-      fetchData(filters, searchTerm, currentPage);
+      if (classId) {
+        fetchData(filters, searchTerm, currentPage);
+      }
     }
   }, [filters, searchTerm, currentPage]);
 
@@ -123,6 +190,7 @@ export function useJournalTabController(classId) {
     journals,
     filteredJournals,
     loading,
+    exportLoading,
     currentPage,
     itemsPerPage,
     totalPages,
@@ -138,5 +206,7 @@ export function useJournalTabController(classId) {
     handlePageChange,
     handleView,
     handlePrintReport,
+    handleExportPdf,
+    handleExportExcel,
   };
 }

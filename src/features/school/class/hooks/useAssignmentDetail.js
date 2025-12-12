@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Toasts } from "../../../../utils/Toast";
 import { useClassApi } from "../api/apiClass";
+import { downloadFile } from "../../../../utils/downloadFile";
 
 export function useAssignmentDetail(classId, taskId) {
   const classApi = useClassApi();
@@ -11,6 +12,8 @@ export function useAssignmentDetail(classId, taskId) {
   const [lastPage, setLastPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [exportLoading, setExportLoading] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
 
   const [filters, setFilters] = useState({
     created_from: "",
@@ -19,11 +22,15 @@ export function useAssignmentDetail(classId, taskId) {
 
   const lastFiltersRef = useRef({});
 
-  const fetchData = async (filterParams = {}, page = 1) => {
+  const fetchData = async (filterParams = {}, page = 1, search = "") => {
     setLoading(true);
 
     try {
       const params = { page };
+
+      if (search) {
+        params.search = search;
+      }
       
       if (filterParams.created_from) {
         params.date_from = filterParams.created_from;
@@ -79,6 +86,11 @@ export function useAssignmentDetail(classId, taskId) {
     }
   };
 
+  const handleSearch = (query) => {
+    setSearchTerm(query);
+    setCurrentPage(1);
+  };
+
   const handleApplyFilter = (appliedFilters) => {
     setFilters(appliedFilters);
     setCurrentPage(1);
@@ -97,15 +109,84 @@ export function useAssignmentDetail(classId, taskId) {
     setCurrentPage(page);
   };
 
+  const handleExportPdf = async () => {
+    setExportLoading(true);
+    try {
+      const params = {};
+      
+      if (searchTerm) {
+        params.search = searchTerm;
+      }
+      
+      if (filters.created_from) {
+        params.date_from = filters.created_from;
+      }
+      
+      if (filters.created_to) {
+        params.date_to = filters.created_to;
+      }
+
+      const response = await classApi.exportDetailAssignmentPdf(taskId, params);
+      
+      if (!response.data) {
+        throw new Error('No data received from server');
+      }
+      
+      const filename = `Detail_Tugas_${taskId}_${new Date().getTime()}.pdf`;
+      downloadFile(response.data, filename);
+      
+      Toasts("success", 3000, "Berhasil", "Export PDF berhasil diunduh");
+    } catch (error) {
+      Toasts("danger", 3000, "Error", error.response?.data?.message || "Gagal export PDF");
+    } finally {
+      setExportLoading(false);
+    }
+  };
+
+  const handleExportExcel = async () => {
+    setExportLoading(true);
+    try {
+      const params = {};
+      
+      if (searchTerm) {
+        params.search = searchTerm;
+      }
+      
+      if (filters.created_from) {
+        params.date_from = filters.created_from;
+      }
+      
+      if (filters.created_to) {
+        params.date_to = filters.created_to;
+      }
+
+      const response = await classApi.exportDetailAssignmentExcel(taskId, params);
+      
+      if (!response.data) {
+        throw new Error('No data received from server');
+      }
+      
+      const filename = `Detail_Tugas_${taskId}_${new Date().getTime()}.xlsx`;
+      downloadFile(response.data, filename);
+      
+      Toasts("success", 3000, "Berhasil", "Export Excel berhasil diunduh");
+    } catch (error) {
+      Toasts("danger", 3000, "Error", error.response?.data?.message || "Gagal export Excel");
+    } finally {
+      setExportLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (classId && taskId) {
-      fetchData(filters, currentPage);
+      fetchData(filters, currentPage, searchTerm);
     }
   }, []);
 
   useEffect(() => {
     const currentState = {
       filters,
+      searchTerm,
       currentPage,
     };
 
@@ -114,24 +195,28 @@ export function useAssignmentDetail(classId, taskId) {
     if (JSON.stringify(currentState) !== JSON.stringify(lastState)) {
       lastFiltersRef.current = currentState;
       if (classId && taskId) {
-        fetchData(filters, currentPage);
+        fetchData(filters, currentPage, searchTerm);
       }
     }
-  }, [filters, currentPage]);
+  }, [filters, searchTerm, currentPage]);
 
   return {
     assignmentDetail,
     filteredStudents,
     loading,
+    exportLoading,
     currentPage,
     itemsPerPage,
     lastPage,
     totalItems,
     filters,
-    
+    searchTerm,
+    handleSearch,
     handleApplyFilter,
     handleResetFilter,
     handlePageChange,
+    handleExportPdf,
+    handleExportExcel,
     fetchData,
   };
 }
