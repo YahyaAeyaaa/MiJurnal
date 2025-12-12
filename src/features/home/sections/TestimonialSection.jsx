@@ -7,11 +7,13 @@ import useTestimonialSection from "../../admin/beranda/controller/useTestimonial
 import "swiper/css";
 import "swiper/css/navigation";
 import { highlightMiJurnal } from "../../../utils/highlightMiJurnal";
+import { SECTION_IDS } from "../../../constants/sections";
 
 export default function TestimonialSection() {
+  const SECTION_ID = SECTION_IDS.LANDING_PAGE;
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const { testimonials, leadInText, loading } = useTestimonialSection();
+  const { testimonials, leadInText, loading } = useTestimonialSection(SECTION_ID);
 
   const normalized = (testimonials || []).map((item) => ({
     id: item.id,
@@ -61,7 +63,7 @@ export default function TestimonialSection() {
         <Swiper
           modules={[Navigation, Autoplay]}
           spaceBetween={30}
-          slidesPerView={1.3}
+          slidesPerView={1}
           centeredSlides={true}
           loop={enableLoop}
           speed={700}
@@ -77,11 +79,11 @@ export default function TestimonialSection() {
             setActiveIndex(swiper.realIndex % normalized.length)
           }
           breakpoints={{
-            0: { slidesPerView: 1, centeredSlides: true, spaceBetween: 0 },
-            768: { slidesPerView: 1, centeredSlides: true },
-            1024: { slidesPerView: 3, centeredSlides: true },
+            0: { slidesPerView: 1, centeredSlides: true, spaceBetween: 20 },
+            768: { slidesPerView: 2, centeredSlides: true, spaceBetween: 30 },
+            1024: { slidesPerView: 3, centeredSlides: true, spaceBetween: 30 },
           }}
-          className="!px-4 !py-4"
+          className="!px-4 !py-8"
         >
           {displayTestimonials.map((testimonial, idx) => {
             const realIdx = idx % normalized.length;
@@ -90,10 +92,9 @@ export default function TestimonialSection() {
             return (
               <SwiperSlide key={`${realIdx}-${idx}`}>
                 <div
-                  className={`transition-all duration-500 ease-in-out mx-auto ${
+                  className={`w-full max-w-sm mx-auto px-2 transition-all duration-500 ease-in-out ${
                     isActive ? "scale-105 opacity-100" : "scale-90 opacity-60"
                   }`}
-                  style={{ width: "300px" }}
                 >
                   <TestimonialCard testimonial={testimonial} />
                 </div>

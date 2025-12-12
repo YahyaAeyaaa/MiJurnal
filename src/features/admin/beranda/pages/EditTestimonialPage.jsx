@@ -9,7 +9,7 @@ import Button from "../../../../components/common/Button";
 import useEditTestimonial from "../hooks/useEditTestimonial";
 
 const EditTestimonialPage = () => {
-  const { id } = useParams();
+  const { sectionId, id } = useParams();
   const navigate = useNavigate();
   const {
     formData,
@@ -20,7 +20,7 @@ const EditTestimonialPage = () => {
     handleChange,
     handleSubmit,
     errors,
-  } = useEditTestimonial(id, navigate);
+  } = useEditTestimonial(sectionId, id, navigate);
 
   return (
     <div className="flex flex-col gap-6 max-w-7xl">

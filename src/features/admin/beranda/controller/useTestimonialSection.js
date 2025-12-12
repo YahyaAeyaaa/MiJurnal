@@ -3,28 +3,49 @@ import apiClient from "../../../../lib/axios";
 import { getApiUrl } from "../../../../config/api";
 import { Toasts } from "../../../../utils/Toast";
 
-export const useTestimonialSection = () => {
+export const useTestimonialSection = (sectionId) => {
   const [loading, setLoading] = useState(false);
   const [testimonials, setTestimonials] = useState([]);
   const [leadInText, setLeadInText] = useState("");
   const [error, setError] = useState(null);
+  
+  const [currentPage, setCurrentPage] = useState(1);
+  const [lastPage, setLastPage] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const [perPage, setPerPage] = useState(10);
 
-  // Normalisasi respons BE
+  // Base URL + sectionId
+  const getBaseUrl = () => `/sections/${sectionId}/testimonials`;
+
+  // Normalisasi responsw BE
   const normalizeList = (raw) => {
     if (Array.isArray(raw)) return raw;
     if (raw?.data && Array.isArray(raw.data)) return raw.data;
     return [];
   };
 
-  // GET ALL
-  const fetchTestimonials = useCallback(async () => {
+  const fetchTestimonials = useCallback(async (page = 1) => {
+    if (!sectionId) return;
+    
     setLoading(true);
     setError(null);
 
     try {
-      const { data } = await apiClient.get(getApiUrl("/testimonials"));
+      const { data } = await apiClient.get(
+        getApiUrl(`${getBaseUrl()}?page=${page}`)
+      );
+      
       const fetched = normalizeList(data?.data);
       setTestimonials(fetched);
+
+      // Set pagination 
+      const paginate = data?.data?.paginate;
+      if (paginate) {
+        setCurrentPage(paginate.current_page);
+        setLastPage(paginate.last_page);
+        setTotalItems(paginate.total);
+        setPerPage(paginate.per_page);
+      }
 
       if (fetched.length > 0) {
         setLeadInText(fetched[0]?.lead_in_text || "");
@@ -38,12 +59,15 @@ export const useTestimonialSection = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [sectionId]);
 
-  // GET BY ID
   const getTestimonialById = useCallback(async (id) => {
+    if (!sectionId) return null;
+    
     try {
-      const { data } = await apiClient.get(getApiUrl(`/testimonials/${id}`));
+      const { data } = await apiClient.get(
+        getApiUrl(`${getBaseUrl()}/${id}`)
+      );
       return data?.data || null;
     } catch (err) {
       const message =
@@ -52,16 +76,17 @@ export const useTestimonialSection = () => {
       Toasts("error", 3000, "Gagal", message);
       throw err;
     }
-  }, []);
+  }, [sectionId]);
 
-  // CREATE
   const createTestimonial = useCallback(async (payload) => {
+    if (!sectionId) return null;
+    
     setLoading(true);
     setError(null);
 
     try {
       const { data } = await apiClient.post(
-        getApiUrl("/testimonials"),
+        getApiUrl(getBaseUrl()),
         payload
       );
 
@@ -86,11 +111,10 @@ export const useTestimonialSection = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [sectionId]);
 
-  // UPDATE LEAD-IN TEXT
   const updateLeadInText = async (text) => {
-    if (!testimonials || testimonials.length === 0) return;
+    if (!sectionId || !testimonials || testimonials.length === 0) return;
 
     const first = testimonials[0];
 
@@ -103,7 +127,7 @@ export const useTestimonialSection = () => {
 
     try {
       await apiClient.post(
-        getApiUrl(`/testimonials/${first.id}?_method=PUT`),
+        getApiUrl(`${getBaseUrl()}/${first.id}?_method=PUT`),
         formData
       );
 
@@ -114,14 +138,15 @@ export const useTestimonialSection = () => {
     }
   };
 
-  // UPDATE
   const updateTestimonial = useCallback(async (id, payload) => {
+    if (!sectionId) return null;
+    
     setLoading(true);
     setError(null);
 
     try {
       const { data } = await apiClient.post(
-        getApiUrl(`/testimonials/${id}?_method=PUT`),
+        getApiUrl(`${getBaseUrl()}/${id}?_method=PUT`),
         payload
       );
 
@@ -146,15 +171,16 @@ export const useTestimonialSection = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [sectionId]);
 
-  // DELETE
   const deleteTestimonial = useCallback(async (id) => {
+    if (!sectionId) return;
+    
     setLoading(true);
     setError(null);
 
     try {
-      await apiClient.delete(getApiUrl(`/testimonials/${id}`));
+      await apiClient.delete(getApiUrl(`${getBaseUrl()}/${id}`));
 
       setTestimonials((prev) => prev.filter((item) => item.id !== id));
 
@@ -170,12 +196,19 @@ export const useTestimonialSection = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [sectionId]);
 
-  // AUTO FETCH
   useEffect(() => {
-    fetchTestimonials();
-  }, [fetchTestimonials]);
+    if (sectionId) {
+      fetchTestimonials(currentPage);
+    }
+  }, [sectionId, fetchTestimonials]);
+
+  // Handle page change
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    fetchTestimonials(page);
+  };
 
   return {
     testimonials,
@@ -183,6 +216,12 @@ export const useTestimonialSection = () => {
     setLeadInText,
     loading,
     error,
+    
+    currentPage,
+    lastPage,
+    totalItems,
+    perPage,
+    handlePageChange,
 
     fetchTestimonials,
     createTestimonial,

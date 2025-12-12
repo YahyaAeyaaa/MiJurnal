@@ -3,8 +3,8 @@ import { z } from "zod";
 import { testimonialSchema } from "../schemas/testimonialSchemas";
 import useTestimonialSection from "../controller/useTestimonialSection";
 
-export default function useEditTestimonial(id, navigate) {
-  const { getTestimonialById, updateTestimonial, loading } = useTestimonialSection();
+export default function useEditTestimonial(sectionId, id, navigate) {
+  const { getTestimonialById, updateTestimonial, loading } = useTestimonialSection(sectionId);
   const [formData, setFormData] = useState({
     user_name: "",
     review: "",
@@ -32,7 +32,7 @@ export default function useEditTestimonial(id, navigate) {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const data = await getTestimonialById(id);
+        const data = await getTestimonialById(id); 
         setFormData({
           user_name: data.name || "",
           review: data.comment || "",
@@ -46,11 +46,13 @@ export default function useEditTestimonial(id, navigate) {
       }
     };
     fetchData();
-  }, [id]);
+  }, [id, getTestimonialById]);
 
   const handleChange = (e) => {
     const { name, value, files } = e.target;
-    if (files) setPreview(URL.createObjectURL(files[0]));
+    if (files) {
+      setPreview(URL.createObjectURL(files[0]));
+    }
     setFormData((prev) => ({
       ...prev,
       [name]: files ? files[0] : value,
@@ -61,6 +63,7 @@ export default function useEditTestimonial(id, navigate) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrors({});
+    
     try {
       testimonialSchema("edit").parse({ ...formData, rating });
 
@@ -69,12 +72,13 @@ export default function useEditTestimonial(id, navigate) {
       payload.append("comment", formData.review);
       payload.append("application", formData.app_name);
       payload.append("rating", rating);
+      
       if (formData.gambar_profile instanceof File) {
         payload.append("photo", formData.gambar_profile);
       }
 
-      await updateTestimonial(id, payload, true);
-      navigate("/admin/beranda/testimonial-section");
+      await updateTestimonial(id, payload);
+      navigate(-1); // Navigate nalik setelah success
     } catch (err) {
       if (err instanceof z.ZodError) {
         const formattedErrors = formatZodErrors(err.issues);
