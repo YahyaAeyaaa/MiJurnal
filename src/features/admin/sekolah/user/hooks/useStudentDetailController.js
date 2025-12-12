@@ -30,24 +30,29 @@ export function useStudentDetailController(studentId) {
     try {
       setLoading(true);
       const res = await studentApi.detail(studentId);
-      const data = res?.data?.data || null;
+      // Backend shape: { student: {...}, classroom: { data, pagination }, assignment: { data, pagination }, attendance: { data, pagination } }
+      const payload = res?.data?.data || null;
+      const studentData = payload?.student;
+      const classroomsData = payload?.classroom?.data || [];
+      const assignmentsData = payload?.assignment?.data || [];
+      const attendancesData = payload?.attendance?.data || payload?.attandances || [];
       
-      if (data) {
+      if (studentData) {
         const transformedData = {
-          id: data.id,
-          nama: data.name,
-          email: data.email,
-          tanggal: data.premium_expired_at || "-",
-          ttl: data.birthdate || "-",
-          alamat: data.address || "-",
-          identitas: data.identity_number || "-",
-          jenisKelamin: data.gender === "male" ? "Laki-Laki" : "Perempuan",
+          id: studentData.id,
+          nama: studentData.name,
+          email: studentData.email,
+          tanggal: studentData.premium_expired_at || "-",
+          ttl: studentData.birthdate || "-",
+          alamat: studentData.address || "-",
+          identitas: studentData.identity_number || "-",
+          jenisKelamin: studentData.gender === "male" ? "Laki-Laki" : "Perempuan",
           role: "Siswa",
-          status: data.premium_expired_at ? "Premium" : "Basic",
+          status: studentData.premium_expired_at ? "Premium" : "Basic",
           
-          rawClassrooms: data.classrooms || [],
-          rawAssignments: data.assignments || [],
-          rawAttendances: data.attandances || [], 
+          rawClassrooms: classroomsData,
+          rawAssignments: assignmentsData,
+          rawAttendances: attendancesData,
         };
         
         setStudent(transformedData);
