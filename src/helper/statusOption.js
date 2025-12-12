@@ -9,10 +9,11 @@ export const statusOptions = [
 ];
 
 export const absenceOptions = [
-  { value: "Sakit", label: "Sakit" },
-  { value: "Izin", label: "Izin" },
-  { value: "Hadir", label: "Hadir" },
-  { value: "Alpha", label: "Alpha" }
+  { value: "", label: "Semua Status" },
+  { value: "presence", label: "Hadir" },
+  { value: "alpha", label: "Alpha" },
+  { value: "permit", label: "Izin" },
+  { value: "sick", label: "Sakit" },
 ];
 
 export const STATUS_MAP = {

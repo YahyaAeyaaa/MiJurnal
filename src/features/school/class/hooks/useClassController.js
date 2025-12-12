@@ -22,6 +22,7 @@ export function useClassController() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedItem, setSelectedItem] = useState(null);
   const [teacherOptions, setTeacherOptions] = useState([]);
+  const [allTeacherOptions, setAllTeacherOptions] = useState([]); // TAMBAHAN INI
 
   const abortControllerRef = useRef(null);
   const lastFiltersRef = useRef({});
@@ -90,6 +91,11 @@ export function useClassController() {
       setClasses(transformedData);
       setFilteredClasses(transformedData);
       setTeacherOptions(uniqueTeachers);
+      
+      if (!filterParams.teacher && !search) {
+        setAllTeacherOptions(uniqueTeachers);
+      }
+      
       setLastPage(pagination.last_page || 1);
       setCurrentPage(pagination.current_page || 1);
       setItemsPerPage(pagination.per_page || 6);
@@ -212,7 +218,7 @@ export function useClassController() {
     setFilters,
     searchTerm,
     selectedItem,
-    teacherOptions,
+    teacherOptions: allTeacherOptions.length > 0 ? allTeacherOptions : teacherOptions, // UBAH BARIS INI
 
     fetchData,
     handleShow,

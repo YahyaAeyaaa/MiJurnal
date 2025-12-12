@@ -1,6 +1,6 @@
 import SearchInput from "../../../../../components/common/SearchInput";
 import FilterButton from "../../../../../components/common/FilterButton";
-import ExportButtons from "../../../../../components/common/ExportButton";
+import ExportButtons from "../../../../../components/common/ExportButtons";
 import ActionButton from "../../../../../components/common/ActionButton";
 import Pagination from "../../../../../components/Pagination";
 import LoadingSpinner from "../../../../../components/LoadingSpinner";
@@ -15,6 +15,7 @@ export default function JournalTab({ classId, jurnal }) {
   const {
     journals,
     loading,
+    exportLoading,
     currentPage,
     totalPages,
     totalItems,
@@ -29,6 +30,8 @@ export default function JournalTab({ classId, jurnal }) {
     handlePageChange,
     handleView,
     handlePrintReport,
+    handleExportPdf,
+    handleExportExcel
   } = useJournalTabController(classId, jurnal);
 
   return (
@@ -54,7 +57,11 @@ export default function JournalTab({ classId, jurnal }) {
             >
               Cetak Laporan Jurnal
             </Button>
-            <ExportButtons />
+            <ExportButtons 
+              onExportPDF={handleExportPdf}
+              onExportExcel={handleExportExcel}
+              loading={exportLoading}
+            />
           </div>
         </div>
 

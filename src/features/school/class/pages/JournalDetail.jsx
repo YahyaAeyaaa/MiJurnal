@@ -23,15 +23,12 @@ const JournalDetail = () => {
     handleSearch,
     handleStatusFilter,
     handlePageChange,
+    exportLoading,
+    handleExportExcel,
+    handleExportPdf
   } = useJournalDetail(classId, journalId);
 
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-red"></div>
-      </div>
-    );
-  }
+  
 
   if (!journalDetail) {
     return (
@@ -92,12 +89,15 @@ const JournalDetail = () => {
           totalItems,
           itemsPerPage,
         }}
+        onExportPDF={handleExportPdf}
+        onExportExcel={handleExportExcel}
+        exportLoading={exportLoading}
         searchTerm={searchTerm}
         statusFilter={statusFilter}
         onSearch={handleSearch}
         onStatusFilter={handleStatusFilter}
         onPageChange={handlePageChange}
-        loading={false}
+        loading={loading}
       />
 
       <div className="flex bg-white p-4 rounded-[10px] justify-end mt-4">

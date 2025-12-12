@@ -1,11 +1,12 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import SearchInput from "../../../../components/common/SearchInput";
-import ExportButtons from "../../../../components/common/ExportButton";
+import ExportButtons from "../../../../components/common/ExportButtons";
 import Pagination from "../../../../components/Pagination";
 import { Icon } from "@iconify/react";
 import SelectField from "../../../../components/common/SelectField";
-import { absenceOptions } from "../../../../helper/statusOption";
 import { statusColor } from "../../../../constants/roleColors";
+import LoadingSpinner from "../../../../components/LoadingSpinner";
+import { absenceOptions } from '../../../../helper/statusOption'
 
 const AbsenceTable = ({ 
   students = [], 
@@ -15,17 +16,21 @@ const AbsenceTable = ({
   onSearch,
   onStatusFilter,
   onPageChange,
-  loading = false
+  loading = false,
+  exportLoading,
+  onExportExcel,
+  onExportPDF
 }) => {
   const [search, setSearch] = useState(searchTerm);
   const [status, setStatus] = useState(statusFilter);
 
-  const handleSearch = (value) => {
-    setSearch(value);
-    if (onSearch) {
-      onSearch(value);
-    }
-  };
+  useEffect(() => {
+    setSearch(searchTerm);
+  }, [searchTerm]);
+
+  useEffect(() => {
+    setStatus(statusFilter);
+  }, [statusFilter]);
 
   const handleStatusChange = (e) => {
     const value = e.target.value;
@@ -34,6 +39,12 @@ const AbsenceTable = ({
       onStatusFilter(value);
     }
   };
+
+  if (loading) {
+    return (
+      <LoadingSpinner />
+    );
+  }
 
   const {
     currentPage = 1,
@@ -56,8 +67,8 @@ const AbsenceTable = ({
           <SearchInput
             placeholder="Telusuri sesuatu..."
             value={search}
-            onChange={(e) => handleSearch(e.target.value)}
-            onClear={() => handleSearch("")}
+            onSearch={onSearch}  
+            onClear={() => onSearch("")}
             size="md"
             className="w-full md:w-[350px]"
           />
@@ -73,7 +84,11 @@ const AbsenceTable = ({
             inputStyle="!mb-0"
             styleInput="h-[44px]"
           />
-          <ExportButtons />
+          <ExportButtons 
+            onExportPDF={onExportPDF}
+            onExportExcel={onExportExcel}
+            loading={exportLoading}
+          />
         </div>
       </div>
 

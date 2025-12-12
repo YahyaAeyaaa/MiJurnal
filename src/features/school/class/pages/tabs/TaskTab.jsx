@@ -1,6 +1,6 @@
 import SearchInput from "../../../../../components/common/SearchInput";
 import FilterButton from "../../../../../components/common/FilterButton";
-import ExportButtons from "../../../../../components/common/ExportButton";
+import ExportButtons from "../../../../../components/common/ExportButtons";
 import ActionButton from "../../../../../components/common/ActionButton";
 import Pagination from "../../../../../components/Pagination";
 import Button from "../../../../../components/common/Button";
@@ -15,6 +15,7 @@ export default function TasksTab({ classId, tugas }) {
   const {
     tasks,
     loading,
+    exportLoading,
     currentPage,
     totalPages,
     totalItems,
@@ -28,7 +29,8 @@ export default function TasksTab({ classId, tugas }) {
     handleResetFilter,
     handlePageChange,
     handleView,
-    handleExportGrades,
+    handleExportPdf,
+    handleExportExcel
   } = useTaskTabController(classId, tugas);
 
   return (
@@ -48,7 +50,11 @@ export default function TasksTab({ classId, tugas }) {
           </div>
 
           <div className="flex items-center gap-3">
-            <ExportButtons />
+            <ExportButtons 
+              onExportPDF={handleExportPdf}
+              onExportExcel={handleExportExcel}
+              loading={exportLoading}
+            />
           </div>
         </div>
 

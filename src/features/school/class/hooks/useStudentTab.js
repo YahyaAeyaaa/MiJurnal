@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Toasts } from "../../../../utils/Toast";
 import { useClassApi } from "../api/apiClass";
+import { downloadFile } from "../../../../utils/downloadFile";
 
 export function useStudentTabController(classId) {
   const classApi = useClassApi();
@@ -11,6 +12,7 @@ export function useStudentTabController(classId) {
   const [totalItems, setTotalItems] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [exportLoading, setExportLoading] = useState(false);
 
   const [searchTerm, setSearchTerm] = useState("");
   const lastFiltersRef = useRef({});
@@ -64,13 +66,55 @@ export function useStudentTabController(classId) {
     Toasts("info", 3000, "Info", "Detail siswa akan segera ditampilkan");
   };
 
-  const handleExportStudents = () => {
-    console.log("Export students for class:", classId);
-    Toasts("success", 3000, "Success", "Export data siswa berhasil");
+
+  const handleExportPdf = async () => {
+    setExportLoading(true);
+    try {
+      const params = {};
+      
+      if (searchTerm) {
+        params.search_student = searchTerm;
+      }
+
+      const response = await classApi.exportStudentPdf(classId, params);
+      
+      const filename = `Daftar_Siswa_${classId}_${new Date().getTime()}.pdf`;
+      downloadFile(response.data, filename);
+      
+      Toasts("success", 3000, "Berhasil", "Export PDF berhasil diunduh");
+    } catch (error) {
+      Toasts("danger", 3000, "Error", "Gagal export PDF");
+    } finally {
+      setExportLoading(false);
+    }
+  };
+
+  const handleExportExcel = async () => {
+    setExportLoading(true);
+    try {
+      const params = {};
+      
+      if (searchTerm) {
+        params.search_student = searchTerm;
+      }
+
+      const response = await classApi.exportStudentExcel(classId, params);
+      
+      const filename = `Daftar_Siswa_${classId}_${new Date().getTime()}.xlsx`;
+      downloadFile(response.data, filename);
+      
+      Toasts("success", 3000, "Berhasil", "Export Excel berhasil diunduh");
+    } catch (error) {
+      Toasts("danger", 3000, "Error", "Gagal export Excel");
+    } finally {
+      setExportLoading(false);
+    }
   };
 
   useEffect(() => {
-    fetchData(searchTerm, currentPage);
+    if (classId) {
+      fetchData(searchTerm, currentPage);
+    }
   }, []);
 
   useEffect(() => {
@@ -83,7 +127,9 @@ export function useStudentTabController(classId) {
 
     if (JSON.stringify(currentState) !== JSON.stringify(lastState)) {
       lastFiltersRef.current = currentState;
-      fetchData(searchTerm, currentPage);
+      if (classId) {
+        fetchData(searchTerm, currentPage);
+      }
     }
   }, [searchTerm, currentPage]);
 
@@ -91,6 +137,7 @@ export function useStudentTabController(classId) {
     students,
     filteredStudents,
     loading,
+    exportLoading,
     currentPage,
     itemsPerPage,
     totalPages,
@@ -100,6 +147,7 @@ export function useStudentTabController(classId) {
     handleSearch,
     handlePageChange,
     handleViewStudent,
-    handleExportStudents,
+    handleExportPdf,
+    handleExportExcel,
   };
 }

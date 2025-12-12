@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Toasts } from "../../../../utils/Toast";
 import { useClassApi } from "../api/apiClass";
 import { STATUS_MAP } from "../../../../helper/statusOption";
+import { downloadFile } from "../../../../utils/downloadFile";
 
 export function useJournalDetail(classId, journalId) {
   const classApi = useClassApi();
@@ -12,6 +13,7 @@ export function useJournalDetail(classId, journalId) {
   const [lastPage, setLastPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [exportLoading, setExportLoading] = useState(false);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -103,6 +105,66 @@ export function useJournalDetail(classId, journalId) {
     setCurrentPage(page);
   };
 
+  const handleExportPdf = async () => {
+    setExportLoading(true);
+    try {
+      const params = {};
+      
+      if (searchTerm) {
+        params.search = searchTerm;
+      }
+      
+      if (statusFilter) {
+        params.status = statusFilter;
+      }
+
+      const response = await classApi.exportAttendancePdf(journalId, params);
+      
+      if (!response.data) {
+        throw new Error('No data received from server');
+      }
+      
+      const filename = `Kehadiran_${journalId}_${new Date().getTime()}.pdf`;
+      downloadFile(response.data, filename);
+      
+      Toasts("success", 3000, "Berhasil", "Export PDF berhasil diunduh");
+    } catch (error) {
+      Toasts("danger", 3000, "Error", error.response?.data?.message || "Gagal export PDF");
+    } finally {
+      setExportLoading(false);
+    }
+  };
+
+  const handleExportExcel = async () => {
+    setExportLoading(true);
+    try {
+      const params = {};
+      
+      if (searchTerm) {
+        params.search = searchTerm;
+      }
+      
+      if (statusFilter) {
+        params.status = statusFilter;
+      }
+
+      const response = await classApi.exportAttendanceExcel(journalId, params);
+      
+      if (!response.data) {
+        throw new Error('No data received from server');
+      }
+      
+      const filename = `Kehadiran_${journalId}_${new Date().getTime()}.xlsx`;
+      downloadFile(response.data, filename);
+      
+      Toasts("success", 3000, "Berhasil", "Export Excel berhasil diunduh");
+    } catch (error) {
+      Toasts("danger", 3000, "Error", error.response?.data?.message || "Gagal export Excel");
+    } finally {
+      setExportLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (!classId || !journalId) return;
 
@@ -119,6 +181,7 @@ export function useJournalDetail(classId, journalId) {
     journalDetail,
     filteredStudents,
     loading,
+    exportLoading,
     currentPage,
     itemsPerPage,
     lastPage,
@@ -130,6 +193,8 @@ export function useJournalDetail(classId, journalId) {
     handleStatusFilter,
     handleResetFilter,
     handlePageChange,
+    handleExportPdf,
+    handleExportExcel,
     fetchData,
   };
 }

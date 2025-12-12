@@ -1,33 +1,33 @@
 import React, { useState } from "react";
 import SearchInput from "../../../../components/common/SearchInput";
 import FilterButton from "../../../../components/common/FilterButton";
-import ExportButtons from "../../../../components/common/ExportButton";
+import ExportButtons from "../../../../components/common/ExportButtons";
 import Pagination from "../../../../components/Pagination";
 import { Icon } from "@iconify/react";
+import LoadingSpinner from "../../../../components/LoadingSpinner";
 
 const StudentTable = ({ 
   students = [], 
   pagination = {},
   onPageChange,
   onFilterClick,
-  onSearch,
-  loading = false
+  search,
+  handleSearch,
+  loading = false,
+  exportLoading,
+  onExportExcel,
+  onExportPDF
 }) => {
-  const [search, setSearch] = useState("");
-
-  const handleSearch = (value) => {
-    setSearch(value);
-    if (onSearch) {
-      onSearch(value);
-    }
-  };
-
   const {
     currentPage = 1,
     lastPage = 1,
     totalItems = 0,
     itemsPerPage = 10
   } = pagination;
+
+  if (loading) {
+    return <LoadingSpinner />;
+  }
 
   return (
     <div className="bg-white p-8 rounded-[10px] mt-6">
@@ -53,7 +53,11 @@ const StudentTable = ({
         </div>
 
         <div className="flex items-center gap-3">
-          <ExportButtons />
+          <ExportButtons 
+            onExportPDF={onExportPDF}
+            onExportExcel={onExportExcel}
+            loading={exportLoading}
+          />
         </div>
       </div>
 
