@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Toasts } from "../../../../../utils/Toast";
 import { useTeacherApi } from "../api/apiTeacher";
@@ -39,20 +39,12 @@ export function useTeacherController() {
   const [classroomTotalItems, setClassroomTotalItems] = useState(0);
   
   const [classroomFilters, setClassroomFilters] = useState({
-    tugasAwal: "",
-    tugasAkhir: "",
-    siswaAwal: "",
-    siswaAkhir: "",
-    tanggalAwal: "",
-    tanggalAkhir: "",
-  });
-
-  const [classroomSort, setClassroomSort] = useState({
-    key: "",
-    direction: "asc",
+    start_date: "",
+    end_date: "",
   });
 
   const [classroomSearch, setClassroomSearch] = useState("");
+
 
   const abortControllerRef = useRef(null);
   const lastFiltersRef = useRef({});
@@ -82,37 +74,18 @@ export function useTeacherController() {
     return params;
   };
 
-  const buildClassroomParams = (filterParams, sortParams, search, page) => {
+  const buildClassroomParams = (filterParams, search, page) => {
     const params = { page };
 
     if (search) {
       params.search = search;
     }
 
-    if (sortParams.key && sortParams.direction) {
-      params.sort_by = sortParams.key;
-      params.sort_direction = sortParams.direction;
+    if (filterParams.start_date) {
+      params.start_date = filterParams.start_date;
     }
-
-    if (filterParams.tugasAwal) {
-      params.assignments_min = filterParams.tugasAwal;
-    }
-    if (filterParams.tugasAkhir) {
-      params.assignments_max = filterParams.tugasAkhir;
-    }
-
-    if (filterParams.siswaAwal) {
-      params.students_min = filterParams.siswaAwal;
-    }
-    if (filterParams.siswaAkhir) {
-      params.students_max = filterParams.siswaAkhir;
-    }
-
-    if (filterParams.tanggalAwal) {
-      params.date_from = filterParams.tanggalAwal;
-    }
-    if (filterParams.tanggalAkhir) {
-      params.date_to = filterParams.tanggalAkhir;
+    if (filterParams.end_date) {
+      params.end_date = filterParams.end_date;
     }
 
     return params;
@@ -165,10 +138,15 @@ export function useTeacherController() {
     }
   };
 
-  const handleShowDetail = async (id) => {
+  const handleShowDetail = async (id, filterParams = {}, search = "") => {
     try {
       setLoading(true);
-      const res = await teacherApi.detail(id);
+      setClassroomLoading(true);
+      
+      // Build params untuk filter
+      const params = buildClassroomParams(filterParams, search, classroomPage);
+      
+      const res = await teacherApi.detail(id, params);
       const responseData = res?.data?.data || null;
       const teacher = responseData?.teacher || null;
       const classroomData = responseData?.classroom || [];
@@ -204,7 +182,8 @@ export function useTeacherController() {
         }));
         
         setAllClassrooms(transformedClassrooms);
-        setClassroomTotalItems(paginate.total || transformedClassrooms.length || 0);
+        setClassroomTotalPages(paginate.last_page || 1);
+        setClassroomTotalItems(paginate.total || 0);
         
         return transformedData;
       }
@@ -215,89 +194,10 @@ export function useTeacherController() {
       return null;
     } finally {
       setLoading(false);
+      setClassroomLoading(false);
     }
   };
 
-  // Process classrooms dengan filter, search, sort, dan pagination di client-side
-  const processedClassrooms = useMemo(() => {
-    let data = [...allClassrooms];
-
-    // Filter by search
-    if (classroomSearch) {
-      data = data.filter(c => 
-        c.nama_kelas.toLowerCase().includes(classroomSearch.toLowerCase())
-      );
-    }
-
-    // Filter by jumlah tugas
-    if (classroomFilters.tugasAwal) {
-      data = data.filter(c => c.jumlah_tugas >= parseInt(classroomFilters.tugasAwal));
-    }
-    if (classroomFilters.tugasAkhir) {
-      data = data.filter(c => c.jumlah_tugas <= parseInt(classroomFilters.tugasAkhir));
-    }
-
-    // Filter by jumlah siswa
-    if (classroomFilters.siswaAwal) {
-      data = data.filter(c => c.jumlah_siswa >= parseInt(classroomFilters.siswaAwal));
-    }
-    if (classroomFilters.siswaAkhir) {
-      data = data.filter(c => c.jumlah_siswa <= parseInt(classroomFilters.siswaAkhir));
-    }
-
-    // Filter by tanggal
-    if (classroomFilters.tanggalAwal) {
-      data = data.filter(c => {
-        const date = c.tanggal.split('T')[0] || c.tanggal;
-        return date >= classroomFilters.tanggalAwal;
-      });
-    }
-    if (classroomFilters.tanggalAkhir) {
-      data = data.filter(c => {
-        const date = c.tanggal.split('T')[0] || c.tanggal;
-        return date <= classroomFilters.tanggalAkhir;
-      });
-    }
-
-    // Sort
-    if (classroomSort.key) {
-      data.sort((a, b) => {
-        let aVal = a[classroomSort.key];
-        let bVal = b[classroomSort.key];
-        
-        // Handle numeric values
-        if (classroomSort.key === 'jumlah_tugas' || classroomSort.key === 'jumlah_siswa') {
-          aVal = parseInt(aVal) || 0;
-          bVal = parseInt(bVal) || 0;
-        }
-        
-        // Handle date values
-        if (classroomSort.key === 'tanggal') {
-          aVal = new Date(aVal);
-          bVal = new Date(bVal);
-        }
-        
-        if (aVal < bVal) return classroomSort.direction === "asc" ? -1 : 1;
-        if (aVal > bVal) return classroomSort.direction === "asc" ? 1 : -1;
-        return 0;
-      });
-    }
-
-    return data;
-  }, [allClassrooms, classroomSearch, classroomFilters, classroomSort]);
-
-  // Calculate pagination
-  const paginatedClassrooms = useMemo(() => {
-    const startIndex = (classroomPage - 1) * 10;
-    const endIndex = startIndex + 10;
-    return processedClassrooms.slice(startIndex, endIndex);
-  }, [processedClassrooms, classroomPage]);
-
-  // Update pagination info
-  useEffect(() => {
-    setClassroomTotalItems(processedClassrooms.length);
-    setClassroomTotalPages(Math.max(1, Math.ceil(processedClassrooms.length / 10)));
-  }, [processedClassrooms]);
 
   const handleSearch = (query) => {
     setSearchTerm(query);
@@ -350,6 +250,9 @@ export function useTeacherController() {
     try {
       const params = {};
 
+      // Tambahkan page dari pagination yang aktif
+      params.page = currentPage;
+
       // Build params dari filter yang aktif
       if (filters.status) {
         params.status = filters.status.toLowerCase();
@@ -385,6 +288,9 @@ export function useTeacherController() {
     setExportExcelLoading(true);
     try {
       const params = {};
+
+      // Tambahkan page dari pagination yang aktif
+      params.page = currentPage;
 
       // Build params dari filter yang aktif
       if (filters.status) {
@@ -458,14 +364,12 @@ export function useTeacherController() {
     searchTerm,
     selectedTeacher,
 
-    classrooms: paginatedClassrooms,
+    classrooms: allClassrooms,
     classroomLoading,
     classroomFilters,
     setClassroomFilters,
     classroomSearch,
     setClassroomSearch,
-    classroomSort,
-    setClassroomSort,
     classroomPage,
     setClassroomPage,
     classroomTotalPages,

@@ -13,9 +13,9 @@ export function useTeacherApi() {
     }
   };
 
-  const detail = async (id) => {
+  const detail = async (id, params = {}) => {
     try {
-      const response = await api.get(`/teacher-detail/${id}`);
+      const response = await api.get(`/teacher-detail/${id}`, { params });
       return response;
     } catch (error) {
       console.error("Error fetching teacher detail:", error);

@@ -23,8 +23,6 @@ export default function DetailPengajarPage() {
     setClassroomFilters,
     classroomSearch,
     setClassroomSearch,
-    classroomSort,
-    setClassroomSort,
     classroomPage,
     setClassroomPage,
     classroomTotalPages,
@@ -34,46 +32,22 @@ export default function DetailPengajarPage() {
   const [showFilter, setShowFilter] = useState(false);
 
   const [tempFilterValues, setTempFilterValues] = useState({
-    tugasAwal: "",
-    tugasAkhir: "",
-    siswaAwal: "",
-    siswaAkhir: "",
-    tanggalAwal: "",
-    tanggalAkhir: "",
+    start_date: "",
+    end_date: "",
   });
 
-  const requestSort = (key) => {
-    setClassroomSort((prev) => ({
-      key,
-      direction: prev.key === key && prev.direction === "asc" ? "desc" : "asc",
-    }));
-  };
-
-  const SortIcon = ({ field }) => {
-    if (classroomSort.key !== field)
-      return <Icon icon="mingcute:arrow-down-line" className="text-white" />;
-
-    return classroomSort.direction === "asc" ? (
-      <Icon icon="mingcute:arrow-down-line" className="text-white" />
-    ) : (
-      <Icon icon="mingcute:arrow-up-line" className="text-white" />
-    );
-  };
 
   useEffect(() => {
     if (id) {
-      handleShowDetail(id);
+      handleShowDetail(id, classroomFilters, classroomSearch);
     }
-  }, [id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, classroomFilters, classroomSearch, classroomPage]);
 
   const handleApplyFilter = () => {
     setClassroomFilters({
-      tugasAwal: tempFilterValues.tugasAwal,
-      tugasAkhir: tempFilterValues.tugasAkhir,
-      siswaAwal: tempFilterValues.siswaAwal,
-      siswaAkhir: tempFilterValues.siswaAkhir,
-      tanggalAwal: tempFilterValues.tanggalAwal,
-      tanggalAkhir: tempFilterValues.tanggalAkhir,
+      start_date: tempFilterValues.start_date,
+      end_date: tempFilterValues.end_date,
     });
     setClassroomPage(1);
     setShowFilter(false);
@@ -81,12 +55,8 @@ export default function DetailPengajarPage() {
 
   const handleResetFilter = () => {
     const emptyFilters = {
-      tugasAwal: "",
-      tugasAkhir: "",
-      siswaAwal: "",
-      siswaAkhir: "",
-      tanggalAwal: "",
-      tanggalAkhir: "",
+      start_date: "",
+      end_date: "",
     };
     setTempFilterValues(emptyFilters);
     setClassroomFilters(emptyFilters);
@@ -97,6 +67,11 @@ export default function DetailPengajarPage() {
   const handleOpenFilter = () => {
     setTempFilterValues(classroomFilters);
     setShowFilter(true);
+  };
+
+  const handleSearch = (value) => {
+    setClassroomSearch(value);
+    setClassroomPage(1);
   };
 
   const hasActiveFilters = Object.values(classroomFilters).some(val => val !== "");
@@ -205,8 +180,8 @@ export default function DetailPengajarPage() {
               <SearchInput
                 placeholder="Cari kelas..."
                 value={classroomSearch}
-                onSearch={setClassroomSearch}
-                onClear={() => setClassroomSearch("")}
+                onSearch={handleSearch}
+                onClear={() => handleSearch("")}
               />
 
               <button
@@ -240,16 +215,7 @@ export default function DetailPengajarPage() {
                     <thead>
                       <tr className="bg-[#B13434] text-white text-left">
                         <th className="p-3 w-16">No</th>
-
-                        <th
-                          className="p-3 cursor-pointer"
-                          onClick={() => requestSort("nama_kelas")}
-                        >
-                          <div className="flex items-center gap-2">
-                            Nama Kelas
-                            <SortIcon field="nama_kelas" />
-                          </div>
-                        </th>
+                        <th className="p-3">Nama Kelas</th>
 
                         <th className="p-3">Jumlah Tugas</th>
                         <th className="p-3">Jumlah Siswa</th>
