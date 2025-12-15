@@ -21,21 +21,6 @@ export default function ClassCard({
         />
 
         <div className="absolute inset-0 m-4 rounded-[10px] bg-black/35 backdrop-blur-[1px]"></div>
-
-        <div className="absolute bottom-7 right-7 z-10 text-white">
-          <p className="text-[10px] inter font-bold opacity-80 mb-1 text-right">Kode Kelas</p>
-
-          <div className="flex gap-1.5">
-            {kodeKelas.split("").map((char, i) => (
-              <div
-                key={i}
-                className="bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/70 rounded-md w-[25px] h-[25px] text-[15px] font-semibold tracking-wide shadow-[0_1px_3px_rgba(0,0,0,0.2)]"
-              >
-                {char}
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
 
       <div className="px-4">

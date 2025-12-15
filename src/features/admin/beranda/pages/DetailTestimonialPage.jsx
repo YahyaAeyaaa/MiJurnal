@@ -17,7 +17,7 @@ export default function DetailTestimonialPage() {
     const fetchData = async () => {
       try {
         // Pass sectionId dan id ke getTestimonialById
-        const result = await getTestimonialById(sectionId, id);
+        const result = await getTestimonialById(id);
         setTestimonial(result); 
       } catch (err) {
         console.error("Error fetching testimonial:", err);
