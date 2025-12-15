@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { useRef } from "react";
 import Button from "../../../components/common/Button";
 import AllApplicationsSection from "../components/AllApplicationsSection";
 import { heroAnimations } from "../animations/heroAnimations";
@@ -15,6 +16,7 @@ const fadeInUp = {
 
 export default function ListAplikasi() {
   const { data: banner } = useBannerById(SECTION_IDS.APPLICATION);
+  const allAppsRef = useRef(null);
 
   const title =
     banner?.title ||
@@ -24,9 +26,15 @@ export default function ListAplikasi() {
     banner?.description ||
     "Di MiJurnal, Anda bisa menemukan berbagai aplikasi mulai dari belajar, kerja, hingga aktivitas sehari-hari. Semua terhubung dalam satu platform agar hidup lebih teratur dan efisien.";
 
-  const buttonText = banner?.button_text || "Kembali ke Beranda";
-  const buttonLink = banner?.button_link || "/";
+  const buttonText = banner?.button_text || "Lihat Semua Aplikasi";
   const heroImage = banner?.image || "/images/komputers.png";
+
+  const scrollToApps = () => {
+    allAppsRef.current?.scrollIntoView({ 
+      behavior: "smooth", 
+      block: "start" 
+    });
+  };
 
   return (
     <>
@@ -65,12 +73,12 @@ export default function ListAplikasi() {
                   className="pt-2 sm:pt-3 md:pt-4"
                   variants={heroAnimations.button}
                 >
-                  <Button
-                    to={buttonLink}
-                    className="border-2 border-white text-white hover:bg-white hover:text-red-600 transition-all duration-300 px-4 py-2 sm:px-6 sm:py-2.5 md:px-8 md:py-3 text-sm sm:text-base md:text-lg font-medium w-full sm:w-auto"
+                  <button
+                    onClick={scrollToApps}
+                    className="border-2 border-white text-white hover:bg-white hover:text-red-600 transition-all duration-300 px-4 py-2 sm:px-6 sm:py-2.5 md:px-8 md:py-3 text-sm sm:text-base md:text-lg font-medium w-full sm:w-auto rounded"
                   >
                     {buttonText}
-                  </Button>
+                  </button>
                 </motion.div>
               </motion.div>
 
@@ -93,6 +101,7 @@ export default function ListAplikasi() {
       </motion.div>
 
       <motion.div
+        ref={allAppsRef}
         variants={fadeInUp}
         initial="hidden"
         whileInView="show"

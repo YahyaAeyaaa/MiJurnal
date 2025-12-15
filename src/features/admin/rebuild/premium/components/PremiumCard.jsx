@@ -41,6 +41,8 @@ export default function PremiumCard({
 
         <p className="text-[#464646] mb-6 text-base">{description}</p>
 
+        <p className="text-[#464646] mb-6 text-base">Apa yang bisa anda dapatkan?</p>
+
         {features.length > 0 && (
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-6 mb-8 relative z-10 mt-2 max-w-lg list-none">
             {features.map((item, i) => (

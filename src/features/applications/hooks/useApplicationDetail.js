@@ -3,16 +3,18 @@ import { fetchApplicationBySlug } from "../services/applicationService";
 
 export const useApplicationDetail = ({ slug, sectionId, enabled = true }) => {
   const [data, setData] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const loadApplication = useCallback(async () => {
     if (!enabled || !slug) {
+      setIsLoading(false);
       return null;
     }
 
     if (!sectionId) {
-      console.warn('⚠️ Section ID not available yet, skipping fetch');
+      setIsLoading(false);
+      setData(null);
       return null;
     }
 

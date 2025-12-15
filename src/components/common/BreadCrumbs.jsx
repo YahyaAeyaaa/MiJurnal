@@ -35,7 +35,8 @@ export default function BreadCrumbs({ manual = [], role = "admin" }) {
     .split("/")
     .filter((seg) => seg && seg !== role);
 
-  let mainPath = `/admin/${segments[0] || ""}`;
+  // base sesuai role
+  let mainPath = `${BASE}/${segments[0] || ""}`;
   let mainLabel = "";
 
   // Custom logic untuk halaman premium

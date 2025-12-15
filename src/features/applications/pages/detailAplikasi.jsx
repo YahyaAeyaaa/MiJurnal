@@ -1,5 +1,5 @@
 import React from "react";
-import { useParams, useLocation } from "react-router-dom";
+import { useParams, useLocation, Navigate } from "react-router-dom";
 import ApplicationLayout from "../components/ApplicationLayout";
 import LoadingSpinner from "../../../components/LoadingSpinner";
 import { useApplicationDetail } from "../hooks/useApplicationDetail";
@@ -20,31 +20,13 @@ const DetailAplikasi = () => {
     return <LoadingSpinner text="Memuat detail aplikasi..." />;
   }
 
-  if (error) {
-    return (
-      <div className="container mx-auto px-4 py-16">
-        <h1 className="text-2xl font-bold mb-4">Gagal memuat aplikasi</h1>
-        <p className="text-gray-600">{error}</p>
-      </div>
-    );
-  }
-
-  if (!application) {
-    return (
-      <div className="container mx-auto px-4 py-16">
-        <h1 className="text-2xl font-bold mb-4">Aplikasi tidak ditemukan</h1>
-        <p className="text-gray-600">
-          Pastikan URL yang Anda akses sudah benar atau pilih aplikasi dari
-          halaman daftar aplikasi.
-        </p>
-      </div>
-    );
+  if (error || !application) {
+    return <Navigate to="/404" replace />;
   }
 
   const sectionId = application.section?.id || sectionIdFromState;
   const applicationId = application.id || applicationIdFromState;
   
-
   const banners = application.section?.banners || [];
   const primaryBanner =
     banners.find((banner) => banner.published) || banners[0] || null;

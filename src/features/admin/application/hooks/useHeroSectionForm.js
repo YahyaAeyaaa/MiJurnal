@@ -15,11 +15,13 @@ export const useHeroSectionForm = (sectionId) => {
     title: "",
     description: "",
     image: null,
+    button_text: "",
+    button_link: "",
   });
   const [formErrors, setFormErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-   const [imageRemoved, setImageRemoved] = useState(false); 
+  const [imageRemoved, setImageRemoved] = useState(false); 
 
   const isEditMode = Boolean(heroData);
 
@@ -37,12 +39,10 @@ export const useHeroSectionForm = (sectionId) => {
       const response = await apiClient.get(`/sections/${sectionId}/banners`);
       const data = response.data?.data;
       
-      // Ambil banner pertama jika ada array
       const banner = Array.isArray(data) ? data[0] : data;
       setHeroData(banner || null);
       
     } catch (err) {
-      
       if (err.response?.status === 404) {
         setHeroData(null);
         setError(null);
@@ -67,6 +67,8 @@ export const useHeroSectionForm = (sectionId) => {
         title: heroData.title || "",
         description: heroData.description || "",
         image: null,
+        button_text: heroData.button_text || "",
+        button_link: heroData.button_link || "",
       });
       setFormErrors({});
       setImageRemoved(false); 
@@ -132,7 +134,7 @@ export const useHeroSectionForm = (sectionId) => {
       formData, 
       isEditMode, 
       heroData?.image,
-      imageRemoved 
+      imageRemoved
     );
     
     if (Object.keys(validationErrors).length > 0) {
@@ -151,19 +153,21 @@ export const useHeroSectionForm = (sectionId) => {
       
       submitFormData.append("title", formData.title.trim());
       submitFormData.append("description", formData.description.trim());
+      submitFormData.append("button_text", formData.button_text.trim());
+      submitFormData.append("button_link", formData.button_link.trim());
 
       if (formData.image instanceof File) {
         submitFormData.append("image", formData.image);
       }
 
       if (isEditMode) {
-        const response = await apiClient.post(
+        await apiClient.post(
           `/sections/${sectionId}/banners/${heroData.id}`,
           submitFormData
         );
         Toasts("success", 3000, "Berhasil", "Hero section berhasil diperbarui");
       } else {
-        const response = await apiClient.post(
+        await apiClient.post(
           `/sections/${sectionId}/banners`,
           submitFormData
         );
@@ -177,6 +181,8 @@ export const useHeroSectionForm = (sectionId) => {
           title: "",
           description: "",
           image: null,
+          button_text: "",
+          button_link: "",
         });
       }
 
@@ -196,7 +202,6 @@ export const useHeroSectionForm = (sectionId) => {
         const firstError = Object.values(formatted)[0];
         Toasts("error", 3000, "Validasi Gagal", firstError);
       } else {
-        // Handle error lainnya
         const message = err.response?.data?.message || 
           `Gagal ${isEditMode ? "memperbarui" : "membuat"} hero section`;
         Toasts("error", 3000, "Gagal", message);
