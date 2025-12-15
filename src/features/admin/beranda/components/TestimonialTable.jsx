@@ -45,7 +45,7 @@ export default function TestimonialTable({ data = [], onView, onEdit, onDelete }
                   {item.app}
                 </td>
 
-                <td className="py-5 px-4 text-center">
+                <td className="py-5 px-4 text-center min-w-[120px]">
                   {[...Array(item.rating)].map((_, i) => (
                     <IoMdStar key={i} size={17} className="inline text-[#FFAD33]" />
                   ))}
