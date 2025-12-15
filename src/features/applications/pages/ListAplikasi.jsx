@@ -1,11 +1,11 @@
 import { motion } from "framer-motion";
 import Button from "../../../components/common/Button";
 import AllApplicationsSection from "../components/AllApplicationsSection";
-import TestimonialSection from "../../home/sections/TestimonialSection";
-import FAQSection from "../../home/sections/FAQSection";
 import { heroAnimations } from "../animations/heroAnimations";
-import { SECTION_IDS, BANNER_IDS } from "../../../constants/sections";
+import { SECTION_IDS } from "../../../constants/sections";
 import { useBannerById } from "../hooks/useBannerById";
+import TestimonialApps from "./TestimonialApps";
+import FaqApps from "./FaqApps";
 
 // Section scroll animation
 const fadeInUp = {
@@ -14,10 +14,7 @@ const fadeInUp = {
 };
 
 export default function ListAplikasi() {
-  const { data: banner } = useBannerById({
-    sectionId: SECTION_IDS.APPLICATION_HERO_SECTION,
-    bannerId: BANNER_IDS.LIST_APPS,
-  });
+  const { data: banner } = useBannerById(SECTION_IDS.APPLICATION);
 
   const title =
     banner?.title ||
@@ -110,7 +107,7 @@ export default function ListAplikasi() {
         whileInView="show"
         viewport={{ once: true, amount: 0.2 }}
       >
-        <TestimonialSection />
+        <TestimonialApps sectionId={SECTION_IDS.APPLICATION} />
       </motion.div>
 
       <motion.div
@@ -119,7 +116,7 @@ export default function ListAplikasi() {
         whileInView="show"
         viewport={{ once: true, amount: 0.2 }}
       >
-        <FAQSection />
+        <FaqApps sectionId={SECTION_IDS.APPLICATION} />
       </motion.div>
     </>
   );

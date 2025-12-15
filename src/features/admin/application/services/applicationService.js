@@ -3,8 +3,7 @@ import { SECTION_IDS } from '../../../../constants/sections';
 
 export const fetchApplications = async (params = {}) => {
   try {
-    const sectionId = SECTION_IDS.APPLICATION_HERO_SECTION;
-    const response = await apiClient.get(`/sections/${sectionId}/applications`, { params });
+    const response = await apiClient.get(`/applications/all`, { params });
     const payload = response.data || {};
 
     // Ambil hanya data aplikasi dari response
@@ -50,72 +49,12 @@ export const fetchApplications = async (params = {}) => {
 };
 
 /**
- * Create/tambah aplikasi baru
- * Endpoint: POST /sections/{sectionId}/applications
- */
-export const createApplication = async (applicationData) => {
-  try {
-    const sectionId = SECTION_IDS.APPLICATION_HERO_SECTION;
-    // Timeout lebih lama untuk upload file (120 detik = 2 menit)
-    const response = await apiClient.post(`/sections/${sectionId}/applications`, applicationData, {
-      timeout: 120000, // 120 detik untuk upload file yang besar
-    });
-    const payload = response.data || {};
-
-    // Transform response data
-    if (payload.data) {
-      return {
-        application: transformApplicationData(payload.data),
-        meta: payload.meta,
-      };
-    }
-
-    return {
-      application: null,
-      meta: payload.meta,
-    };
-  } catch (error) {
-    // Provide more helpful error messages
-    if (error.code === 'ECONNABORTED' || error.code === 'TIMEOUT') {
-      const timeoutError = new Error('Request timeout - Server tidak merespons dalam waktu yang ditentukan. Periksa koneksi internet atau coba lagi nanti.');
-      timeoutError.code = 'TIMEOUT';
-      throw timeoutError;
-    }
-    
-    if (error.code === 'ERR_NETWORK') {
-      const networkError = new Error('Network error - Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
-      networkError.code = 'NETWORK_ERROR';
-      throw networkError;
-    }
-
-    // Handle validation errors from API
-    if (error.response?.data?.errors) {
-      // Buat pesan error yang lebih detail
-      const errorMessages = Object.entries(error.response.data.errors)
-        .map(([field, messages]) => `${field}: ${Array.isArray(messages) ? messages.join(', ') : messages}`)
-        .join('; ');
-      
-      const validationError = new Error(errorMessages || 'Validasi gagal. Periksa kembali data yang diinput.');
-      validationError.errors = error.response.data.errors;
-      throw validationError;
-    }
-
-    if (error.response?.data?.message) {
-      throw new Error(error.response.data.message);
-    }
-    
-    throw error;
-  }
-};
-
-/**
  * Get detail aplikasi by slug
  * Endpoint: GET /sections/{sectionId}/applications/slug/{slug}
  */
 export const getApplicationBySlug = async (slug) => {
   try {
-    const sectionId = SECTION_IDS.APPLICATION_HERO_SECTION;
-    const response = await apiClient.get(`/sections/${sectionId}/applications/slug/${slug}`);
+    const response = await apiClient.get(`/applications/all/slug/${slug}`);
     const payload = response.data || {};
 
     if (payload.data) {
@@ -154,36 +93,28 @@ export const getApplicationBySlug = async (slug) => {
  * Get detail aplikasi by ID
  * Endpoint: GET /sections/{sectionId}/applications/{applicationId}
  */
-export const getApplicationById = async (applicationId) => {
+export const getApplicationById = async (sectionId, applicationId) => {
   try {
-    const sectionId = SECTION_IDS.APPLICATION_HERO_SECTION;
-    const response = await apiClient.get(`/sections/${sectionId}/applications/${applicationId}`);
-    const payload = response.data || {};
-
-    if (payload.data) {
-      return {
-        application: transformApplicationData(payload.data),
-        meta: payload.meta,
-      };
-    }
-
-    return {
-      application: null,
-      meta: payload.meta,
-    };
-  } catch (error) {
-    if (error.code === 'ECONNABORTED') {
-      const timeoutError = new Error('Request timeout - Server tidak merespons dalam waktu yang ditentukan. Periksa koneksi internet atau coba lagi nanti.');
-      timeoutError.code = 'TIMEOUT';
-      throw timeoutError;
+    
+    if (!sectionId) {
+      throw new Error('Section ID tidak ditemukan');
     }
     
-    if (error.code === 'ERR_NETWORK') {
-      const networkError = new Error('Network error - Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
-      networkError.code = 'NETWORK_ERROR';
-      throw networkError;
+    if (!applicationId) {
+      throw new Error('Application ID tidak ditemukan');
     }
 
+    const response = await apiClient.get(
+      `/sections/${sectionId}/applications/${applicationId}`
+    );
+    
+    
+    return {
+      application: response.data?.data,
+      meta: response.data?.meta,
+    };
+  } catch (error) {
+    
     if (error.response?.data?.message) {
       throw new Error(error.response.data.message);
     }
@@ -193,88 +124,44 @@ export const getApplicationById = async (applicationId) => {
 };
 
 /**
- * Update aplikasi
- * Endpoint: POST /sections/{sectionId}/applications/{applicationId}
- * Note: Backend menggunakan POST langsung untuk update (tanpa method spoofing)
+ * Update existing hero banner (Edit Mode)
  */
-export const updateApplication = async (applicationId, applicationData) => {
+export const updateHeroSection = async (bannerId, formData) => {
   try {
-    const sectionId = SECTION_IDS.APPLICATION_HERO_SECTION;
-    
-    // Hapus _method jika ada (backend tidak menggunakan method spoofing)
-    if (applicationData instanceof FormData && applicationData.has('_method')) {
-      applicationData.delete('_method');
-    }
-    
-    // Gunakan POST langsung untuk update (beda dengan create karena ada applicationId di URL)
-    // Interceptor sudah handle Content-Type untuk FormData
-    // Timeout lebih lama untuk upload file (120 detik = 2 menit)
-    const response = await apiClient.post(`/sections/${sectionId}/applications/${applicationId}`, applicationData, {
-      timeout: 120000, // 120 detik untuk upload file yang besar
+    const response = await apiClient.put(`/banners/${bannerId}`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
     });
-    const payload = response.data || {};
-
-    // Transform response data
-    if (payload.data) {
-      return {
-        application: transformApplicationData(payload.data),
-        meta: payload.meta,
-      };
-    }
-
-    return {
-      application: null,
-      meta: payload.meta,
-    };
+    return response.data;
   } catch (error) {
-    // Provide more helpful error messages
-    if (error.code === 'ECONNABORTED' || error.code === 'TIMEOUT') {
-      const timeoutError = new Error('Request timeout - Server tidak merespons dalam waktu yang ditentukan. Periksa koneksi internet atau coba lagi nanti.');
-      timeoutError.code = 'TIMEOUT';
-      throw timeoutError;
-    }
-    
-    if (error.code === 'ERR_NETWORK') {
-      const networkError = new Error('Network error - Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
-      networkError.code = 'NETWORK_ERROR';
-      throw networkError;
-    }
-
-    // Handle validation errors from API
-    if (error.response?.data?.errors) {
-      // Buat pesan error yang lebih detail
-      const errorMessages = Object.entries(error.response.data.errors)
-        .map(([field, messages]) => `${field}: ${Array.isArray(messages) ? messages.join(', ') : messages}`)
-        .join('; ');
-      
-      const validationError = new Error(errorMessages || 'Validasi gagal. Periksa kembali data yang diinput.');
-      validationError.errors = error.response.data.errors;
-      throw validationError;
-    }
-
     if (error.response?.data?.message) {
       throw new Error(error.response.data.message);
     }
-    
-    throw error;
+    throw new Error('Gagal memperbarui banner aplikasi');
   }
 };
 
 /**
- * Delete aplikasi
- * Endpoint: DELETE /sections/{sectionId}/applications/{applicationId}
+ * Create new hero banner (Create Mode)
  */
-export const deleteApplication = async (applicationId) => {
-  if (!applicationId) {
-    throw new Error("Application ID is required for deletion");
-  }
-
+export const createHeroSection = async (sectionId, applicationId, formData) => {
   try {
-    const sectionId = SECTION_IDS.APPLICATION_HERO_SECTION;
-    const response = await apiClient.delete(`/sections/${sectionId}/applications/${applicationId}`);
-    return response.data?.data;
+    const response = await apiClient.post(
+      `/sections/${sectionId}/applications/${applicationId}/banners`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
+    return response.data;
   } catch (error) {
-    throw error;
+    if (error.response?.data?.message) {
+      throw new Error(error.response.data.message);
+    }
+    throw new Error('Gagal membuat banner aplikasi');
   }
 };
 

@@ -1,11 +1,34 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import InfoBar from '../../../../components/common/InfoBar'
 import BreadCrumbs from '../../../../components/common/BreadCrumbs'
 import NavCard from '../../../../components/common/NavCard'
+import { useSectionContext } from '../../../../contexts/useSectionContext'
+import { SECTION_IDS } from '../../../../constants/sections'
 
 const ApplicationPage = () => {
   const navigate = useNavigate()
+  const { setSectionWithId } = useSectionContext()
+  
+  useEffect(() => {
+    setSectionWithId(SECTION_IDS.APPLICATION, {
+      pageName: 'Aplikasi',
+      pageType: 'application'
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const handleNavigateToSection = (path, sectionName, sectionId = null) => {
+    const targetSectionId = sectionId || SECTION_IDS.APPLICATION
+    
+    setSectionWithId(targetSectionId, {
+      pageName: 'Aplikasi',
+      pageType: 'application',
+      currentSection: sectionName
+    })
+    
+    navigate(`${path}/${targetSectionId}`)
+  }
   
   return (
     <>
@@ -47,22 +70,44 @@ const ApplicationPage = () => {
               <NavCard
                 icon="material-symbols:star-shine-rounded"
                 title="Hero Section"
-                onClick={() => navigate("/admin/aplikasi/hero-section")}
+                onClick={() => handleNavigateToSection(
+                  "/admin/aplikasi/hero-section", 
+                  "Hero Section",
+                  SECTION_IDS.APPLICATION
+                )}
               />
+              
               <NavCard
                 icon="ri:apps-2-ai-fill"
                 title="Apps Section"
-                onClick={() => navigate("/admin/aplikasi/AppsSection")}
+                onClick={() => {
+                  setSectionWithId(SECTION_IDS.APPLICATION, {
+                    pageName: 'Aplikasi',
+                    pageType: 'application',
+                    currentSection: "Apps Section"
+                  })
+                  navigate("/admin/aplikasi/AppsSection")
+                }}
               />
+              
               <NavCard
                 icon="material-symbols:reviews"
                 title="Testimonial Section"
-                onClick={() => navigate("/admin/beranda/testimonial-section")}
+                onClick={() => handleNavigateToSection(
+                  "/admin/aplikasi/testimonial-section", 
+                  "Testimonial Section",
+                  SECTION_IDS.APPLICATION
+                )}
               />
+              
               <NavCard
                 icon="wpf:faq"
                 title="FAQ Section"
-                onClick={() => navigate("/admin/beranda/faq-section")}
+                onClick={() => handleNavigateToSection(
+                  "/admin/aplikasi/faq-section", 
+                  "FAQ Section",
+                  SECTION_IDS.APPLICATION
+                )}
               />
             </div>
             <img

@@ -19,32 +19,46 @@ export const useApplicationMenuItems = () => {
         const response = await fetchApplications();
         const applications = response.applications || [];
         
-        // Generate menu items untuk setiap aplikasi
-        const generatedItems = applications.map((app) => ({
-          label: app.leadInText || app.name,
-          children: [
-            {
-              label: 'Hero Section',
-              to: `/admin/aplikasi/${app.slug}/hero`,
-            },
-            {
-              label: 'Feature Section',
-              to: `/admin/aplikasi/${app.slug}/feature`,
-            },
-            {
-              label: 'Testimonial Section',
-              to: `/admin/aplikasi/${app.slug}/testimonial`,
-            },
-            {
-              label: 'FAQ Section',
-              to: `/admin/aplikasi/${app.slug}/faq`,
-            },
-          ],
-        }));
+        // Generate menu items untuk setiap aplikasi dengan Section ID & App ID
+        const generatedItems = applications.map((app) => {
+          const sectionId = app.section?.id;
+          const applicationId = app.id;
+          
+          return {
+            label: app.name,
+            applicationId: applicationId,
+            sectionId: sectionId,
+            children: [
+              {
+                label: 'Hero Section',
+                to: `/admin/aplikasi/hero-section/${sectionId}`,
+                sectionId: sectionId,
+                type: 'section'
+              },
+              {
+                label: 'Feature Section',
+                to: `/admin/aplikasi/feature-section/${applicationId}`,
+                applicationId: applicationId,
+                type: 'application'
+              },
+              {
+                label: 'Testimonial Section',
+                to: `/admin/aplikasi/testimonial-section/${sectionId}`,
+                sectionId: sectionId,
+                type: 'section'
+              },
+              {
+                label: 'FAQ Section',
+                to: `/admin/aplikasi/faq-section/${sectionId}`,
+                sectionId: sectionId,
+                type: 'section'
+              },
+            ],
+          };
+        });
 
         setMenuItems(generatedItems);
       } catch (err) {
-        console.error('Failed to load applications for sidebar:', err);
         setError(err.message || 'Gagal memuat daftar aplikasi');
         setMenuItems([]);
       } finally {
@@ -57,4 +71,3 @@ export const useApplicationMenuItems = () => {
 
   return { menuItems, isLoading, error };
 };
-

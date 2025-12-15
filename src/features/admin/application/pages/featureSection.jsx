@@ -35,7 +35,7 @@ const FeatureSection = ({ applicationId: propApplicationId }) => {
     } = useFeatureSectionPage(applicationId);
 
     const handleBack = () => {
-        navigate("/admin/aplikasi/AppsSection");
+        navigate(-1);
     }
 
     if (isLoading) {

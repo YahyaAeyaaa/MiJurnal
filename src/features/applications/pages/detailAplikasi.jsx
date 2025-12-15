@@ -1,14 +1,19 @@
 import React from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useLocation } from "react-router-dom";
 import ApplicationLayout from "../components/ApplicationLayout";
 import LoadingSpinner from "../../../components/LoadingSpinner";
 import { useApplicationDetail } from "../hooks/useApplicationDetail";
 
 const DetailAplikasi = () => {
   const { slug } = useParams();
+  const location = useLocation();
+  
+  const sectionIdFromState = location.state?.sectionId;
+  const applicationIdFromState = location.state?.applicationId;
 
   const { data: application, isLoading, error } = useApplicationDetail({
     slug,
+    sectionId: sectionIdFromState, 
   });
 
   if (isLoading) {
@@ -36,7 +41,10 @@ const DetailAplikasi = () => {
     );
   }
 
- 
+  const sectionId = application.section?.id || sectionIdFromState;
+  const applicationId = application.id || applicationIdFromState;
+  
+
   const banners = application.section?.banners || [];
   const primaryBanner =
     banners.find((banner) => banner.published) || banners[0] || null;
@@ -78,7 +86,12 @@ const DetailAplikasi = () => {
     })) || [];
 
   return (
-    <ApplicationLayout heroData={heroData} featuresData={featuresData} />
+    <ApplicationLayout 
+      heroData={heroData} 
+      featuresData={featuresData}
+      sectionId={sectionId}
+      applicationId={applicationId}
+    />
   );
 };
 

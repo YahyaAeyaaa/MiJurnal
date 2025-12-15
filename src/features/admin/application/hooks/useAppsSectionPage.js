@@ -1,24 +1,30 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApplications } from "../services/useApplications";
-import { createApplication, getApplicationById, updateApplication, deleteApplication } from "../services/applicationService";
+import { 
+  createApplication, 
+  getApplicationById, 
+  updateApplication, 
+  deleteApplication 
+} from "../services/appsService";
 import { Toasts } from "../../../../utils/Toast";
 import { useDeleteModal } from "../../../../store/useDeleteModal";
 
 /**
  * Custom hook for managing Apps Section page
- * Handles all business logic: state management, API calls, and form handling
  */
 export const useAppsSectionPage = () => {
     const navigate = useNavigate();
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [selectedAppId, setSelectedAppId] = useState(null);
+    const [selectedSectionId, setSelectedSectionId] = useState(null);
     const [selectedAppData, setSelectedAppData] = useState(null);
     const [isSaving, setIsSaving] = useState(false);
     const [isLoadingAppData, setIsLoadingAppData] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
+    
     const { apps, isLoading, error, pagination, refresh, setPage } = useApplications(1, searchTerm);
     const { openDeleteModal } = useDeleteModal();
 
@@ -27,10 +33,21 @@ export const useAppsSectionPage = () => {
     };
 
     const handleEdit = async (appId) => {
+        const app = apps.find(a => a.id === appId);
+        const sectionId = app?.section?.id;
+        
+        if (!sectionId) {
+            Toasts('error', 3000, 'Gagal', 'Section ID tidak ditemukan untuk aplikasi ini');
+            return;
+        }
+
         setSelectedAppId(appId);
+        setSelectedSectionId(sectionId);
         setIsLoadingAppData(true);
+        
         try {
-            const result = await getApplicationById(appId);
+            const result = await getApplicationById(sectionId, appId);
+            
             if (result.application) {
                 setSelectedAppData(result.application);
                 setIsEditModalOpen(true);
@@ -45,29 +62,48 @@ export const useAppsSectionPage = () => {
         }
     };
 
+   
     const handleView = (appId) => {
-        navigate(`/admin/aplikasi/detail/${appId}`);
+        const app = apps.find(a => a.id === appId);
+        const sectionId = app?.section?.id;
+
+        navigate(`/admin/aplikasi/detail/${appId}`, {
+            state: {
+            sectionId,
+            applicationName: app?.name
+            }
+        });
     };
 
     const handleDelete = (appId) => {
+        const app = apps.find(a => a.id === appId);
+        const sectionId = app?.section?.id;
+        
+        if (!sectionId) {
+            Toasts('error', 3000, 'Gagal', 'Section ID tidak ditemukan untuk aplikasi ini');
+            return;
+        }
+        
         setSelectedAppId(appId);
+        setSelectedSectionId(sectionId);
+        
         openDeleteModal(appId, async () => {
-            if (!appId) {
-                Toasts('error', 3000, 'Gagal', 'ID aplikasi tidak valid');
+            if (!appId || !sectionId) {
+                Toasts('error', 3000, 'Gagal', 'Data tidak valid');
                 return false;
             }
 
             setIsDeleting(true);
             try {
-                await deleteApplication(appId);
-                Toasts('success', 3000, 'Berhasil', 'Aplikasi berhasil dihapus');
+                await deleteApplication(sectionId, appId);
+                Toasts('success', 3000, 'Berhasil', 'Aplikasi dan section berhasil dihapus');
                 await refresh();
                 setSelectedAppId(null);
+                setSelectedSectionId(null);
                 return true;
             } catch (error) {
                 console.error('Error deleting application:', error);
-                const errorMessage = error.response?.data?.meta?.message || error.message || 'Gagal menghapus aplikasi';
-                Toasts('error', 3000, 'Gagal', errorMessage);
+                Toasts('error', 3000, 'Gagal', error.message || 'Gagal menghapus aplikasi');
                 return false;
             } finally {
                 setIsDeleting(false);
@@ -79,23 +115,17 @@ export const useAppsSectionPage = () => {
         navigate("/admin/aplikasi");
     };
 
-    /**
-     * Prepare FormData with gradient colors
-     */
     const prepareFormData = (appData) => {
         const formData = new FormData();
         
-        // Tambahkan image jika ada (bisa File baru atau tetap pakai yang lama)
         if (appData.image instanceof File) {
             formData.append('image', appData.image);
         }
         
-        // Tambahkan data lainnya
         formData.append('name', appData.name.trim());
         formData.append('description', appData.description.trim());
         formData.append('lead_in_text', appData.name.trim());
         
-        // Parse warna gradient (format: "color1 ~ color2")
         if (appData.color) {
             const colors = appData.color.split(' ~ ');
             if (colors.length === 2) {
@@ -118,10 +148,11 @@ export const useAppsSectionPage = () => {
         return formData;
     };
 
+    // CREATE: Service akan create section dulu, dapat ID, baru create app
+     
     const handleSaveApp = async (appData) => {
         setIsSaving(true);
         try {
-            // Validasi image untuk create (harus ada)
             if (!(appData.image instanceof File)) {
                 throw new Error('Gambar aplikasi harus diisi');
             }
@@ -129,11 +160,10 @@ export const useAppsSectionPage = () => {
             const formData = prepareFormData(appData);
             formData.append('is_active', '1');
             
-            // Panggil API untuk create aplikasi
             const result = await createApplication(formData);
             
             if (result.application) {
-                Toasts('success', 3000, 'Berhasil', 'Aplikasi berhasil ditambahkan');
+                Toasts('success', 3000, 'Berhasil', 'Aplikasi dan section berhasil ditambahkan');
                 setIsAddModalOpen(false);
                 await refresh();
             } else {
@@ -141,28 +171,31 @@ export const useAppsSectionPage = () => {
             }
         } catch (error) {
             console.error('Error saving application:', error);
-            Toasts('error', 3000, 'Gagal', error.message || 'Gagal menambahkan aplikasi. Silakan coba lagi.');
-            throw error; // Re-throw agar AddAppModal tahu ada error
+            Toasts('error', 3000, 'Gagal', error.message || 'Gagal menambahkan aplikasi');
+            throw error;
         } finally {
             setIsSaving(false);
         }
     };
 
     const handleUpdateApp = async (appData) => {
-        if (!selectedAppId) return;
+        if (!selectedAppId || !selectedSectionId) {
+            Toasts('error', 3000, 'Gagal', 'Data aplikasi tidak valid');
+            return;
+        }
         
         setIsSaving(true);
         try {
             const formData = prepareFormData(appData);
             formData.append('is_active', appData.isActive ? '1' : '0');
             
-            // Panggil API untuk update aplikasi
-            const result = await updateApplication(selectedAppId, formData);
+            const result = await updateApplication(selectedSectionId, selectedAppId, formData);
             
             if (result.application) {
                 Toasts('success', 3000, 'Berhasil', 'Aplikasi berhasil diperbarui');
                 setIsEditModalOpen(false);
                 setSelectedAppId(null);
+                setSelectedSectionId(null);
                 setSelectedAppData(null);
                 await refresh();
             } else {
@@ -170,8 +203,8 @@ export const useAppsSectionPage = () => {
             }
         } catch (error) {
             console.error('Error updating application:', error);
-            Toasts('error', 3000, 'Gagal', error.message || 'Gagal memperbarui aplikasi. Silakan coba lagi.');
-            throw error; // Re-throw agar EditAppModal tahu ada error
+            Toasts('error', 3000, 'Gagal', error.message || 'Gagal memperbarui aplikasi');
+            throw error;
         } finally {
             setIsSaving(false);
         }
@@ -184,6 +217,7 @@ export const useAppsSectionPage = () => {
     const closeEditModal = () => {
         setIsEditModalOpen(false);
         setSelectedAppId(null);
+        setSelectedSectionId(null);
         setSelectedAppData(null);
     };
 
@@ -217,4 +251,3 @@ export const useAppsSectionPage = () => {
         refresh,
     };
 };
-

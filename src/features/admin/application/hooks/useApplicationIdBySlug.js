@@ -1,11 +1,13 @@
 import { useEffect, useState, useCallback } from "react";
 import { getApplicationBySlug } from "../services/applicationService";
+import { useSectionContext } from "../../../../contexts/useSectionContext";
 
 /**
  * Ambil applicationId berdasarkan slug.
- * Membungkus semua logic fetch di hook agar page tetap tipis.
+ * Menggunakan Section ID dari context untuk API call.
  */
 export const useApplicationIdBySlug = (slug) => {
+  const { currentSectionId } = useSectionContext();
   const [applicationId, setApplicationId] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -17,10 +19,16 @@ export const useApplicationIdBySlug = (slug) => {
       return;
     }
 
+    if (!currentSectionId) {
+      setError("Section ID tidak ditemukan. Pastikan navigasi dari halaman aplikasi.");
+      setApplicationId(null);
+      return;
+    }
+
     setIsLoading(true);
     setError(null);
     try {
-      const result = await getApplicationBySlug(slug);
+      const result = await getApplicationBySlug(slug, currentSectionId);
       const id = result?.application?.id;
       if (id) {
         setApplicationId(id);
@@ -34,7 +42,7 @@ export const useApplicationIdBySlug = (slug) => {
     } finally {
       setIsLoading(false);
     }
-  }, [slug]);
+  }, [slug, currentSectionId]);
 
   useEffect(() => {
     load();
@@ -42,4 +50,3 @@ export const useApplicationIdBySlug = (slug) => {
 
   return { applicationId, isLoading, error, reload: load };
 };
-

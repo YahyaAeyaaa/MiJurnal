@@ -1,4 +1,5 @@
 import React from 'react'
+import { useNavigate } from 'react-router-dom'
 import AppSection from '../../home/components/AppSection';
 import { highlightMiJurnal } from '../../../utils/highlightMiJurnal';
 import Button from '../../../components/common/Button';
@@ -9,20 +10,33 @@ import LoadingSpinner from '../../../components/LoadingSpinner';
 
 /**
  * Component untuk menampilkan SEMUA aplikasi aktif
- * Digunakan di halaman ListAplikasi untuk menampilkan semua aplikasi, bukan hanya yang dikonfigurasi di admin
  */
 const AllApplicationsSection = ({ showViewAllButton = true }) => {
+  const navigate = useNavigate();
   const { applications, isLoading } = useAllApplications();
 
   if (isLoading) {
-    return (
-      <LoadingSpinner />
-    );
+    return <LoadingSpinner />;
   }
 
   const appSections = applications.length > 0 
     ? mapApplications(applications) 
     : [];
+
+  const handleAppClick = (app) => {
+    const sectionId = app.section?.id;
+    const appId = app.id;
+    const slug = app.slug;
+    
+    
+    navigate(`/aplikasi/${slug}`, {
+      state: {
+        sectionId,
+        applicationId: appId,
+        applicationName: app.name
+      }
+    });
+  };
 
   return (
     <section className='mx-8 my-16 md:mx-auto md:max-w-7xl'>
@@ -44,7 +58,7 @@ const AllApplicationsSection = ({ showViewAllButton = true }) => {
             buttonText={app.buttonText || "Lihat Detail"}
             buttonColor={app.textColor || app.buttonColor || "#DC143C"}  
             image={app.image}
-            linkRoute={app.buttonLink || app.linkRoute}
+            linkRoute={() => handleAppClick(app)}
             reverse={index % 2 === 1}
             mirror={index % 2 === 1}
             gradientColor1={app.gradientColor1}
@@ -69,4 +83,3 @@ const AllApplicationsSection = ({ showViewAllButton = true }) => {
 }
 
 export default AllApplicationsSection
-

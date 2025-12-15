@@ -1,43 +1,41 @@
-import { useCallback, useEffect, useState } from "react";
-import { fetchBannerById } from "../services/bannerService";
+import { useEffect, useState } from "react";
+import { useHeroApi } from "../../admin/beranda/api/apiHero";
 
-export const useBannerById = ({ sectionId, bannerId, enabled = true }) => {
+export function useBannerById(sectionId) {
+  const api = useHeroApi(sectionId);
   const [data, setData] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const loadBanner = useCallback(async () => {
-    if (!enabled || !sectionId || !bannerId) {
-      return null;
-    }
-
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const banner = await fetchBannerById({ sectionId, bannerId });
-      setData(banner);
-      return banner;
-    } catch (err) {
-      console.error("Failed to fetch banner by id:", err);
-      setError("Gagal memuat banner.");
-      setData(null);
-      return null;
-    } finally {
-      setIsLoading(false);
-    }
-  }, [enabled, sectionId, bannerId]);
-
   useEffect(() => {
-    loadBanner();
-  }, [loadBanner]);
+    if (!sectionId) {
+      return;
+    }
+
+    const loadHero = async () => {
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const res = await api.list();
+        const heroes = res.data?.data || [];
+        const firstHero = heroes.length > 0 ? heroes[0] : null;
+        setData(firstHero);
+      } catch (err) {
+        console.error("Failed to fetch hero:", err);
+        setError("Gagal memuat hero.");
+        setData(null);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadHero();
+  }, [sectionId]); 
 
   return {
     data,
     isLoading,
     error,
-    reload: loadBanner,
   };
-};
-
-
+}

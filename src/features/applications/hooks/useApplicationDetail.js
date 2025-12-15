@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { fetchApplicationBySlug } from "../services/applicationService";
 
-export const useApplicationDetail = ({ slug, enabled = true }) => {
+export const useApplicationDetail = ({ slug, sectionId, enabled = true }) => {
   const [data, setData] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -11,11 +11,16 @@ export const useApplicationDetail = ({ slug, enabled = true }) => {
       return null;
     }
 
+    if (!sectionId) {
+      console.warn('⚠️ Section ID not available yet, skipping fetch');
+      return null;
+    }
+
     setIsLoading(true);
     setError(null);
 
     try {
-      const application = await fetchApplicationBySlug(slug);
+      const application = await fetchApplicationBySlug(sectionId, slug);
       setData(application);
       return application;
     } catch (err) {
@@ -26,7 +31,7 @@ export const useApplicationDetail = ({ slug, enabled = true }) => {
     } finally {
       setIsLoading(false);
     }
-  }, [enabled, slug]);
+  }, [enabled, slug, sectionId]);
 
   useEffect(() => {
     loadApplication();
@@ -39,5 +44,3 @@ export const useApplicationDetail = ({ slug, enabled = true }) => {
     reload: loadApplication,
   };
 };
-
-

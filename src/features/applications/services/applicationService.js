@@ -1,7 +1,7 @@
 import apiClient from "../../../lib/axios";
 import { SECTION_IDS } from "../../../constants/sections";
 
-const SECTION_ID = SECTION_IDS.APPLICATION_HERO_SECTION;
+const SECTION_ID = SECTION_IDS.APPLICATION;
 
 /**
  * Fetch daftar aplikasi dari section
@@ -9,7 +9,7 @@ const SECTION_ID = SECTION_IDS.APPLICATION_HERO_SECTION;
  */
 export const fetchApplications = async () => {
   try {
-    const response = await apiClient.get(`/sections/${SECTION_ID}/applications`);
+    const response = await apiClient.get(`/applications/all`);
     const payload = response.data || {};
 
     return {
@@ -41,24 +41,28 @@ export const fetchApplications = async () => {
  * Fetch detail aplikasi berdasarkan slug
  * Endpoint: /sections/{sectionId}/applications/slug/{slug}
  */
-export const fetchApplicationBySlug = async (slug) => {
+export const fetchApplicationBySlug = async (sectionId, slug) => {
   if (!slug) {
     throw new Error("Application slug is required");
+  }
+  
+  if (!sectionId) {
+    throw new Error("Section ID is required");
   }
 
   try {
     const response = await apiClient.get(
-      `/sections/${SECTION_ID}/applications/slug/${slug}`
+      `/sections/${sectionId}/applications/slug/${slug}`
     );
 
     const payload = response.data || {};
     return payload.data || null;
   } catch (error) {
-    console.error("Error fetching application by slug:", error);
+    console.error("❌ Error fetching application:", error);
 
     if (error.code === "ECONNABORTED") {
       const timeoutError = new Error(
-        "Request timeout - Server tidak merespons dalam waktu yang ditentukan. Periksa koneksi internet atau coba lagi nanti."
+        "Request timeout - Server tidak merespons dalam waktu yang ditentukan."
       );
       timeoutError.code = "TIMEOUT";
       throw timeoutError;
@@ -66,7 +70,7 @@ export const fetchApplicationBySlug = async (slug) => {
 
     if (error.code === "ERR_NETWORK") {
       const networkError = new Error(
-        "Network error - Tidak dapat terhubung ke server. Periksa koneksi internet Anda."
+        "Network error - Tidak dapat terhubung ke server."
       );
       networkError.code = "NETWORK_ERROR";
       throw networkError;
