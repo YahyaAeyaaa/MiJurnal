@@ -1,19 +1,19 @@
 import React from 'react'
 import HeroSection from './HeroSection'
 import FeatureCard from './FeatureCard'
-import TestimonialSection from '../../home/sections/TestimonialSection'
-import FAQSection from '../../home/sections/FAQSection'
+import TestimonialApps from '../pages/TestimonialApps'
+import FaqApps from '../pages/FaqApps'
 
 const ApplicationLayout = ({ 
   heroData, 
-  featuresData 
+  featuresData,
+  sectionId,
+  applicationId 
 }) => {
   return (
     <div className="overflow-hidden">
-      {/* Hero Section */}
       <HeroSection {...heroData} />
       
-      {/* Features Section */}
       <div id="features-section" className="mt-8 sm:mt-16 md:mt-30">
         {featuresData.map((feature, index) => (
           <FeatureCard
@@ -24,11 +24,9 @@ const ApplicationLayout = ({
         ))}
       </div>
 
-      {/* Testimonial Section */}
-      <TestimonialSection />
+      <TestimonialApps sectionId={sectionId} />
 
-      {/* FAQ Section */}
-      <FAQSection />
+      <FaqApps sectionId={sectionId} />
     </div>
   )
 }

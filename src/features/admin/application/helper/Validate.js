@@ -4,44 +4,66 @@ const heroSectionSchema = z.object({
   title: z
     .string()
     .trim()
-    .min(1, "Headline wajib diisi."),
+    .min(1, "Headline wajib diisi")
+    .min(3, "Headline minimal 3 karakter")
+    .max(200, "Headline maksimal 200 karakter"),
+  
   description: z
     .string()
     .trim()
-    .min(1, "Description wajib diisi."),
-  image: z
-    .any()
-    .refine(
-      (value) => value !== null && value !== undefined,
-      "Background image wajib diisi."
-    )
-    .refine(
-      (value) => value instanceof File,
-      "Silakan upload file gambar baru."
-    ),
+    .min(1, "Deskripsi wajib diisi")
+    .min(10, "Deskripsi minimal 10 karakter")
+    .max(1000, "Deskripsi maksimal 1000 karakter"),
+  
+  image: z.any().optional(),
 });
 
-/**
- * Validate hero section form and return errors per field
- * @param {Object} formData - Form data object with title, description, image
- * @returns {Object} Object with field names as keys and error messages as values
- */
-export const validateHeroSectionForm = (formData) => {
-  const result = heroSectionSchema.safeParse(formData);
+export const validateHeroSectionForm = (
+  formData, 
+  isEditMode = false, 
+  existingImage = null,
+  imageRemoved = false
+) => {
+  const errors = {};
 
-  if (result.success) {
-    return {};
+  try {
+    heroSectionSchema.parse(formData);
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      error.issues.forEach((err) => {
+        const fieldName = err.path[0];
+        if (fieldName && !errors[fieldName]) {
+          errors[fieldName] = err.message;
+        }
+      });     
+    }
   }
 
-  // Format errors per field
-  const errors = {};
-  result.error.issues.forEach((issue) => {
-    const field = issue.path[0];
-    if (field && !errors[field]) {
-      errors[field] = issue.message;
+  const hasNewFile = formData.image instanceof File;
+  const imageIsNull = !formData.image;
+
+  if (!isEditMode) {
+    if (imageIsNull) {
+      errors.image = "Gambar Hero wajib diupload";
     }
-  });
+  } else {
+    if (imageRemoved && imageIsNull) {
+      errors.image = "Gambar Hero wajib diupload";
+    } else if (imageIsNull && !existingImage) {
+      errors.image = "Gambar Hero wajib diupload";
+    }
+  }
+
+  if (hasNewFile) {
+    const validTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+    const maxSize = 5 * 1024 * 1024;
+
+    if (!validTypes.includes(formData.image.type)) {
+      errors.image = "Format file harus JPG, PNG, atau WebP";
+    } else if (formData.image.size > maxSize) {
+      errors.image = "Ukuran file maksimal 5MB";
+    }
+  }
 
   return errors;
 };
-

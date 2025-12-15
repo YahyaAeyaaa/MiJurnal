@@ -39,7 +39,6 @@ import TestimonialSectionPage from "../features/admin/beranda/pages/TestimonialS
 import DetailTestimonialPage from "../features/admin/beranda/pages/DetailTestimonialPage";
 import AddTestimonialPage from "../features/admin/beranda/pages/AddTestimonialPage";
 import EditTestimonialPage from "../features/admin/beranda/pages/EditTestimonialPage";
-import HeroSection from "../features/admin/application/pages/HerooSection";
 import AppsSection from '../features/admin/application/pages/AppsSection'
 import FeatureSection from "../features/admin/application/pages/featureSection";
 import DetailAplikasiAdmin from "../features/admin/application/pages/DetailAplikasi";
@@ -77,6 +76,8 @@ import DetailSubscribePage from "../features/school/transaction/pages/DetailSubs
 import BankCheckout from "../features/admin/sekolah/premium/pages/BankCheckout";
 import EwalletCheckout from "../features/admin/sekolah/premium/pages/EwalletCheckout";
 import TermsAndConditions from "../features/syarat-dan-ketentuan/pages/TermsAndConditions";
+import TestimonialSectionApp from "../features/admin/application/pages/TestimonialSectionApp";
+import FaqSectionApps from "../features/admin/application/pages/FaqSectionApps";
 
 
 export const router = createBrowserRouter([
@@ -220,12 +221,28 @@ export const router = createBrowserRouter([
         element: <ApplicationFaqBySlug />,
       },
       {
-        path: "aplikasi/hero-section",
-        element: <HeroSection />,
+        path: "aplikasi/testimonial-section/:sectionId",
+        element: <TestimonialSectionApp />,
       },
       {
-        path: "aplikasi/hero-section/:id",
+        path: "aplikasi/testimonial-add/:sectionId",
+        element: <AddTestimonialPage />,
+      },
+      {
+        path: "aplikasi/testimonial-detail/:sectionId/:id",
+        element: <DetailTestimonialPage />,
+      },
+      {
+        path: "aplikasi/testimonial-edit/:sectionId/:id",
+        element: <EditTestimonialPage />,
+      },
+      {
+        path: "aplikasi/hero-section/:sectionId",
         element: <HeroSectionById />,
+      },
+      {
+        path: "aplikasi/faq-section/:sectionId",
+        element: <FaqSectionApps />,
       },
       {
         path: "aplikasi/AppsSection",
@@ -236,7 +253,7 @@ export const router = createBrowserRouter([
         element: <FeatureSection />
       },
       {
-        path: 'aplikasi/detail/:id',
+        path: 'aplikasi/detail/:applicationId',
         element: <DetailAplikasiAdmin />
       },
       {

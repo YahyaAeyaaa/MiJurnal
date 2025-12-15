@@ -1,7 +1,7 @@
 import NavbarDesktop from "./components/NavbarDekstop";
 import NavbarDrawer from "./components/NavbarDrawer";
 import LoginButton from "../common/LoginButton";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react"; 
 import { useLocation } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
@@ -12,21 +12,42 @@ import { highlightJurnal } from "../../utils/highlightMiJurnal";
 const Navbar = () => {
   const [openDropdown, setOpenDropdown] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const { applications, isLoading } = useApplications();
   
   useEffect(() => {
     setOpenDropdown(false);
   }, [location]);
 
+  // Handle navigation dengan Section ID dan aplikasi ID
+  const handleAppClick = (app) => {
+    const sectionId = app.section?.id;
+    const appId = app.id;
+    const slug = app.slug;
+    
+    setOpenDropdown(false);
+    
+    navigate(`/aplikasi/${slug}`, {
+      state: {
+        sectionId,
+        applicationId: appId,
+        applicationName: app.name || app.lead_in_text
+      }
+    });
+  };
+
   // Transform API applications to navbar format
-  // Gunakan lead_in_text sebagai label utama di navbar (bukan name),
-  // supaya teks yang tampil lebih marketing/description friendly.
   const applicationItems = applications.map((app) => ({
+    ...app,
+    
     id: app.id,
     label: app.lead_in_text || app.name,
     route: `/aplikasi/${app.slug}`,
     description: app.description || app.lead_in_text || "",
-    image: "/logo.png", // Image default, tidak dari API
+    image: "/logo.png", // Image default
+    
+    slug: app.slug,
+    section: app.section,
   }));
 
   return (
@@ -42,22 +63,24 @@ const Navbar = () => {
             setOpenDropdown={setOpenDropdown}
             applications={applicationItems}
             isLoading={isLoading}
+            onAppClick={handleAppClick}
           />
         </div>
 
         <div className="flex items-center">
           <div className="hidden md:block">
-          <LoginButton
-            className="px-7 py-1.5 border text-[15px] font-semibold border-primary-red text-primary-red rounded-lg hover:bg-primary-red hover:text-white"
-          >
-            Masuk
-          </LoginButton>
+            <LoginButton
+              className="px-7 py-1.5 border text-[15px] font-semibold border-primary-red text-primary-red rounded-lg hover:bg-primary-red hover:text-white"
+            >
+              Masuk
+            </LoginButton>
           </div>
 
           <div className="md:hidden ml-3">
             <NavbarDrawer 
               applications={applicationItems}
               isLoading={isLoading}
+              onAppClick={handleAppClick}
             />
           </div>
         </div>
@@ -101,34 +124,41 @@ const Navbar = () => {
                       <div className="w-full overflow-x-auto overflow-y-hidden pb-2 -mx-2 px-2" style={{ WebkitOverflowScrolling: 'touch' }}>
                         <div className="flex gap-4" style={{ display: 'inline-flex', flexWrap: 'nowrap', width: 'max-content' }}>
                           {applicationItems.map((item) => (
-                            <Link
+                            <button
                               key={item.id}
-                              to={item.route}
-                              className="hover:bg-[#FFEAEB] p-4 rounded-lg cursor-pointer flex flex-col gap-3 flex-shrink-0"
+                              onClick={() => handleAppClick(item)}
+                              className="hover:bg-[#FFEAEB] p-4 rounded-lg cursor-pointer flex flex-col gap-3 flex-shrink-0 text-left"
                               style={{ minWidth: '280px', maxWidth: '280px' }}
                             >
-                              <div className="flex items-center gap-4">
+                              <div className="flex items-center gap-2">
                                 <img
                                   src={item.image}
                                   alt={item.label}
                                   className="h-12 w-12 object-contain flex-shrink-0"
                                 />
-                                <p className="inter text-black font-bold whitespace-nowrap text-xl">{highlightJurnal(item.label)}</p>
+                                <p className="inter text-black font-bold whitespace-nowrap text-xl">
+                                  {highlightJurnal(item.label)}
+                                </p>
                               </div>
-                              <p className="inter text-[#000000] text-base line-clamp-2" style={{ fontSize: '20px' }}>{item.description}</p>
-                            </Link>
+                              <p className="inter text-[#000000] text-base line-clamp-2" style={{ fontSize: '20px' }}>
+                                {item.description}
+                              </p>
+                            </button>
                           ))}
                         </div>
                       </div>
 
                       <div className="mt-auto flex justify-end">
-                        <Link
-                          to="/aplikasi"
+                        <button
+                          onClick={() => {
+                            setOpenDropdown(false);
+                            navigate("/aplikasi");
+                          }}
                           className="px-5 py-2 text-xs border border-primary-red text-primary-red rounded-lg hover:bg-primary-red hover:text-white transition-colors flex items-center gap-2"
                         >
                           <span>Lihat Semua Aplikasi</span>
                           <ArrowRight className="w-3 h-3" />
-                        </Link>
+                        </button>
                       </div>
                     </>
                   ) : (

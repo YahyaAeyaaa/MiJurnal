@@ -13,7 +13,7 @@ export default function TestimonialSection() {
   const SECTION_ID = SECTION_IDS.LANDING_PAGE;
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const { testimonials, leadInText, loading } = useTestimonialSection(SECTION_ID);
+  const { testimonials, leadInText, loading } = useTestimonialSection(SECTION_ID, { mode: "landing" });
 
   const normalized = (testimonials || []).map((item) => ({
     id: item.id,

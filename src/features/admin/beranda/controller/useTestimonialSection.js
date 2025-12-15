@@ -3,21 +3,22 @@ import apiClient from "../../../../lib/axios";
 import { getApiUrl } from "../../../../config/api";
 import { Toasts } from "../../../../utils/Toast";
 
-export const useTestimonialSection = (sectionId) => {
+export const useTestimonialSection = (sectionId, options = {}) => {
+  const { mode = "admin" } = options;
+  
   const [loading, setLoading] = useState(false);
   const [testimonials, setTestimonials] = useState([]);
   const [leadInText, setLeadInText] = useState("");
   const [error, setError] = useState(null);
   
+  // Pagination states hanya untuk admin 
   const [currentPage, setCurrentPage] = useState(1);
   const [lastPage, setLastPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
   const [perPage, setPerPage] = useState(10);
 
-  // Base URL + sectionId
   const getBaseUrl = () => `/sections/${sectionId}/testimonials`;
 
-  // Normalisasi responsw BE
   const normalizeList = (raw) => {
     if (Array.isArray(raw)) return raw;
     if (raw?.data && Array.isArray(raw.data)) return raw.data;
@@ -31,20 +32,23 @@ export const useTestimonialSection = (sectionId) => {
     setError(null);
 
     try {
-      const { data } = await apiClient.get(
-        getApiUrl(`${getBaseUrl()}?page=${page}`)
-      );
+      const url = mode === "admin" 
+        ? getApiUrl(`${getBaseUrl()}?page=${page}`)
+        : getApiUrl(getBaseUrl());
+      
+      const { data } = await apiClient.get(url);
       
       const fetched = normalizeList(data?.data);
       setTestimonials(fetched);
 
-      // Set pagination 
-      const paginate = data?.data?.paginate;
-      if (paginate) {
-        setCurrentPage(paginate.current_page);
-        setLastPage(paginate.last_page);
-        setTotalItems(paginate.total);
-        setPerPage(paginate.per_page);
+      if (mode === "admin") {
+        const paginate = data?.data?.paginate;
+        if (paginate) {
+          setCurrentPage(paginate.current_page);
+          setLastPage(paginate.last_page);
+          setTotalItems(paginate.total);
+          setPerPage(paginate.per_page);
+        }
       }
 
       if (fetched.length > 0) {
@@ -55,11 +59,14 @@ export const useTestimonialSection = (sectionId) => {
         err?.response?.data?.message || "Gagal memuat data testimonial.";
 
       setError(err);
-      Toasts("error", 3000, "Gagal", message);
+      
+      if (mode === "admin") {
+        Toasts("error", 3000, "Gagal", message);
+      }
     } finally {
       setLoading(false);
     }
-  }, [sectionId]);
+  }, [sectionId, mode]);
 
   const getTestimonialById = useCallback(async (id) => {
     if (!sectionId) return null;
@@ -204,10 +211,11 @@ export const useTestimonialSection = (sectionId) => {
     }
   }, [sectionId, fetchTestimonials]);
 
-  // Handle page change
   const handlePageChange = (page) => {
-    setCurrentPage(page);
-    fetchTestimonials(page);
+    if (mode === "admin") {
+      setCurrentPage(page);
+      fetchTestimonials(page);
+    }
   };
 
   return {

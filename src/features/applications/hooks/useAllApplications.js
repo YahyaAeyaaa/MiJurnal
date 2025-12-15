@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { fetchApplications } from "../services/applicationService";
 
 /**
@@ -10,47 +10,38 @@ export const useAllApplications = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const loadApplications = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const response = await fetchApplications();
-      // Response dari fetchApplications sudah dalam format { applications: [...], meta: {...} }
-      const apps = response.applications || [];
-      
-      // Filter hanya aplikasi yang aktif
-      const activeApps = apps.filter(app => {
-        const isActive = app.is_active === true || app.isActive === true;
-        return isActive;
-      });
-      
-      setApplications(activeApps);
-    } catch (err) {
-      console.error("Failed to fetch applications:", err);
-      setApplications([]);
-      
-      if (err.code === 'TIMEOUT') {
-        setError('Server tidak merespons. Periksa koneksi internet atau coba lagi nanti.');
-      } else if (err.code === 'NETWORK_ERROR') {
-        setError('Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
-      } else {
-        setError(err.message || 'Gagal memuat daftar aplikasi.');
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
+    const loadApplications = async () => {
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const response = await fetchApplications();
+        const apps = response.applications || [];
+        
+        setApplications(apps);
+        
+      } catch (err) {
+        setApplications([]);
+        
+        if (err.code === 'TIMEOUT') {
+          setError('Server tidak merespons. Periksa koneksi internet atau coba lagi nanti.');
+        } else if (err.code === 'NETWORK_ERROR') {
+          setError('Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
+        } else {
+          setError(err.message || 'Gagal memuat daftar aplikasi.');
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
     loadApplications();
-  }, [loadApplications]);
+  }, []); 
 
   return {
     applications,
     isLoading,
     error,
-    reload: loadApplications,
   };
 };
-

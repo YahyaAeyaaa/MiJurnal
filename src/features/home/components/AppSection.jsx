@@ -41,7 +41,7 @@ const AppSection = ({
           <span style={{ color: buttonColor }}>{firstTwo}</span> {rest}
         </p>
         <Button
-          to={linkRoute}
+          onClick={linkRoute}
           className="px-12 py-3 md:px-18 md:py-6 text-lg md:text-2xl font-semibold mt-4 rounded-2xl text-white transition-transform duration-200 ease-in-out bg-gradient-to-r from-{color_gradient_start} to-{color_gradient_end} "
           style={{
             background: `linear-gradient(90deg, ${gradientColor1}, ${gradientColor2})`,
