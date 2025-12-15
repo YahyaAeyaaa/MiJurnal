@@ -50,7 +50,10 @@ export default function CheckoutPremium() {
 
   return (
     <div className="px-4 sm:px-6 lg:px-10 py-8 bg-[#FAFAFA] min-h-screen flex flex-col gap-6">
-      <BreadCrumbs />
+      <BreadCrumbs role="sekolah"
+      manual={[
+          { label: "Detail Paket Premium", path: "" }
+      ]} />
 
       <div className="flex flex-col lg:flex-row gap-6 md:gap-8">
 

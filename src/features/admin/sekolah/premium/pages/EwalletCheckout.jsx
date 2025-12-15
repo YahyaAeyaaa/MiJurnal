@@ -14,7 +14,10 @@ export default function EwalletCheckout() {
 
   return (
     <div className="px-4 sm:px-6 lg:px-10 py-8 bg-[#F5F5F5] min-h-screen">
-      <BreadCrumbs name="Pembayaran" />
+      <BreadCrumbs role="sekolah"
+                  manual={[
+                      { label: "Pembayaran", path: "" }
+                  ]} />
 
       {/* WRAPPER */}
       <div className="w-full bg-white rounded-2xl shadow-sm mt-5 py-12 px-4 flex flex-col items-center">

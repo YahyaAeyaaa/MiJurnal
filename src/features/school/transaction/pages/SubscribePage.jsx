@@ -22,7 +22,7 @@ export default function SubscribePage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <BreadCrumbs />
+        <BreadCrumbs role="sekolah" />
       </div>
 
       <div className="bg-white rounded-[10px] p-7.5">

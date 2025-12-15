@@ -21,12 +21,11 @@ export default function PremiumCard({
 
   return (
     <div
-      className={`relative z-10 bg-white rounded-3xl p-6 sm:p-8 pb-20 
+      className={`relative z-10 bg-white rounded-3xl p-6 sm:p-8 
+      pb-28 sm:pb-20
       w-full max-w-[520px] mx-auto 
       min-h-[270px] shadow-[0_4px_12px_rgba(0,0,0,0.06)] 
-      overflow-hidden border flex flex-col ${
-        isFree ? "border-[#E0E0E0]" : "border-[#E7E7E7]"
-      }`}
+      overflow-hidden flex flex-col`}
     >
       {/* Background art */}
       <img
@@ -92,18 +91,21 @@ export default function PremiumCard({
       </div>
 
       {/* Button */}
-      <button
-        onClick={handleClick}
-        className={`absolute bottom-6 right-1/2 translate-x-1/2 sm:right-6 sm:translate-x-0 
-        px-8 sm:px-12 py-2.5 sm:py-3 rounded-full 
-        text-[11px] sm:text-[12px] font-semibold shadow-sm z-50 pointer-events-auto ${
-          isFree
-            ? "bg-[#B8B8B8] text-white cursor-default"
-            : "bg-gradient-to-b from-[#FBB040] to-[#D23027] text-white hover:opacity-90"
-        }`}
-      >
-        {buttonText}
-      </button>
+      <div className="mt-10 sm:mt-0 sm:absolute sm:bottom-6 sm:right-6">
+        <button
+          onClick={handleClick}
+          className={`w-full sm:w-auto
+            px-8 sm:px-12 py-3 rounded-full
+            text-[12px] font-semibold shadow-sm
+            ${
+              isFree
+                ? "bg-[#B8B8B8] text-white cursor-default"
+                : "bg-gradient-to-b from-[#FBB040] to-[#D23027] text-white hover:opacity-90"
+            }`}
+        >
+          {buttonText}
+        </button>
+      </div>
     </div>
   );
 }

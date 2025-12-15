@@ -78,7 +78,11 @@ export default function DetailSiswaPage() {
 
   return (
     <div className="max-w-7xl flex flex-col gap-6">
-      <BreadCrumbs />
+      <BreadCrumbs role="sekolah"
+            manual={[
+                          { label: "Siswa", path: "/sekolah/pengguna/siswa" },
+                          { label: "Detail Siswa", path: "" }
+                      ]} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* LEFT PROFILE */}
