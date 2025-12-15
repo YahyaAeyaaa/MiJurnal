@@ -6,7 +6,7 @@ import { SectionProvider } from './contexts/useSectionContext'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <SectionProvider>       {/* ⬅️ Bungkus di sini */}
+    <SectionProvider> 
       <App />
     </SectionProvider>
   </StrictMode>,
