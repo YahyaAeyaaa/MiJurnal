@@ -3,7 +3,7 @@ import { Icon } from "@iconify/react";
 export default function ExportButtons({ onExportExcel, onExportPDF, exportPdfLoading, exportExcelLoading }) {
 
   return (
-    <div className="flex items-center gap-3 bg-[#F2F2F7] border border-[#D9D9D9] rounded-2xl p-2 shadow-sm">
+    <div className="flex items-center gap-2 bg-[#F2F2F7] border border-[#D9D9D9] rounded-2xl p-2 shadow-sm">
       
       <button
         className="w-5 h-5 flex items-center justify-center text-[#818181] hover:bg-gray-200 rounded-md transition"
@@ -14,14 +14,8 @@ export default function ExportButtons({ onExportExcel, onExportPDF, exportPdfLoa
       </button>
 
       <button
-        className="flex items-center justify-center rounded-md transition hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed px-2 py-1 min-w-[60px] h-8"
-        onClick={() => {
-          if (onExportExcel) {
-            onExportExcel();
-          } else {
-            alert("Export Excel belum tersedia");
-          }
-        }}
+        className="flex items-center justify-center rounded-md transition hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed"
+        onClick={onExportExcel}
         disabled={exportExcelLoading}
         title="Export Excel"
       >
@@ -33,14 +27,8 @@ export default function ExportButtons({ onExportExcel, onExportPDF, exportPdfLoa
       </button>
 
       <button
-        className="flex items-center justify-center rounded-md transition hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed px-2 py-1 min-w-[60px] h-8"
-        onClick={() => {
-          if (onExportPDF) {
-            onExportPDF();
-          } else {
-            alert("Export PDF belum tersedia");
-          }
-        }}
+        className="flex items-center justify-center rounded-md transition hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed"
+        onClick={onExportPDF}
         disabled={exportPdfLoading}
         title="Export PDF"
       >

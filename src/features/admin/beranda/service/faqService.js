@@ -1,10 +1,13 @@
 import apiClient from "../../../../lib/axios";
 import { SECTION_IDS } from "../../../../constants/sections";
 
-const SECTION_ID = SECTION_IDS.FAQ;
+const SECTION_ID = SECTION_IDS.LANDING_PAGE;
+
+// Base URL pakai sectionId
+const getBaseUrl = () => `/sections/${SECTION_ID}/faqs`;
 
 export const fetchFaqs = async () => {
-  const response = await apiClient.get("/faqs");
+  const response = await apiClient.get(getBaseUrl());
   return response.data?.data ?? [];
 };
 
@@ -13,7 +16,7 @@ export const getFaqById = async (id) => {
     throw new Error("FAQ ID is required");
   }
 
-  const response = await apiClient.get(`/faqs/${id}`);
+  const response = await apiClient.get(`${getBaseUrl()}/${id}`);
   return response.data?.data;
 };
 
@@ -25,7 +28,6 @@ export const createFaq = async ({
   cta_description 
 }) => {
   const formData = new FormData();
-  formData.append("section_id", SECTION_ID);
   
   if (title) formData.append("title", title);
   if (question) formData.append("question", question);
@@ -33,7 +35,7 @@ export const createFaq = async ({
   if (cta_title) formData.append("cta_title", cta_title);
   if (cta_description) formData.append("cta_description", cta_description);
 
-  const response = await apiClient.post("/faqs", formData, {
+  const response = await apiClient.post(getBaseUrl(), formData, {
     headers: { "Content-Type": "multipart/form-data" },
   });
 
@@ -53,7 +55,6 @@ export const updateFaq = async (id, {
 
   const formData = new FormData();
   formData.append("_method", "put");
-  formData.append("section_id", SECTION_ID);
   
   if (title) formData.append("title", title);
   if (question) formData.append("question", question);
@@ -61,7 +62,7 @@ export const updateFaq = async (id, {
   if (cta_title) formData.append("cta_title", cta_title);
   if (cta_description) formData.append("cta_description", cta_description);
 
-  const response = await apiClient.post(`/faqs/${id}`, formData, {
+  const response = await apiClient.post(`${getBaseUrl()}/${id}`, formData, {
     headers: { "Content-Type": "multipart/form-data" },
   });
 
@@ -74,7 +75,7 @@ export const deleteFaq = async (id) => {
   }
 
   try {
-    const response = await apiClient.delete(`/faqs/${id}`);
+    const response = await apiClient.delete(`${getBaseUrl()}/${id}`);
     return response.data?.data;
   } catch (error) {
     const shouldRetryWithForm =
@@ -87,7 +88,7 @@ export const deleteFaq = async (id) => {
     const formData = new FormData();
     formData.append("_method", "delete");
 
-    const fallbackResponse = await apiClient.post(`/faqs/${id}`, formData, {
+    const fallbackResponse = await apiClient.post(`${getBaseUrl()}/${id}`, formData, {
       headers: { "Content-Type": "multipart/form-data" },
     });
 

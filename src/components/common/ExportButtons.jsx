@@ -1,18 +1,9 @@
 import { Icon } from "@iconify/react";
-import { Toasts } from "../../utils/Toast";
 
-export default function ExportButtons({ onExportExcel, onExportPDF, onExportCSV }) {
+export default function ExportButtons({ onExportExcel, onExportPDF }) {
   
-  const exportCSV = () => {
-    if (onExportCSV) {
-      onExportCSV();
-    } else {
-      Toasts("info", 3000, "Export CSV belum tersedia");
-    }
-  };
-
   return (
-    <div className="flex items-center gap-3 bg-[#F2F2F7] border border-[#D9D9D9] rounded-2xl p-2 shadow-sm">
+    <div className="flex items-center gap-2 bg-[#F2F2F7] border border-[#D9D9D9] rounded-2xl p-2 shadow-sm">
       
       <button
         className="w-5 h-5 flex items-center justify-center text-[#818181] hover:bg-gray-200 rounded-md transition cursor-pointer"
@@ -28,14 +19,6 @@ export default function ExportButtons({ onExportExcel, onExportPDF, onExportCSV 
         title="Export Excel"
       >
         <Icon icon="icon-park-solid:file-excel" width="22" color="#1D9375" />
-      </button>
-
-      <button
-        className="w-5 h-5 flex items-center justify-center rounded-md transition hover:opacity-80 cursor-pointer"
-        onClick={exportCSV}
-        title="Export CSV"
-      >
-        <Icon icon="teenyicons:csv-solid" width="20" color="#1F51D2" />
       </button>
 
       <button

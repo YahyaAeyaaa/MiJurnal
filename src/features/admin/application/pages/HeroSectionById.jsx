@@ -65,7 +65,6 @@ const HeroSection = () => {
                 ]} />
             </div>
 
-            {/* InfoBar dengan message dinamis */}
             <InfoBar 
                 message={
                     isEditMode
@@ -114,6 +113,7 @@ const HeroSection = () => {
                         onChange={handleInputChange}
                         error={formErrors.title}
                     />
+
                     <TextareaField 
                         label="Deskripsi" 
                         placeholder="Masukkan subheadline sebagai pendukung headline yang Anda buat" 
@@ -122,6 +122,27 @@ const HeroSection = () => {
                         value={formData.description}
                         onChange={handleInputChange}
                         error={formErrors.description}
+                    />
+
+                    <InputField 
+                        label="Label Tombol CTA" 
+                        placeholder="Masukkan label untuk tombol CTA" 
+                        name="button_text" 
+                        required 
+                        value={formData.button_text}
+                        onChange={handleInputChange}
+                        error={formErrors.button_text}
+                    />
+
+                    <InputField 
+                        label="Link Tombol CTA" 
+                        placeholder="Masukkan link untuk tombol CTA" 
+                        name="button_link" 
+                        type="url"
+                        required 
+                        value={formData.button_link}
+                        onChange={handleInputChange}
+                        error={formErrors.button_link}
                     />
                     
                     <div className="bg-white p-5 rounded-xl mt-6 text-white flex items-center justify-end">
