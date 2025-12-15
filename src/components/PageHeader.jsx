@@ -37,23 +37,6 @@ export default function PageHeader({
               </span>
             ))}
           </div>
-
-          {code && (
-            <div className="flex flex-col items-end gap-1">
-              <span className="text-white text-[10px] font-bold">Kode Kelas</span>
-
-              <div className="flex gap-1">
-                {code.split("").map((c, idx) => (
-                  <span
-                    key={idx}
-                    className="w-6 h-6 flex items-center justify-center text-white text-base bg-white/20 border border-white/70 backdrop-blur rounded-md"
-                  >
-                    {c}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </div>

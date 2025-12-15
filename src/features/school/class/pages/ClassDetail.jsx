@@ -55,7 +55,6 @@ export default function ClassDetail() {
           `${data.total_assignments} Tugas`,
           `${data.total_journals} Jurnal`
         ]}
-        code={data.code}
         backgroundImage={data.background.image}
       />
 
