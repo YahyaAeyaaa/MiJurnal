@@ -20,72 +20,7 @@ export default function FilterKelasPengajar({
 
         {/* GRID 2 KOLOM */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-          {/* Tugas Awal */}
-          <div>
-            <label className="block text-sm font-medium mb-1">
-              Rentang Jumlah Tugas Awal
-            </label>
-            <input
-              type="number"
-              placeholder="Masukkan rentang jumlah"
-              className="w-full border rounded-lg px-3 py-2"
-              value={filterValues.tugasAwal}
-              onChange={(e) =>
-                setFilterValues((prev) => ({ ...prev, tugasAwal: e.target.value }))
-              }
-            />
-          </div>
-
-          {/* Tugas Akhir */}
-          <div>
-            <label className="block text-sm font-medium mb-1">
-              Rentang Jumlah Tugas Akhir
-            </label>
-            <input
-              type="number"
-              placeholder="Masukkan rentang jumlah"
-              className="w-full border rounded-lg px-3 py-2"
-              value={filterValues.tugasAkhir}
-              onChange={(e) =>
-                setFilterValues((prev) => ({ ...prev, tugasAkhir: e.target.value }))
-              }
-            />
-          </div>
-
-          {/* Siswa Awal */}
-          <div>
-            <label className="block text-sm font-medium mb-1">
-              Rentang Jumlah Siswa Awal
-            </label>
-            <input
-              type="number"
-              placeholder="Masukkan rentang jumlah"
-              className="w-full border rounded-lg px-3 py-2"
-              value={filterValues.siswaAwal}
-              onChange={(e) =>
-                setFilterValues((prev) => ({ ...prev, siswaAwal: e.target.value }))
-              }
-            />
-          </div>
-
-          {/* Siswa Akhir */}
-          <div>
-            <label className="block text-sm font-medium mb-1">
-              Rentang Jumlah Siswa Akhir
-            </label>
-            <input
-              type="number"
-              placeholder="Masukkan rentang jumlah"
-              className="w-full border rounded-lg px-3 py-2"
-              value={filterValues.siswaAkhir}
-              onChange={(e) =>
-                setFilterValues((prev) => ({ ...prev, siswaAkhir: e.target.value }))
-              }
-            />
-          </div>
-
-          {/* Tanggal Awal */}
+          {/* Tanggal Mulai Dibuat */}
           <div>
             <label className="block text-sm font-medium mb-1">
               Tanggal Mulai Dibuat
@@ -93,14 +28,14 @@ export default function FilterKelasPengajar({
             <input
               type="date"
               className="w-full border rounded-lg px-3 py-2"
-              value={filterValues.tanggalAwal}
+              value={filterValues.start_date}
               onChange={(e) =>
-                setFilterValues((prev) => ({ ...prev, tanggalAwal: e.target.value }))
+                setFilterValues((prev) => ({ ...prev, start_date: e.target.value }))
               }
             />
           </div>
 
-          {/* Tanggal Akhir */}
+          {/* Tanggal Terakhir Dibuat */}
           <div>
             <label className="block text-sm font-medium mb-1">
               Tanggal Terakhir Dibuat
@@ -108,16 +43,16 @@ export default function FilterKelasPengajar({
             <input
               type="date"
               className="w-full border rounded-lg px-3 py-2"
-              value={filterValues.tanggalAkhir}
+              value={filterValues.end_date}
               onChange={(e) =>
-                setFilterValues((prev) => ({ ...prev, tanggalAkhir: e.target.value }))
+                setFilterValues((prev) => ({ ...prev, end_date: e.target.value }))
               }
             />
           </div>
         </div>
 
         {/* GARIS PEMBATAS */}
-        <div className="w-full border-b mt-8 mb-6"></div>
+        <div className="w-full border-b border-gray-300 mt-8 mb-6"></div>
 
         {/* BUTTONS */}
         <div className="flex justify-between items-center">
