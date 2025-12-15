@@ -67,7 +67,10 @@ export default function SiswaPage() {
 
   return (
     <div className="flex flex-col gap-6 max-w-7xl">
-      <BreadCrumbs />
+      <BreadCrumbs role="sekolah" 
+      manual={[
+                    { label: "Siswa", path: "/sekolah/pengguna/siswa" }
+                ]} />
 
       <div className="bg-white border border-gray-200 rounded-xl shadow-md p-6">
         {/* ACTION BAR */}

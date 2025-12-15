@@ -75,7 +75,10 @@ export default function PengajarPage() {
 
   return (
     <div className="flex flex-col gap-6 max-w-7xl">
-      <BreadCrumbs />
+      <BreadCrumbs role="sekolah" 
+            manual={[
+                          { label: "Pengajar", path: "/sekolah/pengguna/pengajar" }
+                      ]} />
 
       <div className="bg-white rounded-xl shadow-md p-6 border border-gray-200">
         

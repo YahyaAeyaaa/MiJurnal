@@ -119,7 +119,11 @@ export default function DetailPengajarPage() {
 
   return (
     <div className="max-w-7xl flex flex-col gap-6">
-      <BreadCrumbs />
+      <BreadCrumbs role="sekolah"
+                  manual={[
+                                { label: "Pengajar", path: "/sekolah/pengguna/pengajar" },
+                                { label: "Detail Pengajar", path: "" }
+                            ]} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-1">
