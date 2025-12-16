@@ -7,9 +7,7 @@ import SearchInput from "../../../../../../components/common/SearchInput";
 export default function TableTugas({
   taskSearch,
   setTaskSearch,
-  sortedTasks,
-  requestTaskSort,
-  TaskSortIcon
+  sortedTasks
 }) {
   return (
     <>
@@ -28,11 +26,7 @@ export default function TableTugas({
             <tr className="bg-[#B13434] text-white text-left">
               <th className="p-3 w-16">No</th>
 
-              <th className="p-3 cursor-pointer" onClick={() => requestTaskSort("tugas")}>
-                <div className="flex items-center gap-2">
-                  Nama Tugas <TaskSortIcon field="tugas" />
-                </div>
-              </th>
+              <th className="p-3">Nama Tugas</th>
 
               <th className="p-3">Nama Kelas</th>
               <th className="p-3">Tanggal Penugasan</th>

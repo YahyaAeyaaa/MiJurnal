@@ -42,20 +42,7 @@ export default function DetailSiswaPage() {
     attendances 
   } = useStudentDetailController(id);
 
-  const createSortIcon = (sortConfig) => ({ field }) => {
-    if (sortConfig.key !== field) {
-      return <Icon icon="mingcute:arrow-down-line" className="text-white" />;
-    }
-    return sortConfig.direction === "asc" ? (
-      <Icon icon="mingcute:arrow-down-line" className="text-white" />
-    ) : (
-      <Icon icon="mingcute:arrow-up-line" className="text-white" />
-    );
-  };
-
-  const ClassroomSortIcon = createSortIcon(classrooms.sort);
-  const AssignmentSortIcon = createSortIcon(assignments.sort);
-  const AttendanceSortIcon = createSortIcon(attendances.sort);
+  // Sorting tidak ada (API tidak support sorting)
 
   if (loading) {
     return (
@@ -134,14 +121,13 @@ export default function DetailSiswaPage() {
               showFilter={classrooms.showFilter}
               setShowFilter={classrooms.setShowFilter}
               paginatedClasses={classrooms.data}
-              requestSort={classrooms.handlers.requestSort}
-              SortIcon={ClassroomSortIcon}
               page={classrooms.page}
               perPage={classrooms.perPage}
               sortedClasses={classrooms.data}
               startIndex={classrooms.total === 0 ? 0 : (classrooms.page - 1) * classrooms.perPage + 1}
               endIndex={Math.min(classrooms.page * classrooms.perPage, classrooms.total)}
               totalPages={classrooms.totalPages}
+              total={classrooms.total}
               setPage={classrooms.setPage}
               navigate={navigate}
               FilterKelasSiswa={
@@ -163,22 +149,20 @@ export default function DetailSiswaPage() {
               taskSearch={assignments.search}
               setTaskSearch={assignments.setSearch}
               sortedTasks={assignments.data}
-              requestTaskSort={assignments.handlers.requestSort}
-              TaskSortIcon={AssignmentSortIcon}
             />
           </SmallTable>
 
           {/* ABSENSI */}
           <SmallTable title="Daftar Absensi" icon="mdi:clipboard-text">
             <TableAbsensi
-              absSearch={attendances.search}
-              setAbsSearch={attendances.setSearch}
               sortedAbs={attendances.data}
-              requestAbsSort={attendances.handlers.requestSort}
-              AbsSortIcon={AttendanceSortIcon}
               absPage={attendances.page}
               absPerPage={attendances.perPage}
               setAbsPage={attendances.setPage}
+              filters={attendances.filters}
+              setFilters={attendances.setFilters}
+              total={attendances.total}
+              totalPages={attendances.totalPages}
             />
           </SmallTable>
 

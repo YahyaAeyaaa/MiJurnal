@@ -8,6 +8,14 @@ export const statusOptions = [
   { value: "0", label: "Belum dibaca" }
 ];
 
+// Global attendance status options for filters
+export const attendanceStatusOptions = [
+  { value: "Izin", label: "Izin" },
+  { value: "Sakit", label: "Sakit" },
+  { value: "Hadir", label: "Hadir" },
+  { value: "Alpha", label: "Alpha" },
+];
+
 export const absenceOptions = [
   { value: "", label: "Semua Status" },
   { value: "presence", label: "Hadir" },

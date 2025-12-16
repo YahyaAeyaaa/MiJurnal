@@ -12,14 +12,13 @@ export default function TableKelas({
   showFilter,
   setShowFilter,
   paginatedClasses,
-  requestSort,
-  SortIcon,
   page,
   perPage,
   sortedClasses,
   startIndex,
   endIndex,
   totalPages,
+  total = 0,
   setPage,
   navigate,
   FilterKelasSiswa
@@ -49,21 +48,8 @@ export default function TableKelas({
             <tr className="bg-[#B13434] text-white text-left">
               <th className="p-3 w-16">No</th>
 
-              {/* Sort Nama Kelas */}
-              <th className="p-3 cursor-pointer" onClick={() => requestSort("nama_kelas")}>
-                <div className="flex items-center gap-2">
-                  Nama Kelas
-                  <SortIcon field="nama_kelas" />
-                </div>
-              </th>
-
-              {/* Sort Tanggal Bergabung */}
-              <th className="p-3 cursor-pointer" onClick={() => requestSort("tanggal_bergabung")}>
-                <div className="flex items-center gap-2">
-                  Tanggal Bergabung
-                  <SortIcon field="tanggal_bergabung" />
-                </div>
-              </th>
+              <th className="p-3">Nama Kelas</th>
+              <th className="p-3">Tanggal Bergabung</th>
 
               <th className="p-3 text-center w-20">Aksi</th>
             </tr>
@@ -100,7 +86,7 @@ export default function TableKelas({
       {/* PAGINATION */}
       <div className="mt-4 flex justify-between items-center">
         <div className="text-sm text-gray-600">
-          Menampilkan {startIndex}-{endIndex} dari {sortedClasses.length} data
+          Menampilkan {startIndex}-{endIndex} dari {total} data
         </div>
 
         <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
