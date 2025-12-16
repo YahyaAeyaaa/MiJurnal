@@ -23,6 +23,32 @@ export function useStudentApi() {
     }
   };
 
+  const exportPdf = async (params = {}) => {
+    try {
+      const response = await api.get("/export/student-pdf", {
+        params,
+        responseType: "blob",
+      });
+      return response;
+    } catch (error) {
+      console.error("Error exporting student PDF:", error);
+      throw error;
+    }
+  };
+
+  const exportExcel = async (params = {}) => {
+    try {
+      const response = await api.get("/export/student-excel", {
+        params,
+        responseType: "blob",
+      });
+      return response;
+    } catch (error) {
+      console.error("Error exporting student Excel:", error);
+      throw error;
+    }
+  };
+
   // Optional: Jika backend support endpoint terpisah
   const classrooms = async (studentId, params = {}) => {
     try {
@@ -57,6 +83,8 @@ export function useStudentApi() {
   return {
     list,
     detail,
+    exportPdf,
+    exportExcel,
     classrooms,
     assignments,
     attendances,
