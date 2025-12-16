@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Toasts } from "../../../../../utils/Toast";
+import { downloadFile } from "../../../../../utils/downloadFile";
 import { useStudentApi } from "../api/apiStudent";
 
 export function useStudentController() {
@@ -13,6 +14,8 @@ export function useStudentController() {
   const [lastPage, setLastPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [exportPdfLoading, setExportPdfLoading] = useState(false);
+  const [exportExcelLoading, setExportExcelLoading] = useState(false);
   const [showFilterModal, setShowFilterModal] = useState(false);
 
   const [filters, setFilters] = useState({
@@ -209,6 +212,70 @@ export function useStudentController() {
     navigate(`/sekolah/pengguna/siswa/${id}`);
   };
 
+  const handleExportPdf = async () => {
+    setExportPdfLoading(true);
+    try {
+      const params = {};
+
+      params.page = currentPage;
+
+      if (filters.status) {
+        params.status = filters.status.toLowerCase();
+      }
+      if (filters.start) {
+        params.date_from = filters.start;
+      }
+      if (filters.end) {
+        params.date_to = filters.end;
+      }
+      if (searchTerm) {
+        params.search = searchTerm;
+      }
+
+      const response = await studentApi.exportPdf(params);
+      const filename = `Daftar_Siswa_${new Date().getTime()}.pdf`;
+      downloadFile(response.data, filename);
+      Toasts("success", 3000, "Berhasil", "Export PDF berhasil diunduh");
+    } catch (error) {
+      Toasts("danger", 3000, "Error", error.response?.data?.message || "Gagal export PDF");
+      console.error("Export PDF error:", error);
+    } finally {
+      setExportPdfLoading(false);
+    }
+  };
+
+  const handleExportExcel = async () => {
+    setExportExcelLoading(true);
+    try {
+      const params = {};
+
+      params.page = currentPage;
+
+      if (filters.status) {
+        params.status = filters.status.toLowerCase();
+      }
+      if (filters.start) {
+        params.date_from = filters.start;
+      }
+      if (filters.end) {
+        params.date_to = filters.end;
+      }
+      if (searchTerm) {
+        params.search = searchTerm;
+      }
+
+      const response = await studentApi.exportExcel(params);
+      const filename = `Daftar_Siswa_${new Date().getTime()}.xlsx`;
+      downloadFile(response.data, filename);
+      Toasts("success", 3000, "Berhasil", "Export Excel berhasil diunduh");
+    } catch (error) {
+      Toasts("danger", 3000, "Error", error.response?.data?.message || "Gagal export Excel");
+      console.error("Export Excel error:", error);
+    } finally {
+      setExportExcelLoading(false);
+    }
+  };
+
   useEffect(() => {
     fetchData(filters, sortConfig, searchTerm, currentPage);
 
@@ -258,5 +325,9 @@ export function useStudentController() {
     handleResetFilter,
     handlePageChange,
     handleView,
+    handleExportPdf,
+    exportPdfLoading,
+    handleExportExcel,
+    exportExcelLoading,
   };
 }

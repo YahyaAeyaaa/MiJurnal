@@ -29,6 +29,10 @@ export default function SiswaPage() {
     handleResetFilter,
     handlePageChange,
     handleView,
+    handleExportPdf,
+    exportPdfLoading,
+    handleExportExcel,
+    exportExcelLoading,
   } = useStudentController();
 
   const SortIcon = ({ field }) => {
@@ -92,7 +96,12 @@ export default function SiswaPage() {
           </div>
 
           <div className="ml-auto w-full sm:w-auto flex justify-end">
-              <ExportButtons />
+              <ExportButtons 
+                onExportPDF={handleExportPdf}
+                exportPdfLoading={exportPdfLoading}
+                onExportExcel={handleExportExcel}
+                exportExcelLoading={exportExcelLoading}
+              />
           </div>
         </div>
 
