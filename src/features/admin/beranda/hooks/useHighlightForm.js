@@ -18,7 +18,14 @@ export const useHighlightForm = () => {
     })),
   });
 
-  const [errors, setErrors] = useState({}); 
+  const [errors, setErrors] = useState({
+    judul_section: null,
+    deskripsi: null,
+    rows: Array.from({ length: 4 }, () => ({
+      text: null,
+      image: null,
+    })),
+  });
 
   const formatZodErrors = (issues) => {
     const formatted = {
@@ -48,8 +55,6 @@ export const useHighlightForm = () => {
 
     return formatted;
   };
-
-  
 
   // MAP HEADER
   useEffect(() => {
@@ -98,6 +103,7 @@ export const useHighlightForm = () => {
       copy[index] = newRow;
       return { ...prev, rows: copy };
     });
+    
     setErrors((prev) => {
       const currentRows = Array.isArray(prev.rows) ? prev.rows : [];
       const copyRows = [...currentRows];
@@ -118,22 +124,6 @@ export const useHighlightForm = () => {
         rows: Array.from({ length: 4 }, () => ({ text: null, image: null })),
       });
 
-      Toasts("error", 3000, "Validasi Gagal", "Judul section dan deskripsi wajib diisi");
-      return false;
-    }
-    const allRowsEmpty = highlightForm.rows.every(
-      (r) => !r.text?.trim() && !r.image && !r.preview
-    );
-
-    if (allRowsEmpty) {
-      const rowErrors = highlightForm.rows.map(() => ({
-        text: "Minimal isi 1 poin highlight",
-        image: "Minimal isi 1 poin highlight",
-      }));
-
-      setErrors((prev) => ({ ...prev, rows: rowErrors }));
-
-      Toasts("error", 3000, "Validasi Gagal", "Minimal isi 1 poin highlight (keterangan & gambar)");
       return false;
     }
 
@@ -141,14 +131,10 @@ export const useHighlightForm = () => {
 
     if (!validation.success) {
       const issues = validation.error.issues;
-      const firstError = issues?.[0]?.message || "Validasi gagal";
-
-      Toasts("error", 3000, "Validasi Gagal", firstError);
 
       const formattedErrors = formatZodErrors(issues);
-
+      
       setErrors(formattedErrors);
-
       return false;
     }
 
