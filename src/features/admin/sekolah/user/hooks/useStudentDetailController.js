@@ -10,32 +10,36 @@ export function useStudentDetailController(studentId) {
 
   const [classroomSearch, setClassroomSearch] = useState("");
   const [classroomFilters, setClassroomFilters] = useState({ start: "", end: "" });
-  const [classroomSort, setClassroomSort] = useState({ key: "", direction: "asc" });
   const [classroomPage, setClassroomPage] = useState(1);
   const classroomPerPage = 6;
   const [showClassroomFilter, setShowClassroomFilter] = useState(false);
+  const [classroomPagination, setClassroomPagination] = useState(null);
 
   const [assignmentSearch, setAssignmentSearch] = useState("");
-  const [assignmentSort, setAssignmentSort] = useState({ key: "", direction: "asc" });
-  const assignmentLimit = 5; // Latest 5 only
+  const [assignmentPage, setAssignmentPage] = useState(1);
+  const assignmentPerPage = 5;
+  const [assignmentPagination, setAssignmentPagination] = useState(null);
 
-  const [attendanceSearch, setAttendanceSearch] = useState("");
-  const [attendanceSort, setAttendanceSort] = useState({ key: "", direction: "asc" });
   const [attendancePage, setAttendancePage] = useState(1);
   const attendancePerPage = 7;
+  const [attendanceFilters, setAttendanceFilters] = useState({ status: "" });
+  const [attendancePagination, setAttendancePagination] = useState(null);
 
-  const fetchStudentDetail = async () => {
+  const fetchStudentDetail = async (params = {}) => {
     if (!studentId) return;
 
     try {
       setLoading(true);
-      const res = await studentApi.detail(studentId);
+      const res = await studentApi.detail(studentId, params);
       // Backend shape: { student: {...}, classroom: { data, pagination }, assignment: { data, pagination }, attendance: { data, pagination } }
       const payload = res?.data?.data || null;
       const studentData = payload?.student;
       const classroomsData = payload?.classroom?.data || [];
       const assignmentsData = payload?.assignment?.data || [];
       const attendancesData = payload?.attendance?.data || payload?.attandances || [];
+      const classroomPaginationData = payload?.classroom?.pagination || null;
+      const assignmentPaginationData = payload?.assignment?.pagination || null;
+      const attendancePaginationData = payload?.attendance?.pagination || null;
       
       if (studentData) {
         const transformedData = {
@@ -57,6 +61,18 @@ export function useStudentDetailController(studentId) {
         
         setStudent(transformedData);
       }
+      
+      if (classroomPaginationData) {
+        setClassroomPagination(classroomPaginationData);
+      }
+      
+      if (assignmentPaginationData) {
+        setAssignmentPagination(assignmentPaginationData);
+      }
+      
+      if (attendancePaginationData) {
+        setAttendancePagination(attendancePaginationData);
+      }
     } catch (error) {
       Toasts("error", 3000, "Error", "Gagal mengambil detail siswa");
       console.error("Fetch error:", error);
@@ -65,9 +81,59 @@ export function useStudentDetailController(studentId) {
     }
   };
 
+  const buildDetailParams = () => {
+    const params = {};
+
+    if (classroomSearch) {
+      params.search_class = classroomSearch;
+    }
+
+    if (classroomFilters.start) {
+      params.start_date = classroomFilters.start;
+    }
+
+    if (classroomFilters.end) {
+      params.end_date = classroomFilters.end;
+    }
+
+    // Kirim page untuk classroom pagination
+    // Asumsi: API menggunakan parameter classroom_page untuk classroom pagination
+    // Jika berbeda, sesuaikan dengan dokumentasi API
+    params.classroom_page = classroomPage;
+
+    if (assignmentSearch) {
+      params.search_assignment = assignmentSearch;
+    }
+
+    // Kirim page untuk assignment pagination
+    // Asumsi: API menggunakan parameter assignment_page untuk assignment pagination
+    // Jika berbeda, sesuaikan dengan dokumentasi API
+    params.assignment_page = assignmentPage;
+
+    if (attendanceFilters.status) {
+      params.status = attendanceFilters.status;
+    }
+
+    // Kirim page untuk attendance pagination
+    params.page = attendancePage;
+
+    return params;
+  };
+
   useEffect(() => {
-    fetchStudentDetail();
-  }, [studentId]);
+    const params = buildDetailParams();
+    fetchStudentDetail(params);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    studentId,
+    classroomSearch,
+    classroomFilters,
+    classroomPage,
+    assignmentSearch,
+    assignmentPage,
+    attendanceFilters,
+    attendancePage,
+  ]);
 
   const processedClassrooms = useMemo(() => {
     if (!student?.rawClassrooms) return [];
@@ -81,50 +147,21 @@ export function useStudentDetailController(studentId) {
       code: c.code || "-",
     }));
 
-    // Filter by search
-    if (classroomSearch) {
-      data = data.filter(c => 
-        c.nama_kelas.toLowerCase().includes(classroomSearch.toLowerCase())
-      );
-    }
-
-    // Filter by date range
-    if (classroomFilters.start) {
-      data = data.filter(c => c.tanggal_bergabung >= classroomFilters.start);
-    }
-    if (classroomFilters.end) {
-      data = data.filter(c => c.tanggal_bergabung <= classroomFilters.end);
-    }
-
-    // Sort
-    if (classroomSort.key) {
-      data.sort((a, b) => {
-        const A = String(a[classroomSort.key]).toLowerCase();
-        const B = String(b[classroomSort.key]).toLowerCase();
-        if (A < B) return classroomSort.direction === "asc" ? -1 : 1;
-        if (A > B) return classroomSort.direction === "asc" ? 1 : -1;
-        return 0;
-      });
-    }
-
+    // Tidak ada sorting (API tidak support sorting)
     return data;
-  }, [student, classroomSearch, classroomFilters, classroomSort]);
+  }, [student]);
 
-  const classroomTotalPages = Math.max(1, Math.ceil(processedClassrooms.length / classroomPerPage));
-  const paginatedClassrooms = processedClassrooms.slice(
-    (classroomPage - 1) * classroomPerPage,
-    classroomPage * classroomPerPage
-  );
+  // Pagination sudah by API, jadi tidak perlu slice lagi
+  const paginatedClassrooms = processedClassrooms;
+  
+  // Gunakan pagination dari API
+  const classroomTotalPages = classroomPagination?.last_page || 1;
+  const classroomTotal = classroomPagination?.total || 0;
 
   const classroomHandlers = {
-    requestSort: (key) => {
-      setClassroomSort(prev => ({
-        key,
-        direction: prev.key === key && prev.direction === "asc" ? "desc" : "asc",
-      }));
-    },
     resetFilter: () => {
       setClassroomFilters({ start: "", end: "" });
+      setClassroomPage(1);
     },
     applyFilter: () => {
       setShowClassroomFilter(false);
@@ -145,39 +182,11 @@ export function useStudentDetailController(studentId) {
       deadline: a.deadline || "-",
     }));
 
-    // Filter by search
-    if (assignmentSearch) {
-      const search = assignmentSearch.toLowerCase();
-      data = data.filter(a => 
-        a.tugas.toLowerCase().includes(search) ||
-        a.kelas.toLowerCase().includes(search) ||
-        a.tanggal_upload.includes(search)
-      );
-    }
+    // Tidak ada sorting dan limit (semua by API)
+    return data;
+  }, [student]);
 
-    // Sort
-    if (assignmentSort.key) {
-      data.sort((a, b) => {
-        const A = String(a[assignmentSort.key]).toLowerCase();
-        const B = String(b[assignmentSort.key]).toLowerCase();
-        if (A < B) return assignmentSort.direction === "asc" ? -1 : 1;
-        if (A > B) return assignmentSort.direction === "asc" ? 1 : -1;
-        return 0;
-      });
-    }
-
-    // Limit to latest 5
-    return data.slice(0, assignmentLimit);
-  }, [student, assignmentSearch, assignmentSort]);
-
-  const assignmentHandlers = {
-    requestSort: (key) => {
-      setAssignmentSort(prev => ({
-        key,
-        direction: prev.key === key && prev.direction === "asc" ? "desc" : "asc",
-      }));
-    },
-  };
+  // Assignment tidak ada handlers (tidak ada sorting)
 
   const processedAttendances = useMemo(() => {
     if (!student?.rawAttendances) return [];
@@ -190,42 +199,20 @@ export function useStudentDetailController(studentId) {
       journal_id: att.journal_id || "-",
     }));
 
-    if (attendanceSearch) {
-      const search = attendanceSearch.toLowerCase();
-      data = data.filter(att => 
-        att.tanggal.includes(search) ||
-        att.status.toLowerCase().includes(search) ||
-        att.keterangan.toLowerCase().includes(search)
-      );
-    }
-
-    if (attendanceSort.key) {
-      data.sort((a, b) => {
-        const A = String(a[attendanceSort.key]).toLowerCase();
-        const B = String(b[attendanceSort.key]).toLowerCase();
-        if (A < B) return attendanceSort.direction === "asc" ? -1 : 1;
-        if (A > B) return attendanceSort.direction === "asc" ? 1 : -1;
-        return 0;
-      });
-    }
-
+    // Tidak ada sorting (API tidak support sorting)
     return data;
-  }, [student, attendanceSearch, attendanceSort]);
+  }, [student]);
 
-  const attendanceTotalPages = Math.max(1, Math.ceil(processedAttendances.length / attendancePerPage));
-  const paginatedAttendances = processedAttendances.slice(
-    (attendancePage - 1) * attendancePerPage,
-    attendancePage * attendancePerPage
-  );
+  // Pagination sudah by API, jadi tidak perlu slice lagi
+  const paginatedAttendances = processedAttendances;
+  
+  // Gunakan pagination dari API
+  const attendanceTotalPages = attendancePagination?.last_page || 1;
+  const attendanceTotal = attendancePagination?.total || 0;
 
-  const attendanceHandlers = {
-    requestSort: (key) => {
-      setAttendanceSort(prev => ({
-        key,
-        direction: prev.key === key && prev.direction === "asc" ? "desc" : "asc",
-      }));
-    },
-  };
+  // Assignment pagination dari API
+  const assignmentTotalPages = assignmentPagination?.last_page || 1;
+  const assignmentTotal = assignmentPagination?.total || 0;
 
   return {
     loading,
@@ -233,12 +220,11 @@ export function useStudentDetailController(studentId) {
     
     classrooms: {
       data: paginatedClassrooms,
-      total: processedClassrooms.length,
+      total: classroomTotal,
       search: classroomSearch,
       setSearch: setClassroomSearch,
       filters: classroomFilters,
       setFilters: setClassroomFilters,
-      sort: classroomSort,
       page: classroomPage,
       setPage: setClassroomPage,
       totalPages: classroomTotalPages,
@@ -250,23 +236,24 @@ export function useStudentDetailController(studentId) {
 
     assignments: {
       data: processedAssignments,
+      total: assignmentTotal,
       search: assignmentSearch,
       setSearch: setAssignmentSearch,
-      sort: assignmentSort,
-      handlers: assignmentHandlers,
+      page: assignmentPage,
+      setPage: setAssignmentPage,
+      totalPages: assignmentTotalPages,
+      perPage: assignmentPerPage,
     },
 
     attendances: {
       data: paginatedAttendances,
-      total: processedAttendances.length,
-      search: attendanceSearch,
-      setSearch: setAttendanceSearch,
-      sort: attendanceSort,
+      total: attendanceTotal,
+      filters: attendanceFilters,
+      setFilters: setAttendanceFilters,
       page: attendancePage,
       setPage: setAttendancePage,
       totalPages: attendanceTotalPages,
       perPage: attendancePerPage,
-      handlers: attendanceHandlers,
     },
   };
 }
