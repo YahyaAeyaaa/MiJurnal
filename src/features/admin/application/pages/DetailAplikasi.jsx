@@ -5,6 +5,7 @@ import BreadCrumbs from '../../../../components/common/BreadCrumbs';
 import NavCard from '../../../../components/common/NavCard';
 import { useSectionContext } from '../../../../contexts/useSectionContext';
 import { getApplicationById } from '../services/appsService';
+import { fetchApplications } from '../services/applicationService'; // ✅ Import langsung
 import { Toasts } from '../../../../utils/Toast';
 
 const ApplicationDetailPage = () => {
@@ -23,9 +24,7 @@ const ApplicationDetailPage = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    
     const fetchApplicationData = async () => {
-      
       if (!applicationId) {
         setError('Application ID tidak ditemukan');
         setIsLoading(false);
@@ -46,7 +45,6 @@ const ApplicationDetailPage = () => {
           setApplicationData(appResult.application);
           setSectionId(sectionIdFromState);
           
-          // Set context
           setSectionWithId(sectionIdFromState, {
             pageName: 'Aplikasi',
             pageType: 'application',
@@ -57,9 +55,8 @@ const ApplicationDetailPage = () => {
         } 
         else {
           
-          const { getAllApplications } = await import('../services/applicationService');
-          const allAppsResult = await getAllApplications();
-                 
+          const allAppsResult = await fetchApplications();
+          
           const foundApp = allAppsResult.applications?.find(app => app.id === applicationId);
           
           if (!foundApp) {
@@ -71,13 +68,12 @@ const ApplicationDetailPage = () => {
           if (!foundSectionId) {
             throw new Error('Section ID untuk aplikasi ini tidak ditemukan');
           }
-                   
+          
           const appResult = await getApplicationById(foundSectionId, applicationId);
           
           setApplicationData(appResult.application);
           setSectionId(foundSectionId);
           
-          // Set context
           setSectionWithId(foundSectionId, {
             pageName: 'Aplikasi',
             pageType: 'application',
@@ -127,7 +123,6 @@ const ApplicationDetailPage = () => {
   const handleBack = () => {
     navigate('/admin/aplikasi/AppsSection');
   };
-
 
   if (isLoading) {
     return (

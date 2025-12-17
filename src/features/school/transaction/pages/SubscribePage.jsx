@@ -45,11 +45,13 @@ export default function SubscribePage() {
             />
           </div>
 
-          <ExportButtons
-            onExcel={() => console.log("export excel")}
-            onCsv={() => console.log("export csv")}
-            onPdf={() => console.log("export pdf")}
-          />
+          <div className="w-full md:w-auto flex justify-end">
+            <ExportButtons
+              onExcel={() => console.log("export excel")}
+              onCsv={() => console.log("export csv")}
+              onPdf={() => console.log("export pdf")}
+            />
+          </div>
         </div>
 
         <SubscribeTable

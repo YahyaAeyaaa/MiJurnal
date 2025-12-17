@@ -48,9 +48,21 @@ const AppsSectionPage = () => {
   if (isLoading) {
     return <LoadingSpinner />;
   }
-   const handleView = (appId) => {
-        navigate(`/admin/aplikasi/detail/${appId}`);
-    };
+
+  const handleView = (appId) => {
+    const app = apps.find(a => a.id === appId);
+
+    const sectionId = app.section?.id;
+    
+    navigate(`/admin/aplikasi/detail/${appId}`, {
+      state: {
+        sectionId,
+        applicationId: appId,
+        applicationName: app.name
+      }
+    });
+  };
+
   return (
     <div className="flex flex-col gap-6 max-w-7xl">
       <BreadCrumbs manual={[{ label: "Apps Section" }]} />

@@ -5,7 +5,7 @@ import { Icon } from "@iconify/react";
 import ActionButton from "../../../../components/common/ActionButton";
 import { useDeleteModal } from "../../../../store/useDeleteModal";
 
-export default function HighlightTable({ rows, updateRow,updateRowArray, deletePoint, errors }) {
+export default function HighlightTable({ rows, updateRow, updateRowArray, deletePoint, errors }) {
   const { openDeleteModal } = useDeleteModal();
 
   const handleDelete = (index) => {
@@ -52,7 +52,6 @@ export default function HighlightTable({ rows, updateRow,updateRowArray, deleteP
     updateRowArray(newRows);
   };
 
-
   return (
     <>
       <div className="w-full overflow-x-auto border border-gray-200 rounded-lg">
@@ -94,29 +93,29 @@ export default function HighlightTable({ rows, updateRow,updateRowArray, deleteP
                       />
                     </svg>
 
-                    {row.image ? (
+                    {row.preview || row.image ? (
                       <>
                         <img
-                          src={row.preview || row.image || "/images/photo.png"}
+                          src={row.preview || row.image}
                           alt="icon"
                           className="w-full h-full object-cover rounded-lg"
                         />
                         <button
-                          onClick={() => removeImage(index)}
-                          className="absolute -top-2 -right-2 bg-[#DE1B1B] text-white rounded-full p-1.5 z-10 transform transition-transform hover:scale-105"
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            removeImage(index);
+                          }}
+                          className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-xs z-20 hover:bg-red-600 shadow-lg"
                         >
-                          <Icon
-                            icon="streamline:delete-1-solid"
-                            width="10"
-                            height="10"
-                          />
+                          ×
                         </button>
                       </>
                     ) : (
                       <label className="flex flex-col items-center text-[#8B8B8B] text-sm cursor-pointer z-10">
                         <span className="text-xl">
                           <img
-                            src={row.preview || row.image || "/images/photo.png"}
+                            src="/images/photo.png"
                             alt="Tambah Gambar"
                             className="w-[50px] h-[50px] mb-1"
                           />
@@ -135,9 +134,9 @@ export default function HighlightTable({ rows, updateRow,updateRowArray, deleteP
                       </label>
                     )}
                   </div>
-                  {errors?.rows?.[index]?.image && (
+                  {errors?.[index]?.image && (
                     <p className="text-red-500 text-xs text-center mt-2">
-                      {errors.rows[index].image}
+                      {errors[index].image}
                     </p>
                   )}
                 </td>
@@ -149,12 +148,8 @@ export default function HighlightTable({ rows, updateRow,updateRowArray, deleteP
                     placeholder="Masukkan keterangan"
                     value={row.text}
                     onChange={(e) => handleTextChange(index, e.target.value)}
+                    error={errors?.[index]?.text}
                   />
-                  {errors?.rows?.[index]?.text && (
-                    <p className="text-red-500 text-xs mt-1">
-                      {errors.rows[index].text}
-                    </p>
-                  )}
                 </td>
 
                 <td className="py-5 px-3 text-center align-middle">

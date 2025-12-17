@@ -95,7 +95,7 @@ export default function HeroEditModal({ isOpen, onClose, hero, onUpdate, section
           name="button_link"
           value={formData.button_link || ""}
           onChange={handleChange}
-          placeholder="Masukkan link CTA"
+          placeholder="Masukkan Link Tombol Call-to-Action (CTA)"
           error={errors.button_link}
         />
       </div>

@@ -68,7 +68,7 @@ const HighlightSectionPage = () => {
             updateRow={updateRow}
             updateRowArray={updateRowArray}
             deletePoint={deletePoint}
-            errors={errors?.rows} 
+            errors={errors?.rows}
             />
         </FormSectionWrapper>
 

@@ -18,9 +18,6 @@ export const highlightSchema = z
   })
   .superRefine((data, ctx) => {
     const rows = data.rows;
-
-    let atLeastOneValid = false;
-
     rows.forEach((row, index) => {
       const hasText = row.text?.trim() !== "";
       const hasImg = Boolean(row.image || row.preview);
@@ -41,16 +38,17 @@ export const highlightSchema = z
         });
       }
 
-      if (hasText && hasImg) {
-        atLeastOneValid = true;
+      if (!hasText && !hasImg) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Keterangan wajib diisi",
+          path: ["rows", index, "text"],
+        });
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Gambar wajib diisi",
+          path: ["rows", index, "image"],
+        });
       }
     });
-
-    if (!atLeastOneValid) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "Minimal 1 point harus memiliki keterangan dan gambar",
-        path: ["rows"],
-      });
-    }
   });

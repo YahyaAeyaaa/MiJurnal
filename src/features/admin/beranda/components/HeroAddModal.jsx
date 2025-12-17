@@ -88,7 +88,7 @@ export default function HeroAddModal({ isOpen, onClose, onSave, sectionId }) {
           label="Link Tombol Call-to-Action (CTA)"
           value={formData.button_link}
           onChange={handleChange}
-          placeholder="Masukkan teks tombol ajakan (misal: Lihat Selengkapnya)"
+          placeholder="Masukka Link Tombol Call-to-Action (CTA)"
           required
           error={errors.button_link}
           styleInput="!mb-0"
