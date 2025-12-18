@@ -49,7 +49,7 @@ export default function TasksTab({ classId, tugas }) {
             <FilterButton onClick={() => setShowFilterModal(true)} />
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="ml-auto w-full sm:w-auto flex justify-end">
             <ExportButtons 
               onExportPDF={handleExportPdf}
               onExportExcel={handleExportExcel}
@@ -67,7 +67,7 @@ export default function TasksTab({ classId, tugas }) {
         ) : (
           <div className="rounded-lg overflow-hidden p-6">
             <div className="overflow-x-auto rounded-xl">
-              <table className="w-full inter border-l border-r border-gray-200">
+              <table className="w-full inter border-l border-r border-gray-200 min-w-[700px]">
                 <thead className="bg-[#AA494E] text-white">
                   <tr>
                     <th className="px-4 py-3 text-left text-[13px] font-semibold">No</th>
@@ -108,12 +108,6 @@ export default function TasksTab({ classId, tugas }) {
                             size={17}
                             onClick={() => handleView(item.id)}
                           />
-                          <Button
-                            onClick={() => handleExportGrades(item.id)}
-                            className="bg-[#F0F5FF] inter text-[#0059FF] hover:bg-[#923E43] border border-[#0059FF] rounded-[7px] font-medium text-[10px]"
-                          >
-                            Export Nilai
-                          </Button>
                         </div>
                       </td>
                     </tr>

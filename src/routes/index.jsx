@@ -403,13 +403,13 @@ export const router = createBrowserRouter([
         element: <DetailSubscribePage />
       },
       {
-        path: 'checkout-bank/:id',
+        path: "checkout-bank/:reference",
         element: <BankCheckout />
       },
       {
-        path: 'checkout-ewallet/:id',
+        path: "checkout-ewallet/:reference",
         element: <EwalletCheckout />
-      }
+      },
     ]
   },
   {

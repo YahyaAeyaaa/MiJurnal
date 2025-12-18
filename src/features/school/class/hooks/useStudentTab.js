@@ -61,11 +61,9 @@ export function useStudentTabController(classId) {
     setCurrentPage(page);
   };
 
-  const handleViewStudent = (studentId) => {
-    console.log("View student:", studentId);
-    Toasts("info", 3000, "Info", "Detail siswa akan segera ditampilkan");
+  const handleViewStudent = (studentId, navigate) => {
+    navigate(`/sekolah/pengguna/siswa/${studentId}`);
   };
-
 
   const handleExportPdf = async () => {
     setExportLoading(true);

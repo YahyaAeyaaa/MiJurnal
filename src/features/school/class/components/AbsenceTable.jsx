@@ -84,11 +84,14 @@ const AbsenceTable = ({
             inputStyle="!mb-0"
             styleInput="h-[44px]"
           />
-          <ExportButtons 
-            onExportPDF={onExportPDF}
-            onExportExcel={onExportExcel}
-            loading={exportLoading}
-          />
+
+          <div className="ml-auto w-full sm:w-auto flex justify-end">
+            <ExportButtons 
+              onExportPDF={onExportPDF}
+              onExportExcel={onExportExcel}
+              loading={exportLoading}
+            />
+          </div>
         </div>
       </div>
 
@@ -99,7 +102,7 @@ const AbsenceTable = ({
       ) : (
         <div className="rounded-lg overflow-hidden p-6">
           <div className="overflow-x-auto rounded-xl">
-            <table className="w-full inter border-l border-r border-gray-200">
+            <table className="w-full inter border-l border-r border-gray-200 min-w-[700px]">
               <thead className="bg-[#AA494E] text-white">
                 <tr>
                   <th className="px-4 py-3 text-center text-[13px] font-semibold">No</th>
