@@ -341,7 +341,7 @@ export const router = createBrowserRouter([
         element: <TransaksiPage />
       },
       {
-        path: "riwayat-transaksi/:id",
+        path: "riwayat-transaksi/:reference",
         element: <DetailTransaksiPage />
       }
     ]

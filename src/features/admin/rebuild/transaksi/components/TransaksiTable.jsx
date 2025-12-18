@@ -3,7 +3,7 @@ import ReusableTable from "../../../../../components/common/ReusableTable";
 import ActionButton from "../../../../../components/common/ActionButton";
 import { CircleCheck, LoaderCircle, CircleX } from "lucide-react";
 
-export default function TransaksiTable({ data, onView }) {
+export default function TransaksiTable({ data, onView, loading }) {
   const columns = [
     { title: "No", dataIndex: "no", center: true, width: "60px" },
 
@@ -13,9 +13,6 @@ export default function TransaksiTable({ data, onView }) {
       title: "Tanggal",
       dataIndex: "tanggal",
       center: true,
-      render: (row) => (
-        <span>{new Date(row.tanggal).toLocaleDateString("id-ID")}</span>
-      ),
     },
 
     { title: "Total", dataIndex: "total", center: true },
@@ -25,12 +22,14 @@ export default function TransaksiTable({ data, onView }) {
       center: true,
       render: (row) => {
         const statusMap = {
-          lunas: { icon: CircleCheck, color: "#21A366", text: "Lunas" },
-          pending: { icon: LoaderCircle, color: "#EFB700", text: "Pending" },
-          gagal: { icon: CircleX, color: "#D62828", text: "Gagal" },
+          PAID: { icon: CircleCheck, color: "#21A366", text: "Lunas" },
+          UNPAID: { icon: LoaderCircle, color: "#EFB700", text: "Belum Bayar" },
+          FAILED: { icon: CircleX, color: "#D62828", text: "Gagal" },
+          EXPIRED: { icon: CircleX, color: "#D62828", text: "Kadaluarsa" },
+          REFUND: { icon: CircleX, color: "#D62828", text: "Refund" },
         };
 
-        const current = statusMap[row.status.toLowerCase()] || statusMap["pending"];
+        const current = statusMap[row.status?.toUpperCase()] || statusMap["UNPAID"];
 
         return (
           <span
@@ -50,7 +49,7 @@ export default function TransaksiTable({ data, onView }) {
       center: true,
       render: (item) => (
         <ActionButton
-          onClick={() => onView(item.id)}
+          onClick={() => onView(item)}
           icon={FaEye}
           color="#007BFF"
           hoverBg="#E7F1FF"
@@ -59,6 +58,22 @@ export default function TransaksiTable({ data, onView }) {
       ),
     },
   ];
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center py-10">
+        <LoaderCircle className="animate-spin" size={32} color="#AA494E" />
+      </div>
+    );
+  }
+
+  if (!data || data.length === 0) {
+    return (
+      <div className="flex justify-center items-center py-10">
+        <p className="text-gray-500">Tidak ada data transaksi</p>
+      </div>
+    );
+  }
 
   return <ReusableTable columns={columns} data={data} />;
 }
