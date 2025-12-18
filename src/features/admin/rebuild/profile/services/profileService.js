@@ -2,18 +2,28 @@ import apiClient from "../../../../../lib/axios";
 
 /**
  * Fetch user profile information
- * Endpoint: /auth/user-info
+ * Endpoint: /auth/user-info (for admin) or /auth/profile (for school)
  */
 export const fetchUserProfile = async () => {
   try {
-    const response = await apiClient.get("/auth/user-info");
-    const payload = response.data || {};
+    // Try admin endpoint first
+    let response;
+    let userData;
+    
+    try {
+      response = await apiClient.get("/auth/user-info");
+      const payload = response.data || {};
 
-    if (payload.meta?.code !== 200) {
-      throw new Error(payload.meta?.message || "Gagal mengambil data profil");
+      if (payload.meta?.code !== 200) {
+        throw new Error(payload.meta?.message || "Gagal mengambil data profil");
+      }
+
+      userData = payload.data || {};
+    } catch (adminError) {
+      // If admin endpoint fails, try school endpoint
+      response = await apiClient.get("/auth/profile");
+      userData = response.data || {};
     }
-
-    const userData = payload.data || {};
 
     // Transform API response to match component expectations
     return {
@@ -26,6 +36,8 @@ export const fetchUserProfile = async () => {
       role: userData.user?.role || "",
       image: userData.photo || "",
       identity_number: userData.identity_number || "",
+      is_premium: userData.is_premium || 0,
+      expired_date: userData.expired_date || null,
     };
   } catch (error) {
     if (error.code === "ECONNABORTED") {
