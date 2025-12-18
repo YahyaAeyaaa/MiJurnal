@@ -155,11 +155,17 @@ const AppsSectionPage = () => {
                 </div>
 
                 {/* Pagination Info & Controls */}
-                <div className="flex items-center justify-between mt-6">
-                    <div className="text-sm text-gray-600">
+                <div className="flex items-center justify-end md:justify-between mt-6">
+                    <div className="hidden md:block text-sm text-gray-600">
                         Menampilkan {apps.length} data
-                    </div>
-                    <Pagination currentPage={pagination.currentPage} totalPages={pagination.lastPage} onPageChange={setPage} />
+                </div>
+
+                {/* Pagination — selalu tampil */}
+                <Pagination
+                    currentPage={pagination.currentPage}
+                    totalPages={pagination.lastPage}
+                    onPageChange={setPage}
+                />
                 </div>
             </div>
             <div className="bg-white rounded-xl mt-4 p-3 text-white flex items-center justify-end gap-3">
