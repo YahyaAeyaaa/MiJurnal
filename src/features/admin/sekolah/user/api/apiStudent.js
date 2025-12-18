@@ -15,7 +15,7 @@ export function useStudentApi() {
 
   const detail = async (id, params = {}) => {
     try {
-      const response = await api.get(`/student-detail/${id}`, { params });
+      const response = await api.get(`/students-detail/${id}`, { params });
       return response;
     } catch (error) {
       console.error("Error fetching student detail:", error);

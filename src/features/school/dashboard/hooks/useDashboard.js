@@ -4,26 +4,6 @@ import dummyData from '../data/dashboardDummy.json';
 
 const USE_DUMMY = false;
 
-// Helper function untuk konversi date ke format yang sesuai API
-// Jika format ISO (YYYY-MM-DD), ekstrak tahun saja
-// Jika sudah format tahun (YYYY), gunakan langsung
-const formatDateForAPI = (dateString) => {
-  if (!dateString) return "";
-  
-  // Jika format ISO date (YYYY-MM-DD), ekstrak tahun
-  if (dateString.match(/^\d{4}-\d{2}-\d{2}$/)) {
-    return dateString.split('-')[0]; // Ambil tahun saja
-  }
-  
-  // Jika sudah format tahun (YYYY), gunakan langsung
-  if (dateString.match(/^\d{4}$/)) {
-    return dateString;
-  }
-  
-  // Default: return as is
-  return dateString;
-};
-
 export const useDashboard = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -42,15 +22,10 @@ export const useDashboard = () => {
           await new Promise(resolve => setTimeout(resolve, 500));
           responseData = dummyData;
         } else {
-          // Format date untuk API (konversi ISO date ke tahun jika perlu)
-          const dateFrom = formatDateForAPI(dateRange.from);
-          const dateTo = formatDateForAPI(dateRange.to);
-          
-          // Fetch dari API menggunakan apiClient
           const response = await apiClient.get('/dashboard-school', {
             params: {
-              date_from: dateFrom,
-              date_to: dateTo
+              date_from: dateRange.from,
+              date_to: dateRange.to
             }
           });
           responseData = response.data.data;
@@ -85,14 +60,10 @@ export const useDashboard = () => {
         await new Promise(resolve => setTimeout(resolve, 500));
         responseData = dummyData;
       } else {
-        // Format date untuk API (konversi ISO date ke tahun jika perlu)
-        const dateFrom = formatDateForAPI(dateRange.from);
-        const dateTo = formatDateForAPI(dateRange.to);
-        
         const response = await apiClient.get('/dashboard-school', {
           params: {
-            date_from: dateFrom,
-            date_to: dateTo
+            date_from: dateRange.from,
+            date_to: dateRange.to
           }
         });
         responseData = response.data.data;

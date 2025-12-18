@@ -50,13 +50,7 @@ export default function JournalTab({ classId, jurnal }) {
             <FilterButton onClick={() => setShowFilterModal(true)} />
           </div>
 
-          <div className="flex items-center gap-3">
-            <Button
-              onClick={handlePrintReport}
-              className="bg-[#1D9375] text-white hover:bg-[#923E43] rounded-[7px] font-bold text-[13px] px-3"
-            >
-              Cetak Laporan Jurnal
-            </Button>
+          <div className="ml-auto w-full sm:w-auto flex justify-end">
             <ExportButtons 
               onExportPDF={handleExportPdf}
               onExportExcel={handleExportExcel}
@@ -74,7 +68,7 @@ export default function JournalTab({ classId, jurnal }) {
         ) : (
           <div className="rounded-lg overflow-hidden p-6">
             <div className="overflow-x-auto rounded-xl">
-              <table className="w-full inter border-l border-r border-gray-200">
+              <table className="w-full inter border-l border-r border-gray-200 min-w-[700px]">
                 <thead className="bg-[#AA494E] text-white">
                   <tr>
                     <th className="px-4 py-3 text-center text-[13px] font-semibold">No</th>

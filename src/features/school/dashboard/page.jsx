@@ -119,9 +119,11 @@ const SchoolDashboard = () => {
   return (
     <div className='min-h-screen'>
       <div className="max-w-7xl mx-auto">
-        <div className='flex items-center justify-between mb-6'>
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between mb-6">
           <div>
-            <h1 className='text-[25px] font-bold text-gray-800'>Dashboard</h1>
+            <h1 className="text-[25px] font-bold text-gray-800">
+              Dashboard
+            </h1>
           </div>
           <FilterPeriode 
             value={dateRange}

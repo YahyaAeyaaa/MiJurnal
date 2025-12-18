@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { getTestimonials } from "../services/testimonialService";
+import { SECTION_IDS } from "../../../../constants/sections";
 
 /**
  * Custom hook for managing testimonials with pagination
@@ -7,7 +8,11 @@ import { getTestimonials } from "../services/testimonialService";
  * @param {number} perPage - Items per page (default: 2 for dashboard display)
  * @returns {Object} Testimonials data and pagination controls
  */
-export const useTestimonials = (initialPage = 1, perPage = 2) => {
+export const useTestimonials = (
+  initialPage = 1, 
+  perPage = 2,
+  sectionId = SECTION_IDS.LANDING_PAGE
+) => {
   const [testimonials, setTestimonials] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -29,6 +34,7 @@ export const useTestimonials = (initialPage = 1, perPage = 2) => {
         const response = await getTestimonials({
           page,
           per_page: perPage,
+          sectionId,
         });
 
         if (response?.data) {
@@ -52,7 +58,7 @@ export const useTestimonials = (initialPage = 1, perPage = 2) => {
         setIsLoading(false);
       }
     },
-    [perPage]
+    [perPage, sectionId]
   );
 
   useEffect(() => {
@@ -92,4 +98,3 @@ export const useTestimonials = (initialPage = 1, perPage = 2) => {
     refresh,
   };
 };
-

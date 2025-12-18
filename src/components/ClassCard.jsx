@@ -15,7 +15,7 @@ export default function ClassCard({
 
       <div className="relative p-4 ">
         <img
-          src={image}
+          src={image || "/images/default.png"}
           alt={title}
           className="w-full h-44 object-cover rounded-[10px]"
         />

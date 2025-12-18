@@ -38,11 +38,13 @@ export default function StudentTab({ classId, students = [] }) {
             className="w-full md:w-[350px]"
           />
 
+          <div className="ml-auto w-full sm:w-auto flex justify-end">
           <ExportButtons 
             onExportPDF={handleExportPdf}
             onExportExcel={handleExportExcel}
             loading={exportLoading}
           />
+          </div>
         </div>
 
         <hr className="border-t border-[#C1C7CD] my-4" />
@@ -54,7 +56,7 @@ export default function StudentTab({ classId, students = [] }) {
         ) : (
           <>
             <div className="overflow-x-auto rounded-xl inter">
-              <table className="w-full border-l border-r border-gray-200">
+              <table className="w-full border-l border-r border-gray-200 min-w-[700px]">
                 <thead className="bg-[#AA494E] text-white">
                   <tr>
                     <th className="px-4 py-3 text-center text-[13px] font-medium">No</th>
@@ -103,7 +105,7 @@ export default function StudentTab({ classId, students = [] }) {
                             color="#2B71EB"
                             hoverBg="#E7F0FF"
                             size={17}
-                            onClick={() => handleViewStudent(item.id)}
+                            onClick={() => handleViewStudent(item.id, navigate)}
                           />
                         </div>
                       </td>
