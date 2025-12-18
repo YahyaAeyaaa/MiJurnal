@@ -139,21 +139,30 @@ export default function Navbar({
 
                 <div className="flex items-start gap-3 mb-4">
                   <span
-                    className="flex items-center gap-1 bg-[#FEF5E5] text-[#EA5E14]
-                    text-xs font-semibold px-2 py-1 rounded-md whitespace-nowrap"
+                    className={`flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-md whitespace-nowrap
+                      ${profile?.is_premium 
+                        ? "bg-[#FEF5E5] text-[#EA5E14]" 
+                        : "bg-gray-100 text-gray-600"
+                      }`}
                   >
-                    <Icon icon="material-symbols:crown" width="12" height="12" />
-                    Premium
+                    <Icon 
+                      icon={profile?.is_premium ? "material-symbols:crown" : "mdi:account-outline"} 
+                      width="12" 
+                      height="12" 
+                    />
+                    {profile?.is_premium ? "Premium" : "Basic"}
                   </span>
 
-                  <div className="flex flex-col leading-tight">
-                    <span className="text-[12px] text-[#434343]">
-                      Masa Berlaku:
-                    </span>
-                    <span className="text-[11px] text-[#434343] font-semibold">
-                      s.d {profile?.expired_date || "12 Januari 2025"}
-                    </span>
-                  </div>
+                  {profile?.is_premium && (
+                    <div className="flex flex-col leading-tight">
+                      <span className="text-[12px] text-[#434343]">
+                        Masa Berlaku:
+                      </span>
+                      <span className="text-[11px] text-[#434343] font-semibold">
+                        s.d {profile?.expired_date || "-"}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <hr className="my-4 border-[#D9D9D9]/70" />
