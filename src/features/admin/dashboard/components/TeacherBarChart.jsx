@@ -33,11 +33,11 @@ const CustomLegend = ({ payload }) => {
   );
 };
 
-export default function TeacherBarChart({ data }) {
+export default function TeacherBarChart({ data, title = "Chart Penambahan Guru" }) {
   return (
     <div className="bg-white rounded-lg p-6">
       <div className="mb-6">
-        <h3 className="text-lg font-semibold text-gray-800">Chart Penambahan Guru</h3>
+        <h3 className="text-lg font-semibold text-gray-800">{title}</h3>
       </div>
       
       <div className="h-80">

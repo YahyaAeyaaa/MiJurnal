@@ -1,9 +1,9 @@
 import React from 'react'
 import FilterPeriode from '../../admin/dashboard/components/date'
 import DashboardCard from '../../admin/dashboard/components/DashboardCard'
-import CustomAreaChart from '../../admin/dashboard/components/AreaChart'
+import StudentChart from './components/StudentChart'
 import TeacherAreaChart from './components/TeacherAreaChart'
-import TeacherBarChart from '../../admin/dashboard/components/TeacherBarChart'
+import TeacherBarChart from './components/TeacherBarChart'
 import LatestTeacherList from './components/LatestTeacherList'
 import { BookOpen, Users, GraduationCap, FileText } from 'lucide-react'
 import { useDashboard } from './hooks/useDashboard'
@@ -150,7 +150,7 @@ const SchoolDashboard = () => {
 
         {/* Charts Row 1 */}
         <div className='mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6'>
-          <CustomAreaChart 
+          <StudentChart 
             data={chartData.userData}
             title="Chart Siswa"
             subtitle="Data Keseluruhan Anggota Atau Siswa"
