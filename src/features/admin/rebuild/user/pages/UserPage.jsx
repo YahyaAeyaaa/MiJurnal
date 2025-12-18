@@ -110,17 +110,8 @@ export default function UserPage() {
                   label: (
                     <div
                       className="flex items-center gap-2 cursor-pointer"
-                      onClick={() => handleSort("nama")}
                     >
                       Nama Pengguna
-                      <Icon
-                        icon={
-                          sortConfig.key === "nama" && sortConfig.direction === "desc"
-                            ? "mingcute:arrow-up-line"
-                            : "mingcute:arrow-down-line"
-                        }
-                        className="text-white"
-                      />
                     </div>
                   ),
                 },

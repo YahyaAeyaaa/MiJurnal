@@ -1,9 +1,22 @@
-import { useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ChevronDown, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-export default function ModalFilter({ isOpen, onClose }) {
+export default function ModalFilter({ isOpen, onClose, filters, onApply, onReset }) {
   const ref = useRef(null);
+  
+  const [localFilters, setLocalFilters] = useState({
+    status: "",
+    package: "",
+    start: "",
+    end: "",
+  });
+
+  useEffect(() => {
+    if (isOpen) {
+      setLocalFilters(filters);
+    }
+  }, [isOpen, filters]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -24,6 +37,28 @@ export default function ModalFilter({ isOpen, onClose }) {
       document.removeEventListener("keydown", handleEsc);
     };
   }, [isOpen, onClose]);
+
+  const handleChange = (field, value) => {
+    setLocalFilters(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const handleApply = () => {
+    onApply(localFilters);
+  };
+
+  const handleReset = () => {
+    const resetFilters = {
+      status: "",
+      package: "",
+      start: "",
+      end: "",
+    };
+    setLocalFilters(resetFilters);
+    onReset(resetFilters);
+  };
 
   return (
     <AnimatePresence>
@@ -63,24 +98,35 @@ export default function ModalFilter({ isOpen, onClose }) {
               <div className="flex flex-col gap-1">
                 <label className="text-sm font-medium text-gray-700">Status</label>
                 <div className="relative">
-                  <select className="w-full border rounded-lg bg-white px-3 py-2 text-sm border-gray-300 appearance-none">
-                    <option>Premium</option>
-                    <option>Basic</option>
-                    <option>Trial</option>
+                  <select 
+                    value={localFilters.status}
+                    onChange={(e) => handleChange("status", e.target.value)}
+                    className="w-full border rounded-lg bg-white px-3 py-2 text-sm border-gray-300 appearance-none"
+                  >
+                    <option value="">Semua Status</option>
+                    <option value="UNPAID">Belum Dibayar</option>
+                    <option value="PAID">Sudah Dibayar</option>
+                    <option value="EXPIRED">Kadaluarsa</option>
+                    <option value="FAILED">Gagal</option>
                   </select>
-                  <ChevronDown size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500" />
+                  <ChevronDown size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
                 </div>
               </div>
 
               <div className="flex flex-col gap-1">
                 <label className="text-sm font-medium text-gray-700">Jenis Paket Premium</label>
                 <div className="relative">
-                  <select className="w-full border rounded-lg bg-white px-3 py-2 text-sm border-gray-300 appearance-none">
-                    <option>Paket 1 Bulan</option>
-                    <option>Paket 3 Bulan</option>
-                    <option>Paket 1 Tahun</option>
+                  <select 
+                    value={localFilters.package}
+                    onChange={(e) => handleChange("package", e.target.value)}
+                    className="w-full border rounded-lg bg-white px-3 py-2 text-sm border-gray-300 appearance-none"
+                  >
+                    <option value="">Semua Paket</option>
+                    <option value="1_bulan">Paket 1 Bulan</option>
+                    <option value="3_bulan">Paket 3 Bulan</option>
+                    <option value="1_tahun">Paket 1 Tahun</option>
                   </select>
-                  <ChevronDown size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500" />
+                  <ChevronDown size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
                 </div>
               </div>
 
@@ -88,14 +134,19 @@ export default function ModalFilter({ isOpen, onClose }) {
                 <label className="text-sm font-medium text-gray-700">Tanggal Mulai Transaksi</label>
                 <input
                   type="date"
+                  value={localFilters.start}
+                  onChange={(e) => handleChange("start", e.target.value)}
                   className="w-full border rounded-lg px-3 py-2 text-sm border-gray-300"
                 />
               </div>
 
+              {/* Tanggal Terakhir Transaksi */}
               <div className="flex flex-col gap-1">
                 <label className="text-sm font-medium text-gray-700">Tanggal Terakhir Transaksi</label>
                 <input
                   type="date"
+                  value={localFilters.end}
+                  onChange={(e) => handleChange("end", e.target.value)}
                   className="w-full border rounded-lg px-3 py-2 text-sm border-gray-300"
                 />
               </div>
@@ -106,6 +157,7 @@ export default function ModalFilter({ isOpen, onClose }) {
             <div className="flex flex-col sm:flex-row sm:justify-between items-stretch sm:items-center gap-3">
               <button
                 type="button"
+                onClick={handleReset}
                 className="border border-gray-300 text-gray-700 px-5 py-2 rounded-lg text-sm hover:bg-gray-100 w-full sm:w-auto"
               >
                 Reset
@@ -122,6 +174,7 @@ export default function ModalFilter({ isOpen, onClose }) {
 
                 <button
                   type="button"
+                  onClick={handleApply}
                   className="bg-[#AA494E] text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-[#8c3d41] w-full sm:w-auto"
                 >
                   Terapkan
