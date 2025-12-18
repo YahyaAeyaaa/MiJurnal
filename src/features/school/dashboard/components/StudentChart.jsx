@@ -44,7 +44,7 @@ export default function StudentChart({ data, title = "Chart Siswa", subtitle = "
               textAnchor="end"
               height={80}
               interval={0}
-              tick={{ fontSize: 10 }}
+              tick={{ fontSize: 10}}
             />
             <YAxis 
               hide={true}
@@ -56,7 +56,6 @@ export default function StudentChart({ data, title = "Chart Siswa", subtitle = "
               stroke="#F97316" 
               strokeWidth={2.5}
               fill="url(#colorOrangeStudent)"
-              dot={{ r: 4, fill: '#F97316', stroke: '#fff', strokeWidth: 2 }}
               activeDot={{ r: 6, fill: '#F97316', stroke: '#fff', strokeWidth: 3 }}
             />
           </AreaChart>
