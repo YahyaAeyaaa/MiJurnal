@@ -58,12 +58,10 @@ export default function NewsDetail() {
         </h1>
 
         {news.tagsArray?.length > 0 && (
-          <div className="flex gap-2 flex-wrap my-2 mb-4">
-            {news.tagsArray.map((tag, i) => (
-              <span key={i} className="text-sm md:text-lg text-primary-red">
-                #{tag}
+          <div className="flex gap-2 flex-wrap my-2 mb-4">         
+              <span  className="text-sm md:text-lg text-primary-red">
+                {news.hashtags}
               </span>
-            ))}
           </div>
         )}
 
