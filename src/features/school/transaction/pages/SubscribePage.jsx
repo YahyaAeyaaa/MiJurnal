@@ -25,8 +25,8 @@ export default function SubscribePage() {
     handleFilterChange,
   } = useTransactions();
 
-  const handleView = (id) => {
-    navigate(`/sekolah/riwayat-transaksi/${id}`);
+  const handleView = (reference) => {
+    navigate(`/sekolah/riwayat-transaksi/${reference}`);
   };
 
   const handleSearchChange = (value) => {

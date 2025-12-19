@@ -68,7 +68,7 @@ export default function SubscribeTable({ data, onView }) {
       center: true,
       render: (item) => (
         <ActionButton
-          onClick={() => onView(item.id)}
+          onClick={() => onView(item.reference)}
           icon={FaEye}
           color="#007BFF"
           hoverBg="#E7F1FF"
