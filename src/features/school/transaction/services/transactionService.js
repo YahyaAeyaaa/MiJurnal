@@ -106,3 +106,75 @@ export const transformTransactionData = (transactions) => {
     };
   });
 };
+
+/**
+ * Fetch transaction detail by reference
+ * Endpoint: /payment/detail-transaction/{reference}
+ * @param {string} reference - Transaction reference code
+ * @returns {Promise<Object>} Transaction detail data
+ */
+export const fetchTransactionDetail = async (reference) => {
+  try {
+    const response = await apiClient.get(`/payment/detail-transaction/${reference}`);
+    const payload = response.data || {};
+
+    if (payload.code !== 200) {
+      throw new Error(payload.message || "Gagal mengambil detail transaksi");
+    }
+
+    return payload.data || {};
+  } catch (error) {
+    if (error.code === "ECONNABORTED") {
+      const timeoutError = new Error(
+        "Request timeout - Server tidak merespons. Coba lagi nanti."
+      );
+      timeoutError.code = "TIMEOUT";
+      throw timeoutError;
+    }
+
+    if (error.code === "ERR_NETWORK") {
+      const networkError = new Error(
+        "Network error - Tidak dapat terhubung ke server."
+      );
+      networkError.code = "NETWORK_ERROR";
+      throw networkError;
+    }
+
+    throw new Error(
+      error.response?.data?.message || "Gagal mengambil detail transaksi"
+    );
+  }
+};
+
+/**
+ * Parse order_items from detail response (already JSON, not HTML encoded)
+ * @param {string|Array} orderItems - JSON string or array of order items
+ * @returns {Array} Parsed order items
+ */
+export const parseOrderItemsDetail = (orderItems) => {
+  try {
+    if (Array.isArray(orderItems)) {
+      return orderItems;
+    }
+
+    if (typeof orderItems === "string") {
+      // Try parsing as JSON first (detail endpoint returns clean JSON)
+      try {
+        return JSON.parse(orderItems);
+      } catch {
+        // Fallback to HTML entity decoding (for list endpoint)
+        const decodedString = orderItems
+          .replace(/&quot;/g, '"')
+          .replace(/&amp;/g, "&")
+          .replace(/&lt;/g, "<")
+          .replace(/&gt;/g, ">");
+        return JSON.parse(decodedString);
+      }
+    }
+
+    return [];
+  } catch (error) {
+    console.error("Error parsing order_items:", error);
+    return [];
+  }
+};

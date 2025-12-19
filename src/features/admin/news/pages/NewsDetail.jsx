@@ -62,12 +62,10 @@ const NewsDetail = () => {
         </h1>
 
         {berita.tagsArray?.length > 0 && (
-          <div className="flex gap-2 flex-wrap my-2 mb-4">
-            {berita.tagsArray.map((tag, i) => (
-              <span key={i} className="text-sm md:text-lg font-semibold text-primary-red">
-                #{tag}
+          <div className="flex gap-2 flex-wrap my-2 mb-4">         
+              <span  className="text-sm md:text-lg text-primary-red">
+                {berita.hashtags}
               </span>
-            ))}
           </div>
         )}
 
